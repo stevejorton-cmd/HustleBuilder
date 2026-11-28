@@ -243,6 +243,12 @@ test("snow shoveling is a first-class fall idea with a price and a duration", ()
   const summerNames = seasonView("summer").ideas.map((idea) => idea.name);
   assert.equal(summerNames.includes("Lawn mowing"), true);
   assert.equal(summerNames.includes("Snow shoveling"), true);
+  assert.equal(fall.ideas.find((idea) => idea.name === "Babysitting help").type, "sit");
+  const summerSit = seasonView("summer").ideas.find((idea) => idea.name === "Babysitting");
+  assert.equal(summerSit.type, "sit");
+  assert.equal(summerSit.price, "10");
+  assert.match(summerSit.blurb, /parent is home/);
+  assert.equal(seasonView("winter").ideas.some((idea) => idea.type === "sit"), true);
 });
 
 test("a job tile selects only itself and the seasonal chip row is gone", () => {

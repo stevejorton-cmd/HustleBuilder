@@ -12,7 +12,7 @@ const child=spawn(process.execPath,['host/dev-server.mjs'],{cwd:root,env:{...pro
 child.stderr.on('data',d=>process.stderr.write(d));
 let browser,checks=0;
 const pass=name=>{checks++;console.log('PASS '+name);};
-const types=['pet','prep','lawn','snow','both','odd','wash','help','tutor','other'];
+const types=['pet','prep','lawn','snow','both','odd','wash','help','tutor','sit','other'];
 const schemes={hustle:{bg:'rgb(32, 38, 44)',accent:'rgb(217, 75, 61)'},neighbor:{bg:'rgb(251, 248, 242)',accent:'rgb(36, 91, 69)'}};
 
 async function click(p,selector){

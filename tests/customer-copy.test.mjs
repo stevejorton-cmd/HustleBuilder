@@ -17,11 +17,11 @@ test('hosted customer pages offer one submit action and describe an unconfirmed 
   }
 });
 test('customer instructions match the service rather than assuming snow or a yard',()=>{
-  for(const type of ['pet','wash','tutor','help']){
+  for(const type of ['pet','wash','tutor','help','sit']){
     const html=genSite(demoCfg({type,services:[{n:'Example service',p:'12'}]}));
     const body=html.slice(html.indexOf('<body>'),html.indexOf('<script>window.__C='));
     assert.doesNotMatch(body,/where to put the snow|overgrown jobs|when you pull in/,type);
-    if(['tutor','help'].includes(type))assert.doesNotMatch(body,/id="sz"/,type);
+    if(['tutor','help','sit'].includes(type))assert.doesNotMatch(body,/id="sz"/,type);
   }
 });
 test('review action copies locally without sending to a generic inbox',()=>{

@@ -2173,7 +2173,7 @@ test("add more jobs lists the selected business type first", async () => {
   const end = src.indexOf("JOBS.forEach(g=>g.items", start);
   if (start < 0 || end < 0) throw new Error("missing job catalog");
   const names = (picked) => runInNewContext(src.slice(start, end) + `orderedJobGroups(${JSON.stringify(picked)}).map(g=>g.g).join("|")`);
-  const all = ["Yard jobs", "Snow jobs", "Winter prep jobs", "Pet jobs", "Car jobs", "Reading jobs", "Helpful extras", "Fall and winter jobs"];
+  const all = ["Yard jobs", "Snow jobs", "Winter prep jobs", "Pet jobs", "Car jobs", "Reading jobs", "Babysitting jobs", "Helpful extras", "Fall and winter jobs"];
   const expectOrder = (picked, first) => {
     const got = names(picked).split("|");
     assert.deepEqual(got.slice(0, first.length), first);
@@ -2189,7 +2189,8 @@ test("add more jobs lists the selected business type first", async () => {
   expectOrder("wash", ["Car jobs"]);
   expectOrder("help", ["Helpful extras"]);
   expectOrder("tutor", ["Reading jobs"]);
-  expectOrder("other", ["Yard jobs", "Snow jobs", "Winter prep jobs", "Pet jobs", "Car jobs", "Reading jobs", "Helpful extras", "Fall and winter jobs"]);
+  expectOrder("sit", ["Babysitting jobs"]);
+  expectOrder("other", ["Yard jobs", "Snow jobs", "Winter prep jobs", "Pet jobs", "Car jobs", "Reading jobs", "Babysitting jobs", "Helpful extras", "Fall and winter jobs"]);
   expectOrder(["pet", "snow"], ["Pet jobs", "Snow jobs"]);
   expectOrder(["snow", "lawn"], ["Snow jobs", "Yard jobs"]);
   expectOrder(["both", "pet"], ["Yard jobs", "Snow jobs", "Pet jobs"]);
@@ -2206,7 +2207,7 @@ test("each business type preloads starter jobs", async () => {
   if (start < 0 || end < 0) throw new Error("missing starter jobs");
   const api = runInNewContext(src.slice(start, end) + "({starterServices, svcSwitch})");
   const { starterServices, svcSwitch } = api;
-  for (const type of ["lawn", "snow", "pet", "wash", "odd", "help", "tutor", "both"]) {
+  for (const type of ["lawn", "snow", "pet", "wash", "odd", "help", "tutor", "sit", "both"]) {
     const jobs = starterServices(type, 1);
     assert.ok(jobs.length >= 4, type + " preloaded " + jobs.length);
     assert.equal(new Set(jobs.map((job) => job.n.toLowerCase())).size, jobs.length);
@@ -2307,7 +2308,7 @@ test("every job type has at least 12 name ideas and funny names", async () => {
     if (start < 0 || end < 0) throw new Error("missing " + from);
     return src.slice(start, end);
   };
-  const types = ["lawn", "snow", "both", "pet", "prep", "odd", "wash", "help", "tutor", "other"];
+  const types = ["lawn", "snow", "both", "pet", "prep", "odd", "wash", "help", "tutor", "sit", "other"];
   runInNewContext(cut("const NAME_IDEAS=", "const TAG_IDEAS=") + cut("const FUNNY=", "let funnyPage=") + `
     const seen = {};
     for (const type of ${JSON.stringify(types)}) {
@@ -2541,6 +2542,7 @@ test("a backup preview names every business type", async () => {
     odd: "Odd jobs",
     help: "Parent\u2019s helper",
     tutor: "Reading buddy",
+    sit: "Babysitting",
     other: "Something else"
   };
   for (const [type, label] of Object.entries(expect)) {
