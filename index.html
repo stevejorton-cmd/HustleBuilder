@@ -225,12 +225,22 @@ img.scene{object-fit:cover;object-position:62% 62%;display:block}
 .pethero{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center top;border-radius:16px;margin:12px 0 0;background:#e7f6ea}
 .petart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .petart figure{margin:0;min-width:0}
-.petart img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:16px;display:block;background:#7ec8c4}
+.petart img,.petart button.petpick img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:14px;display:block;background:#7ec8c4}
 .petart figcaption{margin:0;padding:6px 2px 0;font-weight:700;font-size:14px}
+.petart button.petpick{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;margin:0;padding:0 0 8px;border:3px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.petart button.petpick span{display:block;padding:8px 8px 0;font-size:14px;line-height:1.2}
+.petart button.petpick small{display:block;margin-top:2px;font-size:12px;font-weight:800}
+.petart button.petpick[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
+.petart button.petpick[aria-pressed="false"]{opacity:.78}
+.petart button.petpick[aria-pressed="true"] small{color:var(--accent)}
+.pet-tips{margin:0 0 12px;padding-left:18px}
+.pet-tips li{margin:0 0 6px}
 .petemoji{display:flex;align-items:center;justify-content:center;background:#7ec8c4;border-radius:16px;font-size:40px;aspect-ratio:1/1;width:100%;height:auto}
 #petArt.chips{display:flex;flex-wrap:wrap;gap:8px}
-#petArt button.petpick{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;width:84px}
+#petArt button.petpick{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;width:92px;min-height:44px}
 #petArt button.petpick img,#petArt button.petpick .petemoji{width:64px;height:64px;aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:14px}
+#petArt button.petpick small{display:block;font-size:11px;font-weight:800;line-height:1.15}
+#petArt button.petpick[aria-pressed="false"] small{color:var(--muted);font-weight:700}
 @media(min-width:700px){.petart{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .petcard{background:var(--surface);border:1px solid var(--line);padding:10px 12px}
 .petcard b{display:block;font-size:16px}
@@ -1001,7 +1011,10 @@ details.help{padding:14px 16px 14px 20px}
 <p class="lead">Choose your main type of work, then add individual services on the Prices step. Kids can build a draft without an account. A parent signs in to approve and publish it.</p>
       <div class="tiles" id="tiles"></div>
       <details class="petfront" id="petFront" hidden><summary>Tips for pet care jobs</summary>
-        <div class="petart" id="petGallery"></div>
+        <p class="small2" id="petChoiceHelp">Tap each animal you can care for. You can pick more than one. They show on your page, your flyers, and the picture people see when you share the link.</p>
+        <div class="petart" id="petGallery" role="group" aria-labelledby="petChoiceHelp"></div>
+        <p class="small2" id="petChoiceStatus" role="status"></p>
+        <ul class="pet-tips" id="petTips"></ul>
         <div class="callout">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
           <div><b>Safety for kids.</b><br>A parent knows about every job. Meet the pet first, with the owner there. Start with pets you already know. No aggressive dogs. Wash your hands. A parent handles any medicine.</div>
@@ -1065,8 +1078,8 @@ details.help{padding:14px 16px 14px 20px}
       </details>
       <div id="petArtBox" hidden style="margin:0 0 16px">
         <label class="lvl-q" id="petArtLabel">Choose your pet pictures</label>
-        <div class="chips" id="petArt"></div>
-        <p class="small2">These show on your page, your flyers, and the picture people see when you share the link.</p>
+        <div class="chips" id="petArt" role="group" aria-labelledby="petArtLabel"></div>
+        <p class="small2">These show on your page, your flyers, and the picture people see when you share the link. The same animals are under Tips for pet care jobs.</p>
       </div>
       <p class="small2" id="priceRepairNote" role="status" hidden></p>
       <div id="svcList"></div>
@@ -3131,39 +3144,97 @@ function suggestPets(){
   if(!Object.keys(p).some(k=>p[k])){p.dog=true;p.cat=true;}
   return p;
 }
+const PET_CHOICE_KEYS=["dog","cat","fish","bird","small"];
+const PET_CHOICE_LABELS={dog:"Dog",cat:"Cat",fish:"Fish",bird:"Bird",small:"Small animal"};
+const PET_CHOICE_TIPS={
+  dog:"Dogs: bring a leash and poop bags. Do not walk aggressive dogs.",
+  cat:"Cats: feeding and litter stay inside. A parent handles any medicine.",
+  fish:"Fish: feed only the amount the owner wrote down.",
+  bird:"Birds: keep the visit quiet. Open the cage only if a parent says so.",
+  small:"Small animals: be gentle, and wash your hands after."
+};
+function applyPetToggle(current, kind){
+  const next={};
+  PET_CHOICE_KEYS.forEach(k=>{next[k]=!!(current&&current[k]);});
+  if(PET_CHOICE_KEYS.indexOf(kind)<0)return {changed:false,pets:next,note:""};
+  const chosen=PET_CHOICE_KEYS.filter(k=>next[k]);
+  if(next[kind]&&chosen.length===1)return {changed:false,pets:next,note:"Keep at least one animal. "+PET_CHOICE_LABELS[kind]+" stays on your page and flyers."};
+  next[kind]=!next[kind];
+  return {changed:true,pets:next,note:""};
+}
 function petSelection(){
-  const keys=["dog","cat","fish","bird","small"];
   const src=(S.petsTouched&&S.pets)?S.pets:suggestPets();
   const out={};
-  keys.forEach(k=>{out[k]=!!src[k];});
-  if(!keys.some(k=>out[k]))out.dog=true;
+  PET_CHOICE_KEYS.forEach(k=>{out[k]=!!src[k];});
+  if(!PET_CHOICE_KEYS.some(k=>out[k]))out.dog=true;
   return out;
 }
 function petList(){return Object.keys(petSelection()).filter(k=>petSelection()[k]);}
-function renderPetGallery(){
-  const box=$("#petGallery"); if(!box)return;
-  const labels={dog:"Dog",cat:"Cat",fish:"Fish",bird:"Bird",small:"Small animal"};
-  box.innerHTML=["dog","cat","fish","bird","small"].map(k=>petPortrait(k,labels[k],{lazy:true})).join("");
-}
-function renderPetPicks(){
-  const box=$("#petArtBox"), w=$("#petArt");
-  if(!box||!w)return;
-  box.hidden=S.type!=="pet";
-  if(box.hidden)return;
-  const labels={dog:"Dog",cat:"Cat",fish:"Fish",bird:"Bird",small:"Small animal"};
-  const on=petSelection();
-  w.innerHTML="";
-  Object.keys(labels).forEach(k=>{
-    const b=document.createElement("button");
-    b.type="button"; b.className="petpick"; b.innerHTML=petFace(k,labels[k])+"<span>"+esc(labels[k])+"</span>"; b.setAttribute("aria-pressed",String(!!on[k])); b.setAttribute("aria-label",labels[k]);
-    b.onclick=()=>{
-      const next=petSelection();
-      next[k]=!next[k];
-      if(!Object.keys(next).some(id=>next[id]))next[k]=true;
-      S.pets=next; S.petsTouched=true; renderPetPicks(); queue();
-    };
-    w.appendChild(b);
+function petChoiceWord(on){return on?"Selected":"Not selected";}
+function bindPetChoiceKeys(button, buttons){
+  button.addEventListener("keydown",function(e){
+    const move={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+    if(!move)return;
+    const i=buttons.indexOf(button);
+    if(i<0)return;
+    e.preventDefault();
+    buttons[(i+move+buttons.length)%buttons.length].focus();
   });
+}
+function fillPetChoices(box){
+  if(!box)return;
+  const on=petSelection();
+  const group="#"+box.id;
+  box.setAttribute("role","group");
+  if(!box.getAttribute("aria-labelledby"))box.setAttribute("aria-label","Animals you can care for");
+  box.innerHTML="";
+  const buttons=[];
+  PET_CHOICE_KEYS.forEach(k=>{
+    const pressed=!!on[k];
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="petpick";
+    b.dataset.pet=k;
+    b.innerHTML=petFace(k,PET_CHOICE_LABELS[k])+"<span>"+esc(PET_CHOICE_LABELS[k])+"<small>"+petChoiceWord(pressed)+"</small></span>";
+    b.setAttribute("aria-pressed",pressed?"true":"false");
+    b.setAttribute("aria-label",PET_CHOICE_LABELS[k]+", "+petChoiceWord(pressed).toLowerCase());
+    b.onclick=function(){togglePetChoice(k, group);};
+    box.appendChild(b);
+    buttons.push(b);
+  });
+  buttons.forEach(function(b){bindPetChoiceKeys(b, buttons);});
+}
+function renderPetTips(){
+  const list=$("#petTips"), status=$("#petChoiceStatus"), on=petSelection();
+  const picked=PET_CHOICE_KEYS.filter(k=>on[k]);
+  if(list){
+    list.innerHTML="";
+    picked.forEach(k=>{const li=document.createElement("li");li.textContent=PET_CHOICE_TIPS[k];list.appendChild(li);});
+  }
+  if(status)status.textContent=picked.map(k=>PET_CHOICE_LABELS[k]).join(", ")+" show on your page, your flyers, and the picture people see when you share the link.";
+}
+function renderPetChoices(focusKind, focusGroup){
+  const gallery=$("#petGallery");
+  if(gallery)fillPetChoices(gallery);
+  const box=$("#petArtBox"), picks=$("#petArt");
+  if(box)box.hidden=S.type!=="pet";
+  if(picks&&box&&!box.hidden)fillPetChoices(picks);
+  renderPetTips();
+  if(focusKind&&focusGroup){
+    const again=document.querySelector(focusGroup+' button[data-pet="'+focusKind+'"]');
+    if(again)again.focus();
+  }
+}
+function renderPetGallery(){renderPetChoices();}
+function renderPetPicks(){renderPetChoices();}
+function togglePetChoice(kind, group){
+  const result=applyPetToggle(petSelection(), kind);
+  const status=$("#petChoiceStatus");
+  if(!result.changed){if(status)status.textContent=result.note;return;}
+  S.pets=result.pets;
+  S.petsTouched=true;
+  renderPetChoices(kind, group);
+  queue();
 }
 function syncTypeCopy(){
   const lead=$("#rateLead");
@@ -3512,6 +3583,7 @@ function renderServices(f){
   });
   if(f){const row=list.children[f.i];if(row){let b=row.querySelector(f.d<0?".mv-up":".mv-down");if(!b||b.disabled)b=row.querySelector(f.d<0?".mv-down":".mv-up");if(b&&!b.disabled)b.focus();}}
   renderEarnEst();
+  if(typeof renderPetChoices==="function")renderPetChoices();
 }
 $("#addSvc").onclick=()=>{
   S.services.push({n:"",p:""});S.svcEdited=true;renderServices();queue();
