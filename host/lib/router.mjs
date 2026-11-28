@@ -1,6 +1,7 @@
 import { readFile } from "fs/promises";
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "crypto";
-import { DEFAULT_TZ, addEventIcs, bookingInviteIcs, eventTitle, feedLinks, gcalTemplate, inviteSummary, jobInstant, jobTitle, jobsToIcs, pruneJobs, publicText, validTz, wallIn } from "./calendar.mjs";
+import { DEFAULT_TZ, addEventIcs, bookingInviteIcs, calendarTitle, eventTitle, feedLinks, gcalTemplate, inviteSummary, jobInstant, jobTitle, jobsForFeed, jobsToIcs, pruneJobs, publicText, validTz, wallIn } from "./calendar.mjs";
+import { petHeroPick } from "./hero.mjs";
 import { cleanVenmo, venmoNote, venmoPayUrl } from "./venmo.mjs";
 import { cardPng, iconPng } from "./card.mjs";
 import { checkPage, checkSlug, pageOk, wordHits } from "./moderate.mjs";
@@ -1066,12 +1067,12 @@ async function releaseHeld(account, origin) {
     if (row.status !== "held") continue;
     changed = true;
     await ensureBookingLink(row,account);
-    await ensureCalToken(account);
+    const heldFeed = await ensurePageFeed(account, row.slug);
     await savePublicEvent(row, account, origin);
-    const mailed = await sendMail(parentBookingMail(row, origin, account));
+    const mailed = await sendMail(parentBookingMail(row, origin, account, heldFeed.token));
     if(mailed.ok)row.status="new";
     if (mailed.ok && row.calJob) {
-      await ensureCalToken(account);
+      if (row.slug && !row.calJob.slug) row.calJob.slug = row.slug;
       const jobs = await loadJobs(account.id);
       jobs.push(row.calJob);
       await saveJobs(account.id, jobs);
@@ -1146,9 +1147,9 @@ async function sendDoneNotice(account, row, origin) {
   }
   return true;
 }
-function calendarPitch(origin, account) {
-  if (!account || !account.calToken) return { text: "", html: "" };
-  const links = feedLinks(origin, account.calToken);
+function calendarPitch(origin, token) {
+  if (!token) return { text: "", html: "" };
+  const links = feedLinks(origin, token);
   return {
     text: "Subscribe once. New and confirmed bookings show up on their own.\nSubscribe in Google Calendar:\n" + links.calGoogle + "\nSubscribe on iPhone:\n" + links.calSubscribe + "\n",
     html: "<p style=\"font:18px/1.45 system-ui,sans-serif\">Subscribe once. New and confirmed bookings show up on their own.</p>"
@@ -1215,10 +1216,10 @@ function bookingIdentity(row) {
   const name=[row.kid,row.business].filter(Boolean).join(" · ")||row.slug||"";
   return name?"Business: "+name:"";
 }
-function parentBookingMail(row, origin, account) {
+function parentBookingMail(row, origin, account, token) {
   const fields = row.fields || {};
   const action = (origin || "") + "/api/job/" + row.actionToken;
-  const pitch = calendarPitch(origin, account);
+  const pitch = calendarPitch(origin, token || (account && account.calToken));
   const identity = bookingIdentity(row);
   const text = [
     "New booking request. Nothing is booked until you reply to the customer.",
@@ -1333,8 +1334,8 @@ async function sendLiveNote(account, origin, slug, kind = "", draftCode = "") {
   const added = kind === "added";
   const subject = renamed ? "Your new web address is live" : added ? "Your new page is live" : "Your page is live";
   const lead = renamed ? "Your new web address is live." : added ? "Your new page is live." : "Your page is live.";
-  await ensureCalToken(account);
-  const links = feedLinks(origin, account.calToken);
+  const liveFeed = await ensurePageFeed(account, slug);
+  const links = feedLinks(origin, liveFeed.token);
   const sent = await sendOnce("sentmail/live-" + account.id + "-" + slug, {
     to: account.email,
     replyTo: supportReply(),
@@ -1993,12 +1994,20 @@ async function publicOrigin(reqOrigin) {
   return String(process.env.PUBLIC_ORIGIN || reqOrigin || "").replace(/\/$/, "");
 }
 
-export function petOgImage(origin) {
+export function petOgImage(origin, pets) {
   const base = String(origin || "").replace(/\/$/, "");
   let host = "";
   try { host = new URL(base).hostname; } catch { host = ""; }
-  if (!base || /(^|\.)hustlebuilder\.org$/i.test(host)) return "https://hustlebuilder.org/assets/pets/pet-og.jpg";
-  return base + "/assets/pets/pet-og.jpg";
+  const root = !base || /(^|\.)hustlebuilder\.org$/i.test(host) ? "https://hustlebuilder.org" : base;
+  // The original dog share picture stays the default, including mixed sets
+  // that are not a single animal or the dog-and-cat pair. A chosen animal
+  // uses that animal's picture.
+  let file = "pet-og.jpg";
+  if (pets != null) {
+    const pick = petHeroPick(pets);
+    if (pick.kind === "photo" && pick.id !== "dog") file = pick.file;
+  }
+  return root + "/assets/pets/" + file;
 }
 
 // The family's time zone, saved from the parent's browser at publish.
@@ -2017,6 +2026,28 @@ async function saveJobs(accountId, jobs, tz) {
   await writeJson(jobsKey(accountId), kept);
 }
 
+function calFeedsOf(account) {
+  const raw = account && account.calFeeds;
+  const out = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const [slug, token] of Object.entries(raw)) {
+    const s = String(slug || "").trim().toLowerCase();
+    const t = String(token || "").trim().toLowerCase();
+    if (checkSlugShape(s) && /^[a-f0-9]{32,128}$/.test(t)) out[s] = t;
+  }
+  return out;
+}
+function feedForToken(account, token) {
+  const want = String(token || "").trim().toLowerCase();
+  if (!account || !/^[a-f0-9]{32,128}$/.test(want)) return null;
+  if (account.calToken && safeEqual(String(account.calToken).toLowerCase(), want)) {
+    return { slug: String(account.slug || "").trim().toLowerCase(), token: String(account.calToken).toLowerCase(), primary: true };
+  }
+  for (const [slug, value] of Object.entries(calFeedsOf(account))) {
+    if (safeEqual(value, want)) return { slug, token: value, primary: false };
+  }
+  return null;
+}
 async function ensureCalToken(account) {
   if (account.calToken && /^[a-f0-9]{32,128}$/i.test(account.calToken)) return account;
   account.calToken = rand(24);
@@ -2024,27 +2055,119 @@ async function ensureCalToken(account) {
   await saveAccount(account);
   return account;
 }
-async function resetCalToken(account) {
-  const prev = account.calToken || "";
-  account.calToken = rand(24);
-  await (await store()).put("caltokens/" + sha(account.calToken), account.id);
-  if (prev) await (await store()).del("caltokens/" + sha(prev));
+// The first published page keeps account.calToken. That is the URL a parent
+// may already have subscribed. Later pages get their own token under the
+// same caltokens/ prefix, stored on the account as calFeeds. The key names
+// do not change.
+async function ensurePageFeed(account, slug) {
+  await ensureCalToken(account);
+  const s = String(slug || "").trim().toLowerCase();
+  const primary = String(account.slug || "").trim().toLowerCase();
+  if (!s || s === primary || !slugsOf(account).includes(s)) return { slug: primary, token: String(account.calToken || "").toLowerCase() };
+  const feeds = calFeedsOf(account);
+  if (feeds[s] && feeds[s] !== String(account.calToken || "").toLowerCase()) return { slug: s, token: feeds[s] };
+  const token = rand(24);
+  account.calFeeds = { ...feeds, [s]: token };
+  await (await store()).put("caltokens/" + sha(token), account.id);
   await saveAccount(account);
-  return account;
+  return { slug: s, token };
+}
+function retargetCalFeed(account, from, next) {
+  const feeds = calFeedsOf(account);
+  const old = String(from || "").trim().toLowerCase();
+  const neu = String(next || "").trim().toLowerCase();
+  if (!old || !neu || !feeds[old] || old === neu) return;
+  feeds[neu] = feeds[old];
+  delete feeds[old];
+  account.calFeeds = feeds;
+}
+async function resetCalToken(account, slug) {
+  const s = String(slug || "").trim().toLowerCase();
+  const primary = String(account.slug || "").trim().toLowerCase();
+  if (!s || s === primary || !slugsOf(account).includes(s)) {
+    const prev = account.calToken || "";
+    account.calToken = rand(24);
+    await (await store()).put("caltokens/" + sha(account.calToken), account.id);
+    if (prev) await (await store()).del("caltokens/" + sha(prev));
+    await saveAccount(account);
+    return { slug: primary, token: account.calToken };
+  }
+  const feeds = calFeedsOf(account);
+  const prev = feeds[s] || "";
+  const token = rand(24);
+  account.calFeeds = { ...feeds, [s]: token };
+  await (await store()).put("caltokens/" + sha(token), account.id);
+  if (prev && prev !== String(account.calToken || "").toLowerCase()) await (await store()).del("caltokens/" + sha(prev));
+  await saveAccount(account);
+  return { slug: s, token };
 }
 async function accountByCalToken(token) {
-  if (!/^[a-f0-9]{32,128}$/i.test(token)) return null;
-  const id = await (await store()).get("caltokens/" + sha(token));
+  const clean = String(token || "").trim().toLowerCase();
+  if (!/^[a-f0-9]{32,128}$/.test(clean)) return null;
+  const id = await (await store()).get("caltokens/" + sha(clean));
   if (!id) return null;
   const account = await readJson("accounts/" + id.trim() + ".json");
-  if (!account || !safeEqual(account.calToken || "", token)) return null;
+  if (!account || !feedForToken(account, clean)) return null;
   return account;
+}
+async function feedPages(account) {
+  const out = [];
+  for (const slug of slugsOf(account)) {
+    const meta = await readJson("pages/" + slug + ".json");
+    const names = meta && meta.accountId === account.id ? await siteNames(slug, meta) : { first: "", biz: "" };
+    out.push({ slug, kid: firstName(names.first || ""), business: String(names.biz || "").slice(0, 80) });
+  }
+  return out;
+}
+async function resolveFeedSlug(account, slug, cache) {
+  const start = String(slug || "").trim().toLowerCase();
+  if (!start) return "";
+  if (cache.has(start)) return cache.get(start);
+  let cur = start;
+  const seen = [];
+  let found = "";
+  for (let i = 0; i < 5 && cur && !seen.includes(cur); i++) {
+    seen.push(cur);
+    if (slugsOf(account).includes(cur)) { found = cur; break; }
+    const meta = await readJson("pages/" + cur + ".json");
+    if (!meta || meta.accountId !== account.id || meta.status !== "redirect") break;
+    cur = String(meta.to || "").trim().toLowerCase();
+  }
+  for (const item of seen) cache.set(item, found);
+  if (!cache.has(start)) cache.set(start, found);
+  return found;
+}
+async function ownerSlugForJob(account, job, request, pages, cache) {
+  const explicit = String((job && job.slug) || (request && request.slug) || "").trim().toLowerCase();
+  if (explicit) {
+    const resolved = await resolveFeedSlug(account, explicit, cache);
+    if (resolved) return resolved;
+  }
+  const kid = String((job && job.kid) || (request && request.kid) || "").trim().toLowerCase();
+  if (!kid) return "";
+  const hits = pages.filter((page) => String(page.kid || "").trim().toLowerCase() === kid);
+  return hits.length === 1 ? hits[0].slug : "";
+}
+async function calendarList(account, origin) {
+  const pages = await feedPages(account);
+  const list = [];
+  for (const page of pages) {
+    const feed = await ensurePageFeed(account, page.slug);
+    list.push({
+      slug: page.slug,
+      kid: page.kid,
+      business: page.business,
+      name: calendarTitle(page.kid, page.business),
+      ...feedLinks(origin, feed.token)
+    });
+  }
+  return list;
 }
 
 function checkSlugShape(slug) { return /^[a-z0-9][a-z0-9-]{1,40}$/.test(String(slug || "")); }
 function clipField(v, n) { return String(v || "").replace(/[\r\n]+/g, " ").trim().slice(0, n); }
 
-function cleanDeviceJob(input) {
+function cleanDeviceJob(input, allowed) {
   const id = String((input && input.id) || "").trim();
   const start = String((input && input.start) || "").trim();
   if (!/^[A-Za-z0-9_-]{6,80}$/.test(id)) return null;
@@ -2061,7 +2184,13 @@ function cleanDeviceJob(input) {
   };
   const amount = clipField(input.amount, 20);
   if (amount) job.amount = amount;
-  if (checkPage("<!-- hb-public -->" + [job.service, job.customer, job.address, job.note, job.amount || ""].join(" "))) return null;
+  const slug = String((input && input.slug) || "").trim().toLowerCase();
+  if (Array.isArray(allowed) && allowed.includes(slug)) job.slug = slug;
+  const kid = clipField(input && input.kid, 40);
+  if (kid) job.kid = kid;
+  const business = clipField(input && input.business, 80);
+  if (business) job.business = business;
+  if (checkPage("<!-- hb-public -->" + [job.service, job.customer, job.address, job.note, job.amount || "", job.kid || "", job.business || ""].join(" "))) return null;
   return job;
 }
 
@@ -2078,21 +2207,31 @@ function calendarResponse(status, body) {
 }
 
 async function serveCalendar(token) {
-  const account = await accountByCalToken(token);
+  const clean = String(token || "").trim().toLowerCase();
+  const account = await accountByCalToken(clean);
   if (!account) return json(404, { ok: false, error: "missing" });
+  const hit = feedForToken(account, clean);
+  if (!hit) return json(404, { ok: false, error: "missing" });
   const jobs = await loadJobs(account.id, tzOf(account));
   // Stored calendar jobs predate status tracking. Read the authoritative
   // request state so existing subscriptions update without a data migration,
   // and changing one sibling's request leaves the other jobs untouched.
   const requests = await loadRequests(account.id);
+  const pages = await feedPages(account);
   const byJob = new Map(requests.map(row => [calendarRequestId(row), row]));
-  const visible = jobs.flatMap(job => {
+  const cache = new Map();
+  const owners = new Map();
+  for (const job of jobs) owners.set(job, await ownerSlugForJob(account, job, byJob.get(job.id), pages, cache));
+  const page = pages.find((item) => item.slug === hit.slug);
+  const mine = jobsForFeed(jobs, hit.slug, account.slug, (job) => owners.get(job) || "");
+  const visible = mine.flatMap(job => {
     if (job.source !== "book") return [job];
     const row = byJob.get(job.id);
     if (row && row.status === "cancelled") return [];
     return [{ ...job, status: row?.status || "new", sequence: row?.publicEvent?.sequence || row?.invite?.sequence || 0, manageUrl:row?.actionToken ? siteOrigin(process.env.PUBLIC_ORIGIN)+"/?jobs=1" : "" }];
   });
-  return calendarResponse(200, jobsToIcs(visible, Date.now(), tzOf(account)));
+  const name = page ? calendarTitle(page.kid, page.business) : "Hustle Jobs";
+  return calendarResponse(200, jobsToIcs(visible, Date.now(), tzOf(account), name));
 }
 
 function clientIp(req) {
@@ -2452,7 +2591,7 @@ async function approveSeries(account,rows,row,body,origin) {
     // survive without inheriting the original visit's action or calendar links.
     const note=parentVisitNote(visit);
     visit.invite.description=["Approved repeating visit.",note,"Manage booking: "+siteOrigin(origin)+"/api/job/"+actionToken].filter(Boolean).join("\n");
-    jobs.push({id:jobId,source:"book",start,kid:visit.kid,service:visit.service,customer:visit.firstName,address:visit.address,note,createdAt});
+    jobs.push({id:jobId,source:"book",start,slug:row.slug||"",kid:visit.kid,business:visit.business||"",service:visit.service,customer:visit.firstName,address:visit.address,note,createdAt});
     await (await store()).put("jobact/"+actionToken,account.id+":"+id);
     rows.push(visit);visits.push(visit);
   }
@@ -2568,16 +2707,21 @@ async function routeRequest(req) {
 
   const calFeed = route.match(/^cal\/([a-f0-9]{32,128})\.ics$/i);
   if (method === "GET" && calFeed) {
-    return withCors(await serveCalendar(calFeed[1]), req.headers && req.headers.origin);
+    return withCors(await serveCalendar(calFeed[1].toLowerCase()), req.headers && req.headers.origin);
   }
   const subscribePath = route.startsWith("calendar/subscribe/") ? route : (path.startsWith("/calendar/subscribe/") ? path.slice(1) : "");
   const subscribe = subscribePath.match(/^calendar\/subscribe\/([a-f0-9]{32,128})$/i);
   if (method === "GET" && subscribe) {
-    const account = await accountByCalToken(subscribe[1]);
-    if (!account) return shell(404, "Calendar link finished", "<h1>That calendar link is finished</h1><p>Ask the family for a new subscribe link from the account screen.</p>");
-    const links = feedLinks(origin, account.calToken);
-    return shell(200, "Add the family calendar", `<h1>Add the family calendar</h1>
-<p>Subscribe once. New and confirmed bookings show up on their own.</p>
+    const subToken = subscribe[1].toLowerCase();
+    const account = await accountByCalToken(subToken);
+    const hit = account && feedForToken(account, subToken);
+    if (!account || !hit) return shell(404, "Calendar link finished", "<h1>That calendar link is finished</h1><p>Ask the family for a new subscribe link from the account screen.</p>");
+    const pages = await feedPages(account);
+    const page = pages.find((item) => item.slug === hit.slug);
+    const calName = page ? calendarTitle(page.kid, page.business) : "Hustle Jobs";
+    const links = feedLinks(origin, hit.token);
+    return shell(200, "Add " + calName, `<h1>Add ${mailEscape(calName)}</h1>
+<p>Subscribe once. New and confirmed bookings for this kid show up on their own. Each kid has a separate link.</p>
 <p><a class="hb-btn" style="display:block;text-align:center" href="${mailEscape(links.calWebcal)}">Open on iPhone</a></p>
 <p><a class="hb-btn" style="display:block;text-align:center" href="${mailEscape(links.calGoogle)}">Subscribe in Google Calendar</a></p>
 <h2>iPhone</h2>
@@ -2762,6 +2906,7 @@ async function routeRequest(req) {
     if (oldViews && !(await readJson("views/" + next + ".json"))) await writeJson("views/" + next + ".json", oldViews);
     await renameGearBusiness(account,from,next);
     account.formerSlugs.push(from);
+    retargetCalFeed(account, from, next);
     swapAccountSlug(account, from, next);
     account.slugChanges.push(new Date(now).toISOString());
     await saveAccount(account);
@@ -2848,6 +2993,9 @@ async function routeRequest(req) {
     if (!account) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
     await ensureCalToken(account);
     const base = origin || "";
+    const calendars = await calendarList(account, base);
+    const asked = String((req.query && req.query.get && req.query.get("slug")) || "").trim().toLowerCase();
+    const picked = calendars.find((item) => item.slug === asked) || calendars.find((item) => item.slug === String(account.slug || "").trim().toLowerCase()) || null;
     const used = await trialCount(account.email);
     const season = seasonOffer();
     const year = yearOffer();
@@ -2864,7 +3012,8 @@ async function routeRequest(req) {
       slug: account.slug || "", slugs: slugsOf(account), url: account.slug && base ? base + "/" + account.slug : "", venmo: account.venmo || "", testMode: testMode(),
       payMode: paywallMode(), indexable: !!account.indexable, draftCode: account.draftCode || "",
       playtest: account.playtestCode === PLAYTEST_CODE,
-      ...feedLinks(base, account.calToken)
+      ...(picked ? { calUrl: picked.calUrl, calWebcal: picked.calWebcal, calGoogle: picked.calGoogle, calSubscribe: picked.calSubscribe, calName: picked.name, calSlug: picked.slug } : { ...feedLinks(base, account.calToken), calName: "Hustle Jobs", calSlug: "" }),
+      calendars
     }), req.headers && req.headers.origin);
   }
 
@@ -3106,7 +3255,7 @@ async function routeRequest(req) {
     const indexable = body.indexable === true;
     const pageUrl = (origin || "") + "/" + slug;
     const theme = body.theme === "neighbor" ? "neighbor" : body.theme === "hustle" ? "hustle" : "";
-    const image = pets.length && !theme ? petOgImage(origin) : (origin || "") + "/api/card/" + slug + ".png";
+    const image = pets.length && !theme ? petOgImage(origin, pets) : (origin || "") + "/api/card/" + slug + ".png";
     let stored = decoratePage(htmlIn, { title: cardTitle, description: cardLine, image, url: pageUrl, indexable });
     if (body.showPhone !== true) stored = hidePhone(stored, body.phone || "");
     stored = stripParentContact(stored);
@@ -3199,6 +3348,9 @@ async function routeRequest(req) {
     }
     if (account.tokenHash) await (await store()).del("tokens/" + account.tokenHash);
     if (account.calToken) await (await store()).del("caltokens/" + sha(account.calToken));
+    for (const token of Object.values(calFeedsOf(account))) {
+      if (token && token !== String(account.calToken || "").toLowerCase()) await (await store()).del("caltokens/" + sha(token));
+    }
     await (await store()).del("caljobs/" + account.id + ".json");
     if (account.draftCode) await (await store()).del("drafts/" + account.draftCode + ".json");
     if (account.draftCode) await (await store()).del("draftby/" + account.id + "/" + account.draftCode);
@@ -3693,6 +3845,8 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
       service: titled,
       customer: fields.name,
       kid: names.first ? firstName(names.first) : "",
+      business: names.biz || "",
+      slug,
       address: fields.address,
       start,
       note: jobNote,
@@ -3794,9 +3948,9 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
       if (!held.ok) return withCors(json(503, { ok: false, error: "mail" }), req.headers && req.headers.origin);
       return withCors(json(200, { ok: true, held: true, manageUrl:bookingUrl(row,origin) }), req.headers && req.headers.origin);
     }
-    await ensureCalToken(account);
+    const bookedFeed = await ensurePageFeed(account, slug);
     await savePublicEvent(row, account, origin);
-    const pitch = calendarPitch(origin, account);
+    const pitch = calendarPitch(origin, bookedFeed.token);
     const add = eventMailBits(origin, row.publicEvent?{...row.publicEvent,manageUrl:actionUrl}:null);
     const fullText = text + "\n\n" + add.text + "\nMark it confirmed or done:\n" + actionUrl + (pitch.text ? "\n\n" + pitch.text : "");
     const fullHtml = htmlMail.replace("</div>", "<p><a href=\"" + mailEscape(actionUrl) + "\">Mark confirmed or done</a></p>" + add.html + pitch.html + "</div>");
@@ -3809,7 +3963,6 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     if (!mailed.ok) return withCors(json(503, { ok: false, error: "mail" }), req.headers && req.headers.origin);
     await noteFunnel("booking_sent");
     if (job) {
-      await ensureCalToken(account);
       const jobs = await loadJobs(account.id, tzOf(account));
       jobs.push(job);
       await saveJobs(account.id, jobs, tzOf(account));
@@ -3840,20 +3993,23 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
       const incoming = Array.isArray(body.jobs) ? body.jobs.slice(0, 60) : null;
       if (!incoming) return withCors(json(400, { ok: false, error: "jobs" }), req.headers && req.headers.origin);
       const device = [];
+      const allowed = slugsOf(account);
       for (const raw of incoming) {
-        const job = cleanDeviceJob(raw);
+        const job = cleanDeviceJob(raw, allowed);
         if (job) device.push(job);
       }
       const kept = (await loadJobs(account.id)).filter((j) => j.source !== "device");
       await saveJobs(account.id, kept.concat(device));
       return withCors(json(200, { ok: true, count: device.length }), req.headers && req.headers.origin);
     }
-    const job = cleanDeviceJob(body);
+    const job = cleanDeviceJob(body, slugsOf(account));
     if (!job) return withCors(json(400, { ok: false, error: "job" }), req.headers && req.headers.origin);
     const jobs = await loadJobs(account.id);
     const prev = jobs.find((j) => j.id === job.id);
     if (prev && prev.source === "book") return withCors(json(409, { ok: false, error: "book" }), req.headers && req.headers.origin);
     if (prev && prev.createdAt) job.createdAt = prev.createdAt;
+    if (prev && prev.slug && !job.slug) job.slug = prev.slug;
+    if (prev && prev.kid && !job.kid) job.kid = prev.kid;
     const next = jobs.filter((j) => j.id !== job.id);
     next.push(job);
     await saveJobs(account.id, next);
@@ -3863,8 +4019,11 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
   if (method === "POST" && route === "cal/reset") {
     const account = await me();
     if (!account) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
-    await resetCalToken(account);
-    return withCors(json(200, { ok: true, ...feedLinks(origin || "", account.calToken) }), req.headers && req.headers.origin);
+    const feed = await resetCalToken(account, body.slug);
+    const calendars = await calendarList(account, origin || "");
+    const picked = calendars.find((item) => item.slug === feed.slug) || null;
+    const links = picked || { ...feedLinks(origin || "", feed.token), name: "Hustle Jobs", slug: feed.slug };
+    return withCors(json(200, { ok: true, calUrl: links.calUrl, calWebcal: links.calWebcal, calGoogle: links.calGoogle, calSubscribe: links.calSubscribe, calName: links.name || "Hustle Jobs", calSlug: feed.slug, calendars }), req.headers && req.headers.origin);
   }
 
   const reportReasons = {

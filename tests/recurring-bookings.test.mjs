@@ -235,7 +235,13 @@ test('parent can cancel the remaining series from a completed visit without chan
   const response=await act(done,'cancel-series');assert.equal(response.status,200);
   assert.deepEqual(await row(f,done.id),done);assert.deepEqual(await row(f,cancelled.id),cancelled);assert.deepEqual(await row(f,sibling.id),siblingBefore);
   for(const visit of visits.slice(2)){const current=await row(f,visit.id);assert.equal(current.status,'cancelled');assert.equal(current.cancelledBy,'family');}
-  const events=await feed(f);assert.ok(events.some(e=>e.uid===sibling.invite.uid));
+  const events=await feed(f);
+  const me=await json(await call('GET','/api/me',{token:f.token}));
+  const siblingLink=me.body.calendars.find(item=>item.slug==='riley-repeat');
+  assert.ok(siblingLink);assert.notEqual(new URL(siblingLink.calUrl).pathname,f.feed);
+  const siblingEvents=parseCalendar((await call('GET',new URL(siblingLink.calUrl).pathname)).body).events;
+  assert.ok(siblingEvents.some(e=>e.uid===sibling.invite.uid),'the sibling booking stays on that kid’s own calendar');
+  assert.equal(events.some(e=>e.uid===sibling.invite.uid),false);
   assert.ok(events.every(e=>!visits.slice(1).some(v=>v.invite.uid===e.uid)));
   assert.equal((await outbox(f.email)).length,parentCount+2);assert.equal((await outbox('repeat-customer@example.com')).length,customerCount+2);
   assert.equal((await act(cancelled,'cancel-series')).status,200,'cancelled visit still manages remaining schedule');
