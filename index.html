@@ -4907,52 +4907,61 @@ function tearOffTabInk(ctx,text,size,weight,fam,italic){
   const descent=Number.isFinite(m.actualBoundingBoxDescent)?m.actualBoundingBoxDescent:size*0.22;
   return {inkW:Math.max(m.width,left+right),inkH:ascent+descent,ascent:ascent,descent:descent,left:left,right:right,width:m.width};
 }
-/* Tear-off tabs are a fixed QR block plus a clipped text block under it.
-   The name shrinks to a readable floor, then wraps to two lines, then
-   ellipsizes. The URL is never cut off. measure(text, size, "name"|"url"). */
+/* Tear-off tabs keep a fixed QR block. A name that fits at a flyer size
+   stays one line. A longer name splits near the middle into two bold lines
+   side by side in the strip. The URL is never cut off.
+   measure(text, size, "name"|"url"). */
 function tearOffTabLayout(name,url,tabW,measure){
   const QR=76,QR_TOP=6,QR_GAP=6,BOTTOM=4,SIDE=5,TAB_H=240;
   const textLen=TAB_H-QR_TOP-QR-QR_GAP-BOTTOM;
   const fitLen=textLen-2;
   const textW=Math.max(24,tabW-SIDE*2);
-  const NAME_MAX=30,NAME_MIN=12,URL_MAX=16,URL_FLOOR=8,GAP=4,LINE_GAP=2;
+  const NAME_MAX=32,ONE_LINE_MIN=22,TWO_MIN=16,URL_MAX=16,URL_FLOOR=8,GAP=5,LINE_GAP=6;
   const label=String(name||"").toUpperCase();
   const link=String(url||"your link here");
+  const words=label.split(/\s+/).filter(Boolean);
   let urlSize=URL_FLOOR;
   for(let s=URL_MAX;s>=URL_FLOOR;s--){if(measure(link,s,"url").inkW<=fitLen){urlSize=s;break;}}
   while(measure(link,urlSize,"url").inkW>fitLen&&urlSize>5)urlSize--;
   const urlInk=measure(link,urlSize,"url");
+  function lineGap(size){return Math.max(LINE_GAP,Math.round(size*0.22));}
   function blockFits(lines,size){
+    const gap=lines.length>1?lineGap(size):0;
     let h=0;
     for(let i=0;i<lines.length;i++){
       const ink=measure(lines[i],size,"name");
       if(ink.inkW>fitLen)return null;
       h+=ink.inkH;
-      if(i)h+=LINE_GAP;
+      if(i)h+=gap;
     }
     if(h+GAP+urlInk.inkH>textW)return null;
     return h;
   }
-  let nameLines=null,nameSize=NAME_MIN;
-  for(let s=NAME_MAX;s>=NAME_MIN;s--){if(blockFits([label],s)!=null){nameLines=[label];nameSize=s;break;}}
+  function balancedSplit(size){
+    if(words.length<2)return null;
+    if(words.some(w=>measure(w,size,"name").inkW>fitLen))return null;
+    let best=null;
+    for(let i=1;i<words.length;i++){
+      const a=words.slice(0,i).join(" "),b=words.slice(i).join(" ");
+      if(blockFits([a,b],size)==null)continue;
+      const diff=Math.abs(measure(a,size,"name").inkW-measure(b,size,"name").inkW);
+      if(!best||diff<best.diff)best={lines:[a,b],diff:diff};
+    }
+    return best?best.lines:null;
+  }
+  let nameLines=null,nameSize=TWO_MIN;
+  for(let s=NAME_MAX;s>=ONE_LINE_MIN;s--){if(blockFits([label],s)!=null){nameLines=[label];nameSize=s;break;}}
   if(!nameLines){
-    const words=label.split(/\s+/).filter(Boolean);
-    for(let s=NAME_MAX;s>=NAME_MIN&&!nameLines;s--){
-      if(words.length<2||words.some(w=>measure(w,s,"name").inkW>fitLen))continue;
-      let best=null;
-      for(let i=1;i<words.length;i++){
-        const a=words.slice(0,i).join(" "),b=words.slice(i).join(" ");
-        if(blockFits([a,b],s)==null)continue;
-        const diff=Math.abs(measure(a,s,"name").inkW-measure(b,s,"name").inkW);
-        if(!best||diff<best.diff)best={lines:[a,b],diff:diff};
-      }
-      if(best){nameLines=best.lines;nameSize=s;}
+    for(let s=NAME_MAX;s>=TWO_MIN;s--){
+      const split=balancedSplit(s);
+      if(split){nameLines=split;nameSize=s;break;}
     }
   }
   if(!nameLines){
-    nameSize=NAME_MIN;
+    nameSize=TWO_MIN;
     const ellipsize=text=>{
       const ell="…";
+      if(!text)return ell;
       if(measure(text,nameSize,"name").inkW<=fitLen)return text;
       let lo=0,hi=text.length,best="";
       while(lo<=hi){
@@ -4963,27 +4972,32 @@ function tearOffTabLayout(name,url,tabW,measure){
       }
       return best||ell;
     };
-    const words=label.split(/\s+/).filter(Boolean);
     let placed=null;
     if(words.length>=2){
+      let bestDiff=Infinity;
       for(let i=1;i<words.length;i++){
         const a=words.slice(0,i).join(" ");
-        if(measure(a,nameSize,"name").inkW>fitLen)break;
+        if(measure(a,nameSize,"name").inkW>fitLen)continue;
         const b=ellipsize(words.slice(i).join(" "));
-        if(blockFits([a,b],nameSize)!=null)placed=[a,b];
+        if(blockFits([a,b],nameSize)==null)continue;
+        const diff=Math.abs(measure(a,nameSize,"name").inkW-measure(b,nameSize,"name").inkW);
+        if(diff<bestDiff){bestDiff=diff;placed=[a,b];}
       }
     }
     nameLines=placed||[ellipsize(label)];
   }
+  const gap=nameLines.length>1?lineGap(nameSize):0;
   const lines=nameLines.map(line=>measure(line,nameSize,"name"));
   let cross=0;
   const nameDraw=lines.map((ink,i)=>{
-    const row={text:nameLines[i],x:ink.left,y:cross+ink.ascent};
-    cross+=ink.inkH+(i<lines.length-1?LINE_GAP:0);
+    const along=Math.max(0,(fitLen-ink.inkW)/2);
+    const row={text:nameLines[i],x:ink.left+along,y:cross+ink.ascent};
+    cross+=ink.inkH+(i<lines.length-1?gap:0);
     return row;
   });
   cross+=GAP;
-  const urlDraw={x:urlInk.left,y:cross+urlInk.ascent};
+  const urlAlong=Math.max(0,(fitLen-urlInk.inkW)/2);
+  const urlDraw={x:urlInk.left+urlAlong,y:cross+urlInk.ascent};
   cross+=urlInk.inkH;
   const shift=Math.max(0,(textW-cross)/2);
   nameDraw.forEach(row=>{row.y+=shift;});

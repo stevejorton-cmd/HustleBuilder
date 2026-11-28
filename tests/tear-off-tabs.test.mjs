@@ -54,7 +54,7 @@ test("tear-off tabs keep a fixed QR block that text cannot enter", () => {
   }
 });
 
-test("a short name stays one large line and a long name fits without covering the link", () => {
+test("a short name stays one large line and a long name is two bold lines", () => {
   const shortName = "Sam's Lawn";
   const short = layout(shortName);
   assert.equal(short.nameLines.length, 1);
@@ -62,16 +62,15 @@ test("a short name stays one large line and a long name fits without covering th
   assert.ok(short.nameSize >= 24, String(short.nameSize));
 
   const long = layout("Around the Black Dog Walking");
-  assert.equal(long.nameLines.join(" "), "AROUND THE BLACK DOG WALKING");
-  assert.equal(long.nameLines.some((line) => line.includes("…")), false);
-  assert.ok(long.nameSize >= 12);
-  assert.ok(long.nameSize < short.nameSize || long.nameLines.length === 2);
+  assert.equal(long.nameLines.join(" | "), "AROUND THE BLACK | DOG WALKING");
+  assert.ok(long.nameSize >= 18, String(long.nameSize));
+  const longWidths = long.nameLines.map((line) => measure(line, long.nameSize, "name").inkW);
+  assert.ok(Math.abs(longWidths[0] - longWidths[1]) <= Math.max(...longWidths) * 0.45);
 
   const extreme = layout("Around the Black Dog Walking and Neighborhood Care");
-  assert.equal(extreme.nameLines.join(" ").replace(/…$/, "").trim().length > 0, true);
-  assert.ok(extreme.nameLines.length <= 2);
-  const shown = extreme.nameLines.join(" ");
-  assert.ok(shown.startsWith("AROUND"), shown);
+  assert.equal(extreme.nameLines.length, 2);
+  assert.ok(extreme.nameLines.join(" ").startsWith("AROUND"));
+  for (const line of extreme.nameLines) assert.ok(measure(line, extreme.nameSize, "name").inkW <= extreme.fitLen + 0.01);
 
   const word = layout("Supercalifragilisticexpialidociouswalkingserviceco");
   assert.equal(word.nameLines.length, 1);
