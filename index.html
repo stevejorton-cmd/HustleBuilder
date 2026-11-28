@@ -3219,7 +3219,11 @@ function go(n){
   if(draftDirty||savedRaw||draftOwner||anonymousDraft)save();
   $("#back").disabled=step===0;
   $("#next").hidden=step===STEPS-1;
-  if(step===STEPS-1)updateLaunch();
+  if(step===STEPS-1){
+    updateLaunch();
+    const slugEl=$("#pubSlug");
+    if(slugEl&&!slugEl.readOnly&&!String(slugEl.value||"").trim())suggestSlug();
+  }
   window.scrollTo(0,0);
 }
 $("#stepJump").onchange=()=>go(Number($("#stepJump").value));
@@ -6165,14 +6169,23 @@ async function suggestSlug(){
     if(combo.length>24){const cut=combo.slice(0,24),hy=cut.lastIndexOf("-");combo=hy>=3?cut.slice(0,hy):"";}
     if(combo.length<3)combo="";
   }
-  const ideas=[combo,first,first+"-yard",first+"-lawn",first+"-mow",first+"-snow"].filter((s,i,a)=>s&&s.length>=3&&s.length<=24&&a.indexOf(s)===i);
+  const owners=typeof siteDraftsLoad==="function"?siteDraftsLoad():{};
+  const code=typeof currentDraftCode==="function"?currentDraftCode():"";
+  const legacy=typeof legacySiteDraft==="function"?legacySiteDraft():"";
+  const primary=(typeof pubSession==="function"&&pubSession()&&pubSession().slug)||"";
+  const takenHere=s=>{
+    const owner=typeof siteOwnerOf==="function"?siteOwnerOf(owners,s,legacy,primary):"";
+    return !!(owner&&code&&owner!==code);
+  };
+  const ideas=[combo,first,first+"-yard",first+"-lawn",first+"-mow",first+"-snow"].filter((s,i,a)=>s&&s.length>=3&&s.length<=24&&!takenHere(s)&&a.indexOf(s)===i);
   for(const s of ideas){
     try{
       const data=await pubApi("/api/slug?name="+encodeURIComponent(s),{method:"GET"});
-      if(data.available){el.value=s;slugStatus(s);return;}
+      if((el.value||"").trim()||el.readOnly)return;
+      if(data.available&&!takenHere(s)){el.value=s;slugStatus(s);return;}
     }catch(e){}
   }
-  if(first.length>=3){el.value=first;slugStatus(first);}
+  if(first.length>=3&&!(el.value||"").trim()&&!el.readOnly&&!takenHere(first)){el.value=first;slugStatus(first);}
 }
 function showPublished(url){
   const wrap=$("#pubUrlWrap"), a=$("#pubUrl");
@@ -6225,37 +6238,67 @@ function ownedSlugs(me){
   if(me&&Array.isArray(me.slugs)&&me.slugs.length)return me.slugs;
   return me&&me.slug?[me.slug]:[];
 }
+/* The link box is one control for whichever build is open. It is not its own
+   saved record. This build may keep a live address only when its saved site
+   link is that address and the per-page draft map (hb-site-drafts) agrees.
+   A sibling address left in the box from the previous kid is dropped. */
+function slugChoiceForBuild(fieldValue, own, siteUrl, draftCode, owners, legacyCode, primarySlug, familySlugs){
+  const owned=(Array.isArray(familySlugs)?familySlugs:[]).map(s=>String(s||"").trim().toLowerCase()).filter(Boolean);
+  const mine=String(own||"").trim().toLowerCase();
+  const code=String(draftCode||"").trim();
+  const link=flyerUrlForDraft(siteUrl, code, owners, legacyCode, primarySlug);
+  const recordedMine=String(siteOwnerOf(owners, mine, legacyCode, primarySlug)||"");
+  if(mine&&link&&(owned.includes(mine)||(code&&recordedMine===code)))return {value:mine, readOnly:true, clearSite:false, suggest:false, replaced:false};
+  const typed=String(fieldValue||"").trim().toLowerCase();
+  const recorded=siteOwnerOf(owners, typed, legacyCode, primarySlug);
+  const foreign=!!(typed&&((recorded&&recorded!==code)||(owned.includes(typed)&&typed!==mine)||(mine&&typed===mine&&!link)));
+  return {value:foreign?"":typed, readOnly:false, clearSite:!!(String(siteUrl||"").trim()&&!link), suggest:!typed||foreign, replaced:foreign};
+}
+function pointPublishFieldsAtThisBuild(familySlugs){
+  const slugEl=$("#pubSlug");
+  const choice=slugChoiceForBuild(slugEl?slugEl.value:"", ownSlug(), S.siteUrl, currentDraftCode(), siteDraftsLoad(), legacySiteDraft(), (pubSession()&&pubSession().slug)||"", familySlugs);
+  if(choice.clearSite)S.siteUrl="";
+  if(typeof syncLiveUrlFields==="function")syncLiveUrlFields();
+  if(slugEl){
+    slugEl.value=choice.value;
+    slugEl.readOnly=!!choice.readOnly;
+    const st=$("#slugStatus");
+    if(st&&!choice.value)st.textContent=choice.replaced?"That link belongs to another page in this family. This page needs its own.":"";
+    else if(st&&choice.readOnly)st.textContent="";
+    if(!choice.readOnly){const ok=$("#pubOk"); if(ok)ok.textContent="";}
+  }
+  return choice;
+}
 // Point the publish panel at THIS build's page: an owned page means update
 // mode (locked address, Update button); no page of its own yet, on an
 // account that already has one, means this page joins the family plan.
 function applyPublishState(me){
   const origin=publishOrigin();
   const owned=ownedSlugs(me);
-  const own=ownSlug();
   const slugEl=$("#pubSlug"), go=$("#pubGo"), note=$("#familyNote");
   applyPlanChrome(me);
-  const linkOk=flyerUrlForDraft(S.siteUrl, currentDraftCode(), siteDraftsLoad(), legacySiteDraft(), (pubSession()&&pubSession().slug)||"");
-  if(own&&owned.includes(own)&&linkOk){
-    if(slugEl){slugEl.value=own; slugEl.readOnly=true;}
+  const choice=pointPublishFieldsAtThisBuild(owned);
+  if(choice.readOnly){
     if(note)note.hidden=true;
-    showPublished((origin||"")+"/"+own);
+    showPublished((origin||"")+"/"+choice.value);
     return;
   }
-  if((S.siteUrl||"")&&!linkOk){S.siteUrl=""; syncLiveUrlFields(); if(slugEl)slugEl.value="";}
   ["#webAddress","#pubManage","#pubUrlWrap"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
-  if(slugEl)slugEl.readOnly=false;
   if(!(me&&me.consent)){
     if(go){go.hidden=false; go.className="btn ghost block"; go.textContent="Start free trial — $0.50 card charge, then refund";}
     if(note)note.hidden=true;
-    if(slugEl&&!slugEl.value)suggestSlug();
+    if(choice.suggest)suggestSlug();
+    else if(choice.value)slugStatus(choice.value);
   }else if(owned.length){
     if(go){go.hidden=false; go.className="btn block"; go.textContent="Put this page online too";}
     if(note){note.hidden=false; note.textContent="Covered by your family plan — no extra charge. This page shares your plan and your trial. Parent verification is already complete.";}
-    if(slugEl&&!slugEl.value)suggestSlug();
+    if(choice.suggest)suggestSlug();
+    else if(choice.value)slugStatus(choice.value);
   }else{
     if(go){go.hidden=false; go.className="btn block"; go.textContent="Publish my website";}
     if(note)note.hidden=true;
-    if(slugEl&&!slugEl.value)suggestSlug();
+    if(choice.suggest)suggestSlug();
+    else if(choice.value)slugStatus(choice.value);
   }
 }
 function publishExtras(slug){
@@ -6634,6 +6677,7 @@ async function pubPush(){
     const askTok=localStorage.getItem("hb-ask");
     if(askTok)pubApi("/api/ask/"+askTok+"/done",{body:{url:data.url}}).catch(function(){});
     $("#pubSlug").value=data.slug; $("#pubSlug").readOnly=true; $("#pubGo").hidden=true;
+    const slugNote=$("#slugStatus"); if(slugNote)slugNote.textContent="";
     showPublished(data.url);
     $("#pubOk").textContent=data.added?"Published. This page is covered by your family plan.":data.updated?"Updated. The link stayed the same.":"Published. Send this link to neighbors.";
     const publishedKey=privateViewKey();
@@ -7410,6 +7454,7 @@ function applyDraft(d){
   const cj=$("#customJob"); if(cj)cj.value=S.customJob||"";
   save();
   renderTiles();renderServices();renderDays();renderRigs();renderProof();renderRevs();if(typeof renderParentChecks==="function")renderParentChecks();syncPlaceholders();syncOther();refresh();
+  if(typeof syncLiveUrlFields==="function")syncLiveUrlFields();
   if(typeof renderKidBar==="function")renderKidBar();
 }
 async function loadDraft(code){
@@ -7515,6 +7560,7 @@ function paintCurrentBuild(){
   const sp=$("#showPhone"); if(sp)sp.checked=!!S.showPhone;
   const cj=$("#customJob"); if(cj)cj.value=S.customJob||"";
   renderTiles();renderServices();renderDays();renderRigs();renderProof();renderRevs();if(typeof renderParentChecks==="function")renderParentChecks();syncPlaceholders();syncOther();refresh();
+  if(typeof syncLiveUrlFields==="function")syncLiveUrlFields();
   if(typeof renderKidBar==="function")renderKidBar();
 }
 function confirmStartNew(){
@@ -7528,7 +7574,12 @@ async function startNewPage(){
   const ok=await stashCurrentBuild();
   if(!ok){if(msg)msg.textContent="Could not save the current build, so nothing was changed. Check your connection and try again."; return;}
   clearBuildLeftovers();
-  S=defaults(); if(typeof ensureStudio==="function")ensureStudio(true); save();
+  S=defaults(); if(typeof ensureStudio==="function")ensureStudio(true);
+  const slugEl=$("#pubSlug");
+  if(slugEl){slugEl.value="";slugEl.readOnly=false;}
+  const slugNote=$("#slugStatus"); if(slugNote)slugNote.textContent="";
+  const publishedNote=$("#pubOk"); if(publishedNote)publishedNote.textContent="";
+  save();
   B=freshBoss(); saveB(); renderBoss();
   paintCurrentBuild();
   scheduleDraft();
@@ -7556,6 +7607,7 @@ async function openBuild(code){
   applyDraft(target);
   restoreBoss(code);
   noteCurrentBuild();
+  if(typeof pointPublishFieldsAtThisBuild==="function")pointPublishFieldsAtThisBuild([]);
   await initPublish();
   const acctScreen=$("#accountScreen");
   if(acctScreen&&!acctScreen.hidden)showAccount();
