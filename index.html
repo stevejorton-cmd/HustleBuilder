@@ -246,24 +246,35 @@ img.scene{object-fit:cover;object-position:62% 62%;display:block}
 .petcard b{display:block;font-size:16px}
 .petcard span{color:var(--muted);font-size:14px}
 .svcrow .offer{font-size:15px;font-weight:800}
+.svcrow{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.svc-copy{min-width:0}
+.svc-flyer,.svc-desc{display:block;min-width:0;margin:0}
+.svc-flyer>span,.svc-desc>span{display:block;font-weight:800;font-size:14.5px;margin-bottom:4px}
+.svc-desc span i{font-style:normal;font-weight:700;color:var(--muted)}
+.svc-flyer input,.svc-desc textarea{width:100%}
+.svc-desc textarea{min-height:74px;margin-top:0}
+.svc-count{display:block;margin-top:6px;font-style:normal;font-weight:800;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.svc-help{display:block;margin-top:4px;color:var(--muted);font-size:13.5px;line-height:1.35}
+.svc-warn{display:block;margin-top:4px;color:#B3261E;font-weight:800;font-size:14px;line-height:1.35}
+.svc-flyer.over .svc-count,.field.over .svc-count{color:#B3261E}
+.svc-flyer.over input,.field.over input{border-color:#B3261E;color:#B3261E}
+.svc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.svcrow>.price{max-width:160px}
+.svc-cap{margin:0 0 12px}
+@media(min-width:640px){
+  .svcrow{grid-template-columns:minmax(0,1fr) 128px auto;align-items:start}
+  .svc-copy{grid-column:1;grid-row:1}
+  .svcrow>.price{grid-column:2;grid-row:1;margin-top:26px;max-width:none}
+  .svc-actions{grid-column:3;grid-row:1;margin-top:26px}
+}
 .tile.emoji{height:108px;background:#1b1e21;filter:none}
 .tile.emoji .emo{position:absolute;left:12px;top:18px;z-index:2;width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:30px}
 .tile.emoji img.emo{object-fit:cover}
 .tile.emoji .cap{left:74px;right:8px}
 .tile.emoji .cap strong{font-size:22px}
 
-.svcrow{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:14px}
-.svcrow>input{grid-column:1/-1}
 .icon svg{display:block;margin:0 auto}
 .icon[disabled]{opacity:.3;cursor:default}
-@media (min-width:560px){.svcrow{grid-template-columns:minmax(0,1fr) 104px 48px 48px 48px;margin-bottom:10px}.svcrow>input{grid-column:auto}}
-.svcrow.pet-service{grid-template-columns:56px minmax(0,1fr) 104px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px}
-.svcrow.pet-service>input{grid-column:2/4;grid-row:1}
-.svcrow.pet-service>.offer{grid-column:1;grid-row:1}
-.svcrow.pet-service>.price{grid-column:2/4;grid-row:2}
-.svcrow.pet-service>.mv-up,.svcrow.pet-service>.mv-down,.svcrow.pet-service>.rm{grid-row:3;width:48px;justify-self:start}
-.svcrow.pet-service>.price input{width:100%;min-width:0;padding-right:12px}
-@media(min-width:560px){.svcrow.pet-service{grid-template-columns:56px minmax(0,1fr) 112px}.svcrow.pet-service>input{grid-column:2}.svcrow.pet-service>.price{grid-column:3;grid-row:1}.svcrow.pet-service>.mv-up,.svcrow.pet-service>.mv-down,.svcrow.pet-service>.rm{grid-row:2}.svcrow.pet-service>.mv-down{grid-column:2}.svcrow.pet-service>.rm{grid-column:3;justify-self:end}}
 .price{position:relative}
 .price em{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-weight:700}
 .price input{padding-left:28px}
@@ -1055,7 +1066,7 @@ details.help{padding:14px 16px 14px 20px}
       <label class="field"><span>Business name</span><input type="text" data-k="bizName" id="bizName" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Taylor's Lawn Co."><small>Leave it blank and we’ll build one from your name. Or open Name ideas below.</small></label>
       <details class="fold" id="foldNames"><summary>Name ideas</summary><div class="fold-body"><div class="fold-tools"><button type="button" class="link" id="shuffleNames">Shuffle</button></div><div class="chips" id="nameChips"></div><p class="help2" id="nameHint"></p><p class="help2">Before you pick one, search it online to make sure no business near you already uses it.</p></div></details>
       <details class="fold" id="funnyIdeas"><summary>Funny name ideas</summary><div class="fold-body"><div class="fold-tools"><button type="button" class="link" id="shuffleFunny">Shuffle</button></div><div id="funnyCats"></div></div></details>
-      <label class="field"><span>Your short slogan (optional)</span><input type="text" data-k="tagline" id="tagline" maxlength="120" autocomplete="off"></label>
+      <label class="field" id="taglineField"><span>Your short slogan (optional)</span><input type="text" data-k="tagline" id="tagline" maxlength="120" autocomplete="off" aria-describedby="taglineHelp taglineWarn"><em class="svc-count" id="taglineCount"></em><small id="taglineHelp">This is what prints on your flyer.</small><small class="svc-warn" id="taglineWarn" role="status" hidden></small></label>
       <details class="fold" id="foldTags"><summary>Slogan ideas</summary><div class="fold-body"><div class="fold-tools"><button type="button" class="link" id="shuffleTags">Shuffle</button></div><div id="tagList"></div></div></details>
       <div class="story-wrap">
         <label class="field" for="aboutCustom"><span>Your story (optional)</span><textarea data-k="aboutCustom" id="aboutCustom" rows="3" maxlength="220" placeholder="Leave blank for our starter story, or tell neighbors what you’re saving for and why you work hard."></textarea><small>Neighbors love knowing what you’re working toward! Never share your last name, school, age, or street address.</small></label>
@@ -1083,7 +1094,7 @@ details.help{padding:14px 16px 14px 20px}
       </div>
       <p class="small2" id="priceRepairNote" role="status" hidden></p>
       <div id="svcList"></div>
-      <p class="small2" style="margin:0 0 16px">Use the arrows to change the order. Your website uses this order. Flyers and posters show the services that fit.</p>
+      <p class="small2" id="svcCapNote" style="margin:0 0 16px">Use the arrows to change the order. Your website uses this order and can show a longer job description. Flyers print the short flyer name.</p>
       <div class="mbtns"><button type="button" class="btn" id="moreJobs">Add more jobs</button><button type="button" class="btn ghost" id="addSvc">Add your own</button></div>
       <div id="earnEst" class="earn-est" aria-live="polite" hidden></div>
       <div class="mf seasonbox" id="seasonBox" hidden style="margin-top:24px"><label>Snow service package (optional)</label><div class="chips" id="seasonChips"></div><div id="seasonField" hidden><label class="field"><span>Price for the whole winter ($)</span><input type="text" inputmode="decimal" id="seasonPrice" autocomplete="off"><small id="seasonHint"></small></label></div><small class="help2">This is what customers pay you for snow removal, separate from your Hustle Builder hosting plan.</small></div>
@@ -1742,7 +1753,8 @@ function siteMain(){
   $("prev").onclick=function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);render();};
   $("next").onclick=function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);render();};
   var sel=$("svc");
-  C.services.forEach(function(s){var o=document.createElement("option");o.value=s.n;o.textContent=s.n+(s.p?" ("+s.p+")":"");sel.appendChild(o);});
+  C.services.forEach(function(s){var o=document.createElement("option");o.value=s.n;o.textContent=s.n+(s.p?" ("+s.p+")":"");if(s.d)o.setAttribute("data-d",s.d);sel.appendChild(o);});
+  function syncSvcDesc(){var note=$("svcDesc");if(!note||!sel)return;var opt=sel.options[sel.selectedIndex];var d=opt?opt.getAttribute("data-d"):"";note.hidden=!d;note.textContent=d||"";}
   var other=document.createElement("option");other.value="Something else";other.textContent="Something else (tell me in the note)";sel.appendChild(other);
   function otherOn(){return sel.value==="Something else";}
   function syncOther(){
@@ -1901,7 +1913,7 @@ function siteMain(){
     var cur=sel?sel.value:"";
     document.querySelectorAll(".rates li[data-svc]").forEach(function(li){li.classList.toggle("is-picked",li.getAttribute("data-svc")===cur);});
   }
-  if(sel){sel.addEventListener("change",function(){syncVenmoPay();syncRateHighlight();updateSummary();});}
+  if(sel){sel.addEventListener("change",function(){syncSvcDesc();syncVenmoPay();syncRateHighlight();updateSummary();});syncSvcDesc();}
   document.querySelectorAll(".rates li[data-svc]").forEach(function(li){
     function pickRate(){
       var svc=li.getAttribute("data-svc");
@@ -2461,10 +2473,10 @@ function genSite(c){
   const th=siteTheme(c.theme);
   const metaBg=({hustle:"#20262C",clean:"#FFFFFF",paper:"#F7F1E3",friendly:"#FFFBF5",neighbor:"#FBF8F2",retro:"#F6EDD8",midnight:"#060809"})[th]||(day?"#FBF8F2":"#0E1012");
   const sched=(Array.isArray(c.sched)&&c.sched.length===7)?c.sched:c.days.map((on,i)=>Object.assign({on:!!on},defHours(i)));
-  const cfg={first:c.first,biz:c.biz,venmo:c.venmo||"",phoneDigits:"",email:"",days:sched.map(x=>!!x.on),sched:sched.map(x=>({on:!!x.on,from:x.from,to:x.to})),inbox:(c.inboxUrl?{url:c.inboxUrl,key:c.inboxKey}:null),publicUrl:c.publicUrl||"",publish:(c.publish&&c.publish.slug&&c.publish.book)?{slug:String(c.publish.slug),book:String(c.publish.book)}:null,pet:c.type==="pet",theme:th,services:c.services.map(s=>({n:s.n,p:fmtPrice(s.p)}))};
+  const cfg={first:c.first,biz:c.biz,venmo:c.venmo||"",phoneDigits:"",email:"",days:sched.map(x=>!!x.on),sched:sched.map(x=>({on:!!x.on,from:x.from,to:x.to})),inbox:(c.inboxUrl?{url:c.inboxUrl,key:c.inboxKey}:null),publicUrl:c.publicUrl||"",publish:(c.publish&&c.publish.slug&&c.publish.book)?{slug:String(c.publish.slug),book:String(c.publish.book)}:null,pet:c.type==="pet",theme:th,services:c.services.map(s=>{const row={n:s.n,p:fmtPrice(s.p)};if(s.d)row.d=s.d;return row;})};
   const cfgJson=JSON.stringify(cfg).replace(/</g,"\\u003c");
   const hasContact=!!(c.phoneDigits||c.email);
-  const rows=c.services.map(s=>`<li data-svc="${esc(s.n)}" role="button" tabindex="0"><span class="n">${esc(s.n)}<small class="rtap">Tap to select</small></span><span class="p">${esc(fmtPrice(s.p))}</span></li>`).join("");
+  const rows=c.services.map(s=>`<li data-svc="${esc(s.n)}" role="button" tabindex="0"><span class="n">${esc(s.n)}${s.d?`<small class="jd">${esc(s.d)}</small>`:""}<small class="rtap">Tap to select</small></span><span class="p">${esc(fmtPrice(s.p))}</span></li>`).join("");
   const dayNames=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const workDays=dayNames.filter((d,i)=>c.days[i]).join(", ");
   const schedText=schedSummary(sched);
@@ -2580,6 +2592,7 @@ section h2{font-weight:900;font-size:clamp(38px,10.5vw,68px);line-height:.94;let
 .rates li[data-svc]:active{transform:scale(.99)}
 .rates li.is-picked{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent),0 6px 18px rgba(0,0,0,.14)}
 .rates .n{font-size:18.5px;font-weight:700;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.rates .jd{display:block;margin-top:3px;font-size:14.5px;font-weight:600;line-height:1.35;color:var(--mute);white-space:normal}
 .rates .rtap{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-top:3px}
 .rates .p{font-family:var(--display);font-style:italic;font-weight:900;font-size:clamp(34px,9vw,42px);line-height:.9;color:var(--accent);text-align:right;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
 .bsum{margin:0 0 14px;padding:13px 15px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);box-shadow:inset 4px 0 0 var(--accent);font-size:15px;line-height:1.45;color:var(--bone)}
@@ -2750,6 +2763,7 @@ ${promiseHTML}
     <form onsubmit="return false">
       <div class="q"><b>2</b><span>Tell me the job</span></div>
       <label>What do you need?<select id="svc"></select></label>
+      <p class="small" id="svcDesc" hidden></p>
       ${petFields}
       ${sizeField}
       <label>How often?<select id="freq">${freqOpts}</select></label>
@@ -2866,11 +2880,111 @@ function repairPetPriceCaps(state){
    read. A set the kid never edited is only starter rows, so it is not
    restored as-is — it is seeded fresh at the level that applies now, the
    way an untouched list always followed the level. */
+/* The door hanger rate line is the tightest of the tear-off flyer, the square
+   post, and the door hanger. 24 letters of a normal job name fit there beside
+   a $20 price at 19px. 56 letters is the longest built-in slogan that still
+   fits on two hanger lines. Flyers share one job list, up to 8. */
+const FLYER_NAME_LIMIT=24;
+const TAGLINE_LIMIT=56;
+const FLYER_JOB_CAP=8;
+const JOB_DESC_LIMIT=180;
+const FLYER_NAME_SLOT=220;
+function cleanLine(value){return String(value==null?"":value).replace(/\s+/g," ").trim();}
+function tidyPhrase(phrase){
+  return cleanLine(phrase).replace(/[\s,:;&\-–—]+$/g,"").replace(/\s+(and|or|a|the|with|for)$/i,"").trim();
+}
+function suggestFlyerName(name, fits){
+  const full=cleanLine(name);
+  const ok=typeof fits==="function"?fits:function(){return true;};
+  if(!full||ok(full))return full;
+  let best="";
+  [", "," and "," & "," - "," — "," – "].forEach(function(cut){
+    const at=full.toLowerCase().indexOf(cut);
+    if(at<=0)return;
+    const left=tidyPhrase(full.slice(0,at));
+    if(left&&ok(left)&&left.length>best.length)best=left;
+  });
+  const words=full.split(" ");
+  for(let i=1;i<=words.length;i++){
+    if(/^\d/.test(words[i-1]))break;
+    const phrase=tidyPhrase(words.slice(0,i).join(" "));
+    if(!phrase)continue;
+    if(ok(phrase)){if(phrase.length>best.length)best=phrase;}
+    else break;
+  }
+  if(best)return best;
+  let cut=full;
+  while(cut&&!ok(cut))cut=tidyPhrase(cut.slice(0,-1));
+  return cut;
+}
+function migrateServiceRow(row, fits){
+  if(!row||typeof row!=="object")return;
+  const name=cleanLine(row.n);
+  if(!name)return;
+  const ok=typeof fits==="function"?fits:function(){return true;};
+  if(ok(name))return;
+  if(cleanLine(row.d))return;
+  row.d=name.slice(0,JOB_DESC_LIMIT);
+  row.n=suggestFlyerName(name, ok);
+}
+function flyerFontsReady(){
+  try{return document.fonts.check('600 19px Barlow');}catch(e){return false;}
+}
+function flyerMeasure(){
+  if(!flyerMeasure.ctx)flyerMeasure.ctx=document.createElement("canvas").getContext("2d");
+  return flyerMeasure.ctx;
+}
+function flyerNameWidth(name){
+  const ctx=flyerMeasure();
+  ctx.font='600 19px "Barlow",system-ui,sans-serif';
+  return ctx.measureText(cleanLine(name)).width;
+}
+function flyerNameFits(name){
+  const text=cleanLine(name);
+  if(!text)return true;
+  if(text.length>FLYER_NAME_LIMIT)return false;
+  if(!flyerFontsReady())return true;
+  return flyerNameWidth(text)<=FLYER_NAME_SLOT+0.5;
+}
+function taglineFits(text){
+  const t=cleanLine(text);
+  if(!t)return true;
+  if(t.length>TAGLINE_LIMIT)return false;
+  if(!flyerFontsReady()||typeof wrapText!=="function")return true;
+  const ctx=flyerMeasure();
+  ctx.font='500 21px "Barlow",system-ui,sans-serif';
+  const lines=wrapText(ctx,t,302);
+  return lines.length<=2&&lines.every(function(line){return ctx.measureText(line).width<=302.5;});
+}
+function migrateFlyerCopy(state){
+  if(!state)return;
+  (state.services||[]).forEach(function(row){migrateServiceRow(row, flyerNameFits);});
+  const sets=state.svcSets;
+  if(!sets||typeof sets!=="object")return;
+  Object.keys(sets).forEach(function(key){
+    const bucket=sets[key];
+    if(bucket&&Array.isArray(bucket.services))bucket.services.forEach(function(row){migrateServiceRow(row, flyerNameFits);});
+  });
+}
+function flyerServices(list){
+  return (Array.isArray(list)?list:[]).filter(function(s){return s&&cleanLine(s.n);}).slice(0,FLYER_JOB_CAP);
+}
+function flyerCopyProblem(){
+  const names=(S.services||[]).filter(function(s){return s&&s.on!==false&&cleanLine(s.n);});
+  if(names.some(function(s){return !flyerNameFits(s.n);}))return "A flyer name is too long. Shorten the red flyer name so the whole line prints.";
+  if(cleanLine(S.tagline)&&!taglineFits(S.tagline))return "The slogan is too long for the flyer. Shorten the red slogan so the whole line prints.";
+  return "";
+}
+/* Flyer name stays in `n` and the price stays in `p`. `d` is the optional
+   website description. Empty descriptions are left off the row so older
+   drafts compare the same way they always have. */
 function svcRowClone(rows){
   return (Array.isArray(rows)?rows:[]).filter(s=>s&&typeof s==="object").map(s=>{
     const r={n:String(s.n==null?"":s.n),p:String(s.p==null?"":s.p)};
     if(s.on===false)r.on=false; else if(s.on===true)r.on=true;
     if(s.t)r.t=1;
+    const d=cleanLine(s.d).slice(0,JOB_DESC_LIMIT);
+    if(d)r.d=d;
     return r;
   });
 }
@@ -3020,6 +3134,7 @@ function hydrateDraft(savedRaw){
   if(!PRESETS[S.type])S.type="lawn";
   fixSvcRows();
   if(!S.svcEdited)S.services=starterServices(undefined, S.lvlApplied||1);
+  migrateFlyerCopy(S);
   const repairedPetPrices=repairPetPriceCaps(S);
   if(repairedPetPrices){const note=document.getElementById("priceRepairNote");note.hidden=false;note.textContent="We corrected saved $500 pet-service prices to the starter amounts. Review each price before sharing.";}
   if(savedRaw&&!Array.isArray(savedRaw.sched)||!Array.isArray(S.sched)||S.sched.length!==7){
@@ -3080,7 +3195,7 @@ function resolve(preview, opt){
   const customAbout=String(S.aboutCustom||"").replace(/\s+/g," ").trim().slice(0,220);
   const about=customAbout?(customAbout+(/[.!?]$/.test(customAbout)?" ":". ")+parentLine):`I’m ${first||"Taylor"}. I started ${biz} because I’d rather earn it than ask for it. I show up when I say I will, I do the job right, and I check that you are happy with the work. ${parentLine}`;
   return {type:S.type,look:S.look==="day"?"day":"night",theme:siteTheme(S.theme),sky:skyMood(),art:artStyle(),font:S.siteFont||"",pets:petList(),snowTrigger:S.snowTrigger||"2",inboxUrl:(typeof inboxValid==="function"&&inboxValid(S.inboxUrl))?String(S.inboxUrl).trim():"",inboxKey:S.inboxKey||"",publicUrl:normUrl(S.siteUrl)||"",parent2:(S.parent2||"").trim(),phone2Digits:(S.showPhone?String(S.phone2||"").replace(/\D/g,""):""),email2:(S.email2||"").trim(),seasonOn:!!S.seasonOn&&S.type!=="lawn",seasonPrice:cleanPrice(S.seasonPrice),promise:(S.promise||"").trim(),first,town,biz,tagline,parentName,phone,phoneDigits:(S.showPhone?phoneDigits:""),showPhone:!!S.showPhone,email,venmo,about,
-    services:S.services.filter(s=>s.n.trim()&&s.on!==false).map(s=>({n:s.n,p:cleanPrice(s.p)})),palette:S.palette,days:S.sched.map(x=>!!x.on),sched:S.sched.map(x=>({on:!!x.on,from:x.from,to:x.to})),hours:S.hours.trim(),
+    services:S.services.filter(s=>s.n.trim()&&s.on!==false).map(s=>{const row={n:cleanLine(s.n),p:cleanPrice(s.p)};const d=cleanLine(s.d).slice(0,JOB_DESC_LIMIT);if(d)row.d=d;return row;}),palette:S.palette,days:S.sched.map(x=>!!x.on),sched:S.sched.map(x=>({on:!!x.on,from:x.from,to:x.to})),hours:S.hours.trim(),
     proof:S.proof.filter(p=>p.a&&p.b).map(p=>({a:p.a,b:p.b,cap:p.cap||""})),reviews:S.reviews.filter(r=>r.n&&r.n.trim()&&r.q&&r.q.trim()).map(r=>({...r,n:r.n.trim().slice(0,40)})),publish:opt.publish||null};
 }
 
@@ -3381,7 +3496,7 @@ async function saveFamilyVenmo(raw){
     save(); queue();
   }catch(e){if(msg)msg.textContent="Could not save that Venmo name.";}
 }
-function queue(){save();clearTimeout(timer);timer=setTimeout(()=>{if(document.activeElement&&document.activeElement.matches("#svcList input"))return;refresh();updateLaunch();scheduleDraft();},250);}
+function queue(){save();clearTimeout(timer);timer=setTimeout(()=>{if(document.activeElement&&document.activeElement.matches("#svcList input, #svcList textarea, #tagline"))return;refresh();updateLaunch();scheduleDraft();},250);}
 // Sandboxed srcdoc frames cannot send the preview deployment's sign-in cookie.
 // Load our artwork in the builder, then embed it only in the local preview.
 // Published and downloaded websites keep their normal image URLs.
@@ -3506,7 +3621,8 @@ async function refresh(){
 
 document.querySelectorAll("[data-k]").forEach(el=>{
   el.value=S[el.dataset.k]||"";
-  el.addEventListener("input",()=>{S[el.dataset.k]=el.value;if(el.dataset.k==="bizName"&&S.bizNameAuto&&el.value.trim()!==S.bizNameAuto.trim())S.bizNameAuto="";syncPlaceholders();queue();});
+  el.addEventListener("input",()=>{S[el.dataset.k]=el.value;if(el.dataset.k==="bizName"&&S.bizNameAuto&&el.value.trim()!==S.bizNameAuto.trim())S.bizNameAuto="";if(el.dataset.k==="tagline")syncTaglineLimit();syncPlaceholders();queue();});
+  if(el.dataset.k==="tagline")el.addEventListener("blur",()=>{syncTaglineLimit();queue();});
 });
 const showPhoneEl=$("#showPhone");
 if(showPhoneEl){showPhoneEl.checked=!!S.showPhone;showPhoneEl.addEventListener("change",()=>{S.showPhone=showPhoneEl.checked;queue();});}
@@ -3585,13 +3701,60 @@ document.querySelectorAll("[data-pcheck]").forEach(cb=>{
   });
 });
 
+function syncTaglineLimit(){
+  const field=$("#taglineField"), input=$("#tagline"), count=$("#taglineCount"), warn=$("#taglineWarn");
+  if(!field||!input||!count||!warn)return;
+  const text=cleanLine(input.value);
+  const letters=text.length;
+  const over=!!text&&!taglineFits(text);
+  count.textContent=letters+"/"+TAGLINE_LIMIT;
+  field.classList.toggle("over", over);
+  input.setAttribute("aria-invalid", over?"true":"false");
+  if(!over){warn.hidden=true;warn.textContent="";return;}
+  warn.hidden=false;
+  warn.textContent=letters>TAGLINE_LIMIT
+    ?"Too long for the flyer. Use "+TAGLINE_LIMIT+" letters or fewer so the whole slogan prints."
+    :"Too wide for the flyer. Shorten it so the whole slogan prints.";
+}
+function paintFlyerName(s, input, count, warn, flyer){
+  const text=cleanLine(s.n);
+  const letters=text.length;
+  const over=!!text&&!flyerNameFits(text);
+  count.textContent=letters+"/"+FLYER_NAME_LIMIT;
+  flyer.classList.toggle("over", over);
+  input.setAttribute("aria-invalid", over?"true":"false");
+  if(!over){warn.hidden=true;warn.textContent="";return;}
+  warn.hidden=false;
+  warn.textContent=letters>FLYER_NAME_LIMIT
+    ?"Too long for the flyer. Use "+FLYER_NAME_LIMIT+" letters or fewer so the whole name prints."
+    :"Too wide for the flyer. Shorten it so the whole name prints.";
+}
 function renderServices(f){
   const list=$("#svcList"); list.innerHTML="";
   if(typeof renderSeason==="function")renderSeason();
+  const note=$("#svcCapNote");
+  const offered=S.services.filter(s=>s&&s.on!==false&&cleanLine(s.n)).length;
+  if(note)note.textContent=offered>FLYER_JOB_CAP
+    ?"Use the arrows to change the order. Flyers print the first "+FLYER_JOB_CAP+" flyer names. Every job, and any longer description, stays on your website."
+    :"Use the arrows to change the order. Your website uses this order and can show a longer job description. Flyers print the short flyer name.";
   const chev=d=>'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(d==="up"?"M4 11.5L9 6.5l5 5":"M4 6.5l5 5 5-5")+'"/></svg>';
   S.services.forEach((s,i)=>{
     const row=document.createElement("div"); row.className="svcrow"+(S.type==="pet"?" pet-service":""); row.dataset.i=i;
-    const n=document.createElement("input"); n.type="text"; n.value=s.n; n.setAttribute("aria-label","Service name"); n.autocomplete="off"; n.placeholder="Service";
+    const copy=document.createElement("div"); copy.className="svc-copy";
+    const flyer=document.createElement("label"); flyer.className="svc-flyer";
+    const flyerLabel=document.createElement("span"); flyerLabel.textContent="Flyer name";
+    const n=document.createElement("input"); n.type="text"; n.value=s.n||""; n.maxLength=80; n.setAttribute("aria-label","Flyer name"); n.autocomplete="off"; n.placeholder="Dog walk, 30 minutes";
+    const count=document.createElement("em"); count.className="svc-count";
+    const help=document.createElement("small"); help.className="svc-help"; help.textContent="This is what prints on your flyer. Add more details below for your website.";
+    const warn=document.createElement("small"); warn.className="svc-warn"; warn.setAttribute("role","status");
+    const descLab=document.createElement("label"); descLab.className="svc-desc";
+    const descSpan=document.createElement("span"); descSpan.textContent="Job description ";
+    const optional=document.createElement("i"); optional.textContent="Optional. On your website, not on flyers.";
+    descSpan.appendChild(optional);
+    const desc=document.createElement("textarea"); desc.rows=2; desc.maxLength=JOB_DESC_LIMIT; desc.value=s.d||""; desc.setAttribute("aria-label","Job description"); desc.placeholder="Like: Drop in, refill the bowls, and let the dog out.";
+    flyer.append(flyerLabel,n,count,help,warn);
+    descLab.append(descSpan,desc);
+    copy.append(flyer,descLab);
     const pw=document.createElement("div"); pw.className="price";
     const em=document.createElement("em"); em.textContent="$";
     const p=document.createElement("input"); p.type="text"; p.inputMode="decimal"; p.value=s.p; p.setAttribute("aria-label","Price"); p.autocomplete="off";
@@ -3601,28 +3764,36 @@ function renderServices(f){
     const up=mk("mv-up","Move "+nm+" up",chev("up")), dn=mk("mv-down","Move "+nm+" down",chev("down")), x=mk("rm","Remove "+nm,"\u00d7");
     up.disabled=i===0; dn.disabled=i===S.services.length-1;
     const move=(d)=>{const j=i+d;if(j<0||j>=S.services.length)return;const t=S.services[i];S.services[i]=S.services[j];S.services[j]=t;S.svcEdited=true;renderServices({i:j,d:d});queue();};
-    n.oninput=()=>{s.n=n.value;S.svcEdited=true;renderEarnEst();queue();};
+    const paint=()=>paintFlyerName(s,n,count,warn,flyer);
+    n.oninput=()=>{s.n=n.value;S.svcEdited=true;paint();renderEarnEst();queue();};
     n.onblur=()=>queue();
+    desc.oninput=()=>{s.d=desc.value;S.svcEdited=true;queue();};
+    desc.onblur=()=>queue();
     let previousPrice=s.p;
     p.onfocus=()=>{previousPrice=s.p;p.select();};
     p.oninput=()=>{s.p=p.value;s.t=1;S.svcEdited=true;renderEarnEst();queue();};
     p.onblur=async()=>{const v=priceNum(p.value);if(v!==null&&v<0){s.p=previousPrice;p.value=s.p;S.svcEdited=true;renderEarnEst();toast("Enter a price of $0 or more. Your previous price was kept.");}else if(priceTooHigh(v)){s.p=previousPrice;p.value=s.p;S.svcEdited=true;renderEarnEst();toast("That price is over $999, so it was not kept.");}else if(priceNeedsConfirm(v)){const yes=await confirmModal('<h3>That price is over $200</h3><p class="small2">'+esc(s.n||"This job")+' would be listed at $'+v+'. Use that price?</p>',"Use this price");if(!yes){s.p=previousPrice;p.value=s.p;renderEarnEst();}queue();}else{renderEarnEst();queue();}};
     up.onclick=()=>move(-1); dn.onclick=()=>move(1);
     x.onclick=()=>{S.services.splice(i,1);S.svcEdited=true;renderServices();queue();};
+    const actions=document.createElement("div"); actions.className="svc-actions";
     const offer=document.createElement("button"); offer.type="button"; offer.className="icon offer";
-    const offered=s.on!==false;
-    offer.textContent=offered?"On":"Off"; offer.setAttribute("aria-pressed",String(offered)); offer.setAttribute("aria-label",(offered?"Offered: ":"Hidden: ")+nm);
+    const offeredRow=s.on!==false;
+    offer.textContent=offeredRow?"On":"Off"; offer.setAttribute("aria-pressed",String(offeredRow)); offer.setAttribute("aria-label",(offeredRow?"Offered: ":"Hidden: ")+nm);
     offer.onclick=()=>{s.on=s.on===false;S.svcEdited=true;renderServices();queue();};
-    if(S.type==="pet")row.appendChild(offer);
-    row.appendChild(n);row.appendChild(pw);row.appendChild(up);row.appendChild(dn);row.appendChild(x);list.appendChild(row);
+    if(S.type==="pet")actions.appendChild(offer);
+    actions.append(up,dn,x);
+    row.append(copy,pw,actions);
+    paint();
+    list.appendChild(row);
   });
   if(f){const row=list.children[f.i];if(row){let b=row.querySelector(f.d<0?".mv-up":".mv-down");if(!b||b.disabled)b=row.querySelector(f.d<0?".mv-down":".mv-up");if(b&&!b.disabled)b.focus();}}
   renderEarnEst();
   if(typeof renderPetChoices==="function")renderPetChoices();
+  syncTaglineLimit();
 }
 $("#addSvc").onclick=()=>{
   S.services.push({n:"",p:""});S.svcEdited=true;renderServices();queue();
-  const ins=document.querySelectorAll("#svcList .svcrow > input");const last=ins[ins.length-1];if(last)last.focus();
+  const ins=document.querySelectorAll("#svcList .svc-flyer input");const last=ins[ins.length-1];if(last)last.focus();
 };
 
 
@@ -4858,6 +5029,18 @@ function setPosterFont(id){const m=FONT_META[id];if(!m||id==="workwear"){FFD=FFD
 function pU(t){return DF.caps?String(t).toUpperCase():String(t).toLowerCase().replace(/(^|[\s:-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());}
 function fnt(ctx,w,size,fam,italic){if(fam===FFD&&FFD!==FFD0){w=DF.w;italic=false;}ctx.font=(italic?"italic ":"")+w+" "+size+"px "+fam;}
 function wrapText(ctx,text,maxW){const words=String(text).split(/\s+/).filter(Boolean),lines=[];let cur="";words.forEach(w=>{const t=cur?cur+" "+w:w;if(!cur||ctx.measureText(t).width<=maxW)cur=t;else{lines.push(cur);cur=w;}});if(cur)lines.push(cur);return lines;}
+function fitWrap(ctx,text,maxW,weight,maxSize,minSize,maxLines,fam){
+  const raw=String(text||"");
+  let size=maxSize, lines=[];
+  for(;size>=minSize;size--){
+    fnt(ctx,weight,size,fam,false);
+    lines=wrapText(ctx,breakWideWords(ctx,raw,maxW),maxW);
+    if(lines.length<=maxLines&&lines.every(l=>ctx.measureText(l).width<=maxW+0.5))return {lines,size};
+  }
+  fnt(ctx,weight,minSize,fam,false);
+  lines=wrapText(ctx,breakWideWords(ctx,raw,maxW),maxW);
+  return {lines:lines.slice(0,maxLines),size:minSize};
+}
 function breakWideWords(ctx,text,maxW){
   return String(text||"").split(/\s+/).filter(Boolean).map(word=>{
     if(ctx.measureText(word).width<=maxW)return word;
@@ -4892,10 +5075,14 @@ function drawQR(ctx,x,y,size,text){
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m[r][c])ctx.fillRect(x+(c+4)*cell,y+(r+4)*cell,cell+.35,cell+.35);
 }
 function rateRow(ctx,x,y,w,name,price,ns,ps,col,pcol,mute){
-  fnt(ctx,900,ps,FFD,true);const pw=ctx.measureText(price).width;
-  fnt(ctx,600,ns,FFB,false);let nm=name;while(ctx.measureText(nm).width>w-pw-36&&nm.length>4)nm=nm.slice(0,-2);if(nm!==name)nm=nm.trim()+"…";
-  ctx.fillStyle=col;ctx.textAlign="left";ctx.fillText(nm,x,y);const nw=ctx.measureText(nm).width;
-  ctx.save();ctx.strokeStyle=mute;ctx.setLineDash([2,7]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+nw+12,y-ns*.28);ctx.lineTo(x+w-pw-12,y-ns*.28);ctx.stroke();ctx.restore();
+  const label=String(name||"");
+  fnt(ctx,900,ps,FFD,true);const pw=ctx.measureText(String(price||"")).width;
+  const maxW=Math.max(12,w-pw-36);
+  let size=ns;
+  fnt(ctx,600,size,FFB,false);
+  while(size>9&&ctx.measureText(label).width>maxW){size-=1;fnt(ctx,600,size,FFB,false);}
+  ctx.fillStyle=col;ctx.textAlign="left";ctx.fillText(label,x,y);const nw=ctx.measureText(label).width;
+  if(nw+24<w-pw){ctx.save();ctx.strokeStyle=mute;ctx.setLineDash([2,7]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+nw+12,y-size*.28);ctx.lineTo(x+w-pw-12,y-size*.28);ctx.stroke();ctx.restore();}
   fnt(ctx,900,ps,FFD,true);ctx.textAlign="right";ctx.fillStyle=pcol;ctx.fillText(price,x+w,y+ps*.04);ctx.textAlign="left";
 }
 const petBitmaps={};
@@ -4971,26 +5158,31 @@ function drawHeadline(ctx,hl,x,y,col){ctx.fillStyle=col;fnt(ctx,DF.w,hl.size,FFD
 function flyerFull(ctx,c,t){
   const M=56,W=850,iw=W-2*M;
   const qrS=260,qy=752,stdBase=qy-28,limit=stdBase-56;
-  let hl,tl,yT,rows;
+  const services=flyerServices(c.services);
+  const count=services.length;
+  let hl,tag,yT,rowH;
   for(const capH of [250,210,180,150,120]){
     hl=headline(ctx,c.biz,iw,3,176,64,capH);
-    fnt(ctx,500,34,FFB,false);tl=wrapText(ctx,c.tagline,iw-30).slice(0,2);
-    yT=60+hl.lines.length*hl.size*.9+hl.size*.12+24+tl.length*42+28+(c.type==="pet"?100:0);
-    rows=Math.floor((limit-(yT+70))/58);
-    if(rows>=Math.min(3,c.services.length))break;
+    tag=fitWrap(ctx,c.tagline,iw-30,500,34,16,2,FFB);
+    const tagH=tag.lines.length*Math.round(tag.size*1.24);
+    yT=60+hl.lines.length*hl.size*.9+hl.size*.12+24+tagH+28+(c.type==="pet"?100:0);
+    const room=limit-(yT+70);
+    rowH=count?Math.floor(room/count):58;
+    if(!count||rowH>=40||capH===120)break;
   }
-  rows=Math.max(0,Math.min(5,c.services.length,rows));
+  rowH=Math.max(32,Math.min(58,rowH||58));
   hazard(ctx,0,0,W,t.bold?30:14,t.acc,t.hz2);
   let y=drawHeadline(ctx,hl,M,60,t.ink)+24;
-  fnt(ctx,500,34,FFB,false);
-  ctx.fillStyle=t.acc;ctx.fillRect(M,y,8,tl.length*42-6);
-  ctx.fillStyle=t.ink;tl.forEach((l,i)=>ctx.fillText(l,M+26,y+29+i*42));
-  y+=tl.length*42+16;
+  const lh=Math.round(tag.size*1.24);
+  ctx.fillStyle=t.acc;ctx.fillRect(M,y,8,Math.max(8,tag.lines.length*lh-6));
+  fnt(ctx,500,tag.size,FFB,false);ctx.fillStyle=t.ink;tag.lines.forEach((l,i)=>ctx.fillText(l,M+26,y+tag.size*0.85+i*lh));
+  y+=tag.lines.length*lh+16;
   if(c.type==="pet"){paintPetRow(ctx,M,y,iw,92,c.pets);y+=100;}
-  if(rows>0){
+  if(count>0){
     fnt(ctx,900,54,FFD,true);ctx.fillStyle=t.ink;ctx.fillText("RATES",M,y+46);
-    let ry=y+108;
-    c.services.slice(0,rows).forEach(s=>{rateRow(ctx,M,ry,iw,s.n,fmtPrice(s.p),32,48,t.ink,t.pcol,t.line);ry+=58;});
+    const scale=rowH/58;
+    let ry=y+46+Math.round(rowH*1.05);
+    services.forEach(s=>{rateRow(ctx,M,ry,iw,s.n,fmtPrice(s.p),Math.max(16,Math.round(32*scale)),Math.max(22,Math.round(48*scale)),t.ink,t.pcol,t.line);ry+=rowH;});
   }
   const std=(c.type==="pet"||c.type==="help"||c.type==="tutor")?"SHOW UP.  DO IT RIGHT.  KEEP YOU INFORMED.":"SHOW UP.  DO IT RIGHT.  LEAVE IT BETTER.";
   const ss=fitSize(ctx,std,iw,40,20,900,FFD,true);fnt(ctx,900,ss,FFD,true);ctx.fillStyle=t.ink;ctx.textAlign="center";ctx.fillText(std,W/2,stdBase);ctx.textAlign="left";
@@ -5014,20 +5206,25 @@ function hangerOne(ctx,c,t){
   ctx.strokeStyle=t.bold?"#bbb":"#555";ctx.beginPath();ctx.arc(W/2,64,26,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(W/2,38);ctx.lineTo(W/2,0);ctx.stroke();ctx.restore();
   hazard(ctx,0,116,W,t.bold?22:12,t.acc,t.hz2);
   const urlBase=H-52,labelBase=urlBase-34,qrBottom=labelBase-46;
-  let hl,tl,rows,qs,y;
+  const services=flyerServices(c.services);
+  const count=services.length;
+  let hl,tag,qs,y,rowH;
   for(const capH of [150,125,100]){
     hl=headline(ctx,c.biz,iw,4,96,30,capH);
-    fnt(ctx,500,23,FFB,false);tl=wrapText(ctx,c.tagline,iw).slice(0,2);
-    y=152+hl.lines.length*hl.size*.9+hl.size*.12+16+tl.length*28+22;
-    rows=Math.min(3,c.services.length);
-    while(rows>0&&qrBottom-(y+rows*44+10)<170)rows--;
-    qs=Math.min(210,qrBottom-(y+rows*44+10));
-    if(qs>=170||capH===100)break;
+    tag=fitWrap(ctx,c.tagline,iw,500,21,13,2,FFB);
+    const tagH=tag.lines.length*Math.round(tag.size*1.3);
+    y=152+hl.lines.length*hl.size*.9+hl.size*.12+16+tagH+22;
+    rowH=count?44:0;
+    qs=Math.min(210,qrBottom-(y+count*rowH+10));
+    if(count&&qs<120){rowH=Math.max(28,Math.floor((qrBottom-y-10-120)/count));qs=Math.min(210,qrBottom-(y+count*rowH+10));}
+    if(qs>=140||capH===100)break;
   }
   qs=Math.max(110,qs);
   y=drawHeadline(ctx,hl,M,152,t.ink)+16;
-  fnt(ctx,500,23,FFB,false);ctx.fillStyle=t.mute;tl.forEach((l,i)=>ctx.fillText(l,M,y+20+i*28));y+=tl.length*28+22;
-  c.services.slice(0,rows).forEach(s=>{rateRow(ctx,M,y+26,iw,s.n,fmtPrice(s.p),21,34,t.ink,t.pcol,t.line);y+=44;});
+  const lh=Math.round(tag.size*1.3);
+  fnt(ctx,500,tag.size,FFB,false);ctx.fillStyle=t.mute;tag.lines.forEach((l,i)=>ctx.fillText(l,M,y+tag.size*0.86+i*lh));y+=tag.lines.length*lh+22;
+  const scale=rowH?rowH/44:1;
+  services.forEach(s=>{rateRow(ctx,M,y+Math.round(rowH*0.6),iw,s.n,fmtPrice(s.p),Math.max(13,Math.round(19*scale)),Math.max(18,Math.round(34*scale)),t.ink,t.pcol,t.line);y+=rowH;});
   y+=10;
   drawQR(ctx,(W-qs)/2,y,qs,c.qrText);
   const label=c.qrMode==="sms"?"SCAN TO TEXT":"SCAN TO BOOK";
@@ -5148,14 +5345,19 @@ function flyerTabs(ctx,c,t){
   hazard(ctx,0,0,W,t.bold?30:14,t.acc,t.hz2);
   const hl=headline(ctx,c.biz,iw,3,150,44,220);
   let y=drawHeadline(ctx,hl,M,56,t.ink)+26;
-  fnt(ctx,500,34,FFB,false);const tl=wrapText(ctx,c.tagline,iw-30).slice(0,2);
-  ctx.fillStyle=t.acc;ctx.fillRect(M,y,8,tl.length*42-6);ctx.fillStyle=t.ink;tl.forEach((l,i)=>ctx.fillText(l,M+24,y+30+i*42));
-  y+=tl.length*42+30;
+  const tag=fitWrap(ctx,c.tagline,iw-30,500,34,16,2,FFB);
+  const lh=Math.round(tag.size*1.24);
+  ctx.fillStyle=t.acc;ctx.fillRect(M,y,8,Math.max(8,tag.lines.length*lh-6));
+  fnt(ctx,500,tag.size,FFB,false);ctx.fillStyle=t.ink;tag.lines.forEach((l,i)=>ctx.fillText(l,M+24,y+tag.size*0.88+i*lh));
+  y+=tag.lines.length*lh+30;
+  const services=flyerServices(c.services);
   const qs=Math.min(260,810-y-70), qx=W-M-qs;
-  const rows=Math.max(1,Math.min(4,c.services.length));
   const lw=qx-M-36;
+  const room=Math.max(0,790-(y+90));
+  const rowH=services.length?Math.min(54,Math.max(32,Math.floor(room/services.length))):54;
+  const scale=rowH/54;
   fnt(ctx,900,48,FFD,true);ctx.fillStyle=t.ink;ctx.fillText("RATES",M,y+40);
-  let ry=y+98;c.services.slice(0,rows).forEach(s=>{rateRow(ctx,M,ry,lw,s.n,fmtPrice(s.p),28,44,t.ink,t.pcol,t.line);ry+=54;});
+  let ry=y+40+Math.round(rowH*1.05);services.forEach(s=>{rateRow(ctx,M,ry,lw,s.n,fmtPrice(s.p),Math.max(14,Math.round(28*scale)),Math.max(20,Math.round(44*scale)),t.ink,t.pcol,t.line);ry+=rowH;});
   fnt(ctx,500,22,FFB,false);ctx.fillStyle=t.mute;ctx.fillText("Pay after the job’s done.",M,ry+6);ctx.fillText("Parent-backed. Every job confirmed.",M,ry+34);
   if(c.showPhone){fnt(ctx,700,24,FFB,false);ctx.fillStyle=t.ink;ctx.fillText((c.parentName||"My parent")+": "+c.phone,M,ry+66);}
   drawQR(ctx,qx,y,qs,c.qrText);
@@ -5199,8 +5401,9 @@ function cardOne(ctx,c,t){
   const refer=c.fmt==="refer";
   const hl=headline(ctx,refer?"Tell a neighbor!":c.biz,192,3,50,20,70);
   let y=drawHeadline(ctx,hl,20,24,t.ink)+4;
-  fnt(ctx,600,12,FFB,false);ctx.fillStyle=t.mute;
-  wrapText(ctx,refer?("Liked my work? Pass this to a neighbor. - "+c.first):c.tagline,192).slice(0,2).forEach((l,i)=>ctx.fillText(l,20,y+14+i*15));
+  const tag=fitWrap(ctx,refer?("Liked my work? Pass this to a neighbor. - "+c.first):c.tagline,192,600,12,9,2,FFB);
+  fnt(ctx,600,tag.size,FFB,false);ctx.fillStyle=t.mute;
+  tag.lines.forEach((l,i)=>ctx.fillText(l,20,y+14+i*Math.max(13,tag.size+3)));
   const u=c.urlText||"your link here";const us=fitSize(ctx,u,192,15,9,700,FFB,false);fnt(ctx,700,us,FFB,false);ctx.fillStyle=t.ink;ctx.fillText(u,20,H-32);
   if(c.showPhone){const l=(c.parentName||"Parent")+": "+c.phone;const z=fitSize(ctx,l,192,13,9,700,FFB,false);fnt(ctx,700,z,FFB,false);ctx.fillStyle=t.ink;ctx.fillText(l,20,H-48);}
   fnt(ctx,600,10.5,FFB,false);ctx.fillStyle=t.mute;ctx.fillText("Kid-owned. Parent-backed.",20,H-16);
@@ -5218,8 +5421,10 @@ function flyerSign(ctx,c,t){
   hazard(ctx,0,0,W,t.bold?40:8,t.acc,t.hz2);hazard(ctx,0,H-(t.bold?40:8),W,t.bold?40:8,t.acc,t.hz2);
   const hl=headline(ctx,c.biz,iw,3,190,100,330);
   let y=drawHeadline(ctx,hl,M,78,t.ink)+16;
-  fnt(ctx,500,40,FFB,false);const tl=wrapText(ctx,c.tagline,iw).slice(0,2);ctx.fillStyle=t.mute;
-  tl.forEach((l,i)=>ctx.fillText(l,M,y+34+i*46));y+=tl.length*46+34;
+  const tag=fitWrap(ctx,c.tagline,iw,500,40,18,2,FFB);
+  const lh=Math.round(tag.size*1.15);
+  fnt(ctx,500,tag.size,FFB,false);ctx.fillStyle=t.mute;
+  tag.lines.forEach((l,i)=>ctx.fillText(l,M,y+tag.size*0.85+i*lh));y+=tag.lines.length*lh+34;
   const u=c.urlText||"your link here";const us=fitSize(ctx,u,iw,44,18,700,FFB,false);
   const urlBase=H-40-34, label=c.qrMode==="sms"?"SCAN TO TEXT":"SCAN TO BOOK A DAY";
   const ls=fitSize(ctx,label,iw,110,40,900,FFD,true);
@@ -5237,23 +5442,35 @@ function flyerSocial(ctx,c,t,W,H,story){
   if(story&&c.type==="pet")paintPetHero(ctx,M,84,W-2*M,150,c.pets);
   const hl=headline(ctx,c.biz,W-2*M,story?4:3,story?220:190,story?90:76,story?520:340);
   let y=drawHeadline(ctx,hl,M,story?240:92,t.ink)+(story?26:22);
-  fnt(ctx,500,story?48:42,FFB,false);const tl=wrapText(ctx,c.tagline,W-2*M-30).slice(0,2),lh=story?58:50;
-  ctx.fillStyle=t.acc;ctx.fillRect(M,y,9,tl.length*lh-8);ctx.fillStyle=t.ink;tl.forEach((l,i)=>ctx.fillText(l,M+28,y+(story?40:36)+i*lh));
-  y+=tl.length*lh+(story?34:26);
+  const tag=fitWrap(ctx,c.tagline,W-2*M-30,500,story?48:42,18,2,FFB);
+  const lh=Math.round(tag.size*(story?1.2:1.18));
+  ctx.fillStyle=t.acc;ctx.fillRect(M,y,9,Math.max(8,tag.lines.length*lh-8));
+  fnt(ctx,500,tag.size,FFB,false);ctx.fillStyle=t.ink;tag.lines.forEach((l,i)=>ctx.fillText(l,M+28,y+tag.size*0.86+i*lh));
+  y+=tag.lines.length*lh+(story?34:26);
   const u=c.urlText||"your link here";
   const label=c.qrMode==="sms"?"SCAN TO TEXT":"SCAN TO BOOK";
+  const services=flyerServices(c.services);
   if(story){
     const bottomBlock=qs+120;
-    const rows=Math.max(0,Math.min(4,c.services.length,Math.floor((1700-bottomBlock-y)/92)));
-    c.services.slice(0,rows).forEach(s=>{rateRow(ctx,M,y+60,colW,s.n,fmtPrice(s.p),40,76,t.ink,t.pcol,t.line);y+=92;});
+    const avail=Math.max(0,1700-bottomBlock-y);
+    const rowH=services.length?Math.min(92,Math.max(40,Math.floor(avail/services.length))):92;
+    const scale=rowH/92;
+    services.forEach(s=>{rateRow(ctx,M,y+Math.round(rowH*0.65),colW,s.n,fmtPrice(s.p),Math.max(18,Math.round(40*scale)),Math.max(28,Math.round(76*scale)),t.ink,t.pcol,t.line);y+=rowH;});
     y+=14;const qy=Math.min(y,1700-bottomBlock);
     drawQR(ctx,(W-qs)/2,qy,qs,c.qrText);
     const ls=fitSize(ctx,label,W-2*M,84,36,900,FFD,true);fnt(ctx,900,ls,FFD,true);ctx.fillStyle=t.ink;ctx.textAlign="center";ctx.fillText(label,W/2,qy+qs+ls*.9+8);
     const us=fitSize(ctx,u,W-2*M,40,18,700,FFB,false);fnt(ctx,700,us,FFB,false);ctx.fillText(u,W/2,qy+qs+ls*.9+us+30);ctx.textAlign="left";
   }else{
-    if(c.type==="pet"){const heroH=petHeroPick(c.pets).kind==="photo"?220:84;paintPetHero(ctx,M,y,colW,heroH,c.pets);y+=heroH+12;}
-    const rows=Math.max(0,Math.min(3,c.services.length,Math.floor((H-M-60-y-30)/80)));
-    c.services.slice(0,rows).forEach(s=>{rateRow(ctx,M,y+54,colW,s.n,fmtPrice(s.p),34,64,t.ink,t.pcol,t.line);y+=80;});
+    if(c.type==="pet"){
+      const photo=petHeroPick(c.pets).kind==="photo";
+      const heroH=photo?(services.length>4?110:services.length>2?150:200):(services.length>5?64:84);
+      paintPetHero(ctx,M,y,colW,heroH,c.pets);
+      y+=heroH+12;
+    }
+    const avail=Math.max(0,H-M-78-y);
+    const rowH=services.length?Math.min(80,Math.max(32,Math.floor(avail/services.length))):80;
+    const scale=rowH/80;
+    services.forEach(s=>{rateRow(ctx,M,y+Math.round(rowH*0.68),colW,s.n,fmtPrice(s.p),Math.max(15,Math.round(34*scale)),Math.max(22,Math.round(64*scale)),t.ink,t.pcol,t.line);y+=rowH;});
     const qx=W-M-qs,qy=H-M-qs-70;
     drawQR(ctx,qx,qy,qs,c.qrText);
     const ls=fitSize(ctx,label,qs,48,22,900,FFD,true);fnt(ctx,900,ls,FFD,true);ctx.fillStyle=t.ink;ctx.textAlign="center";ctx.fillText(label,qx+qs/2,qy+qs+ls+6);ctx.textAlign="left";
@@ -5301,13 +5518,14 @@ function drawFlyerPreview(){
   const d=pageDims(S.flyerFmt),cv=$("#fCanvas");cv.width=d.w;cv.height=d.h;
   $("#fPrev").classList.toggle("story",S.flyerFmt==="story");
   const ctx=cv.getContext("2d");const c=flyerCfg();drawFlyer(ctx,c);
-  $("#fHint").textContent=c.ok?"":c.why;
+  const problem=typeof flyerCopyProblem==="function"?flyerCopyProblem():"";
+  $("#fHint").textContent=problem||(c.ok?"":c.why);
   const pr=d.print;
   $("#fPdf").hidden=!pr;$("#fPrint").hidden=!pr;$("#fShop").hidden=!pr;
   $("#fPng").className=pr?"btn ghost":"btn block";$("#fPng").textContent=pr?"Save as image":"Save image";
   $("#fRow").style.gridTemplateColumns=pr?"minmax(0,1fr) minmax(0,1fr)":"minmax(0,1fr)";
   $("#fHelpBox").hidden=!pr;
-  ["#fPdf","#fPng","#fPrint","#fShop"].forEach(id=>{$(id).disabled=!c.ok;});
+  ["#fPdf","#fPng","#fPrint","#fShop"].forEach(id=>{$(id).disabled=!c.ok||!!problem;});
 }
 let fontsReady=false;
 function refreshFlyers(){
@@ -5352,6 +5570,7 @@ async function saveFlyer(kind){
   if(!await allowBusinessExport($("#fStatus")))return;
   const st=$("#fStatus");st.textContent="";
   const c=flyerCfg();if(!c.ok){st.textContent=c.why;return;}
+  const problem=typeof flyerCopyProblem==="function"?flyerCopyProblem():"";if(problem){st.textContent=problem;return;}
   await ensureFonts();
   if(typeof loadFont==="function"&&c.font&&c.font!=="workwear")try{await loadFont(c.font);}catch(e){}
   await ensurePetImages();
@@ -5371,6 +5590,7 @@ async function printFlyer(){
   if(!await allowBusinessExport($("#fStatus")))return;
   const st=$("#fStatus");st.textContent="";
   const c=flyerCfg();if(!c.ok){st.textContent=c.why;return;}
+  const problem=typeof flyerCopyProblem==="function"?flyerCopyProblem():"";if(problem){st.textContent=problem;return;}
   await ensureFonts();
   if(typeof loadFont==="function"&&c.font&&c.font!=="workwear")try{await loadFont(c.font);}catch(e){}
   await ensurePetImages();
@@ -5916,7 +6136,7 @@ function L_clean(ctx,p,t){
   ctx.fillStyle=t.acc;ctx.fillRect(l?100:W-100-34,110,34,34);pLabel(ctx,p,l?100+54:W-100-54,138,t.ink,26,al);
   const nf=pName(ctx,p,W-200,2,128,48,190);let y=pDrawName(ctx,nf,ax,196,al,t.ink,p)+12;
   ctx.fillStyle=t.ink;ctx.fillRect(100,y,W-200,3);y+=22;y=pTag(ctx,p,ax,y,W-260,t.mute,30,al);
-  if(nR){y+=18;rateRowsFor(p).forEach((r,i)=>{const yy=y+i*60,pr=r.p;fnt(ctx,900,40,FFD,true);const pw=ctx.measureText(pr).width;fnt(ctx,600,28,FFB,false);let nm=r.n;while(ctx.measureText(nm).width>W-200-pw-28&&nm.length>4)nm=nm.slice(0,-2);if(nm!==r.n)nm=nm.trim()+"…";ctx.fillStyle=t.ink;ctx.textAlign="left";ctx.fillText(nm,100,yy+30);fnt(ctx,900,40,FFD,true);ctx.fillStyle=t.price;ctx.textAlign="right";ctx.fillText(pr,W-100,yy+32);ctx.textAlign="left";ctx.fillStyle=t.line;ctx.fillRect(100,yy+46,W-200,2);});y+=nR*60;}
+  if(nR){y+=18;rateRowsFor(p).forEach((r,i)=>{const yy=y+i*60,pr=r.p;fnt(ctx,900,40,FFD,true);const pw=ctx.measureText(pr).width;const maxW=Math.max(12,W-200-pw-28);let size=28;fnt(ctx,600,size,FFB,false);while(size>11&&ctx.measureText(r.n).width>maxW){size-=1;fnt(ctx,600,size,FFB,false);}ctx.fillStyle=t.ink;ctx.textAlign="left";ctx.fillText(r.n,100,yy+30);fnt(ctx,900,40,FFD,true);ctx.fillStyle=t.price;ctx.textAlign="right";ctx.fillText(pr,W-100,yy+32);ctx.textAlign="left";ctx.fillStyle=t.line;ctx.fillRect(100,yy+46,W-200,2);});y+=nR*60;}
   const qs=160,qy=Math.min(y+24,H-110-qs),qx=l?W-100-qs:100;pQR(ctx,p,t,qx,qy,qs);
   const tx=l?100:100+qs+40,tw=W-200-qs-40;const e=pCaption(ctx,p,t,tx,qy+40,tw,"left",t.ink,40);pPhone(ctx,p,t.mute,tx,e+4,tw,"left");pFooter(ctx,p,t.mute,100,H-60,W-200,"left");pBadge(ctx,p,t,l?W-190:190,150,l?-8:8);
 }
