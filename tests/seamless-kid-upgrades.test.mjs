@@ -281,14 +281,14 @@ test("Parent inquiry banner uses theme CSS variables, sw.js caches /parents + 5x
   assert.ok(keys.has("Referrer-Policy"));
 });
 
-test("Poster Studio HEADS covers all 10 types, pFlakes only snows on snow/both, and flyerFull/drawFlyerStyled polish holds", () => {
+test("Poster Studio HEADS covers every job type, pFlakes only snows on snow/both, and flyerFull/drawFlyerStyled polish holds", () => {
   const ctx = vm.createContext({ PW: 850, PH: 1100 });
   const { HEADS, pFlakes } = vm.runInContext(
     part("const HEADS={", "const BADGES=") + "\n" +
     part("function pFlakes(", "function pGrit(") + "\n({ HEADS, pFlakes });",
     ctx
   );
-  for (const t of ["lawn", "snow", "both", "prep", "pet", "wash", "odd", "help", "tutor", "other"]) {
+  for (const t of ["lawn", "snow", "both", "prep", "pet", "wash", "odd", "help", "tutor", "sit", "other"]) {
     assert.ok(Array.isArray(HEADS[t]) && HEADS[t].length >= 4, `HEADS missing ${t}`);
   }
   const countArcs = (type) => {
@@ -299,7 +299,7 @@ test("Poster Studio HEADS covers all 10 types, pFlakes only snows on snow/both, 
   };
   assert.equal(countArcs("snow"), 70);
   assert.equal(countArcs("both"), 34);
-  for (const t of ["lawn", "prep", "pet", "wash", "odd", "help", "tutor", "other"]) {
+  for (const t of ["lawn", "prep", "pet", "wash", "odd", "help", "tutor", "sit", "other"]) {
     assert.equal(countArcs(t), 0, `pFlakes must not draw snow on ${t}`);
   }
 
@@ -354,7 +354,7 @@ test("Kid features: custom story keeps parent confirmation, Money Jars & Goal Jo
   assert.match(reachedMsg, /Goal reached/);
 
   // Prep checklists exist for all types and remind kids to tell a parent
-  for (const t of ["lawn", "snow", "both", "prep", "pet", "wash", "odd", "help", "tutor", "other"]) {
+  for (const t of ["lawn", "snow", "both", "prep", "pet", "wash", "odd", "help", "tutor", "sit", "other"]) {
     const html = ctx.prepChecklistHTML(t);
     assert.match(html, /Before you head out/);
     assert.match(html, /parent/i);

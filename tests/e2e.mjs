@@ -196,7 +196,7 @@ try {
   const {genSite} = extractBuilderParts(source,fontData,fontCss);
   const styled = await browser.newPage();
   for(const theme of ["hustle","neighbor"]) {
-    for(const type of ["lawn","snow","both","prep","odd","wash","help","tutor","other","pet"]) {
+    for(const type of ["lawn","snow","both","prep","odd","wash","help","tutor","sit","other","pet"]) {
       const html = genSite(demoCfg({theme,type,palette:theme === "neighbor" ? "forest" : "mower",font:theme === "neighbor" ? "fredoka" : "",art:"cine-dusk",biz:"Taylor's Neighborhood Services",publicUrl:base,services:[{n:"A longer neighborhood service name",p:"25"}]}));
       await styled.goto(base + "/privacy");
       await styled.setContent(html,{waitUntil:"networkidle0"});

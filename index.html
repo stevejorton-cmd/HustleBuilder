@@ -2313,6 +2313,7 @@ function typeInfo(type){
     wash:{label:"Car washing",target:"car",right:"Soap, rinse, and a dry towel.",emoji:"🚗",color:"#1D4E89",biz:"Car Wash",tag:"Clean cars. Careful hands."},
     help:{label:"Parent’s helper",target:"family",right:"A parent is home and in charge. I help with the little jobs.",emoji:"🤝",color:"#8E3A56",biz:"Helper",tag:"I help while a parent is home."},
     tutor:{label:"Reading buddy",target:"reader",right:"We read together. A parent stays nearby.",emoji:"📚",color:"#4C3A8A",biz:"Reading Buddy",tag:"Let’s read. A parent is nearby."},
+    sit:{label:"Babysitting",target:"visit",right:"A parent is home. I help with play, snacks, and bedtime.",emoji:"🧸",color:"#C46A3A",biz:"Babysitting",tag:"Play, snacks, and bedtime. A parent is home."},
     prep:{label:"Yard Cleanup / Winter Prep",target:"yard",right:"Leaves cleared and edges tidied.",emoji:"🍂",color:"#3E5C3A",biz:"Yard Cleanup",tag:"Leaves cleared. Yard refreshed."},
     other:{label:"Neighborhood help",target:"job",right:"I show up, do the job, and a parent confirms it.",emoji:"✨",color:"#3D6B16",biz:"Help",tag:"Tell me the job. I’ll show up."}
   };
@@ -2352,7 +2353,7 @@ function petHero(publicUrl){
   return `<img class="scene pthero" src="${esc(petSrc("pet-hero.webp", publicUrl))}" alt="${alt}" width="1280" height="720" decoding="async">`;
 }
 function jobSrc(file, publicUrl){
-  const refreshed={"prep.webp":"prep","wash.webp":"wash","wash-hero.webp":"wash","help.webp":"help","help-hero.webp":"help","tutor.webp":"tutor","tutor-hero.webp":"tutor","other.webp":"other","other-hero.webp":"other"}[file];
+  const refreshed={"prep.webp":"prep","wash.webp":"wash","wash-hero.webp":"wash","help.webp":"help","help-hero.webp":"help","tutor.webp":"tutor","tutor-hero.webp":"tutor","other.webp":"other","other-hero.webp":"other","sit.webp":"sit","sit-hero.webp":"sit"}[file];
   if(refreshed){let root="";try{root=publicUrl?new URL(publicUrl).origin:"";}catch(e){}return root+"/assets/refresh/"+refreshed+".webp";}
   if(publicUrl){
     try{
@@ -2368,6 +2369,7 @@ const JOB_HERO={
   wash:["wash-hero.webp","Car-washing supplies beside a hatchback on a driveway"],
   help:["help-hero.webp","A paper grocery bag full of groceries on a front porch at sunset"],
   tutor:["tutor-hero.webp","An open book and notebook on a reading table beside a window"],
+  sit:["sit-hero.webp","A stuffed bunny, picture book, and wooden blocks in warm evening light"],
   other:["other-hero.webp","Work gloves, a tote and simple household tools on a garden bench"]
 };
 function jobHero(type, publicUrl){
@@ -2379,9 +2381,9 @@ function brandArt(type,mode,publicUrl){
   let root="";
   if(publicUrl){try{const u=new URL(publicUrl);root=/(^|\.)hustlebuilder\.org$/i.test(u.hostname)?"https://hustlebuilder.org":u.origin;}catch(e){root="";}}
   if(type==="lawn"&&(mode==="hustle"||mode==="neighbor"))return `<img class="scene" src="${esc(root+"/assets/scenes/dusk-lawn.jpg")}" alt="A push mower on a neatly cut neighborhood lawn at sunset" width="960" height="540" decoding="async">`;
-  const key=({snow:"snow",both:"both",prep:"prep",wash:"wash",help:"help",tutor:"tutor",odd:"other",other:"other"})[type];
+  const key=({snow:"snow",both:"both",prep:"prep",wash:"wash",help:"help",tutor:"tutor",sit:"sit",odd:"other",other:"other"})[type];
   if(!key)return "";
-  const alt=({snow:"A manual snow shovel beside a hand-cleared driveway",both:"A push lawn mower and manual snow shovel for lawn care and snow removal",prep:"A leaf rake, work gloves and gathered autumn leaves",wash:"Car washing bucket, sponge and hose",help:"Grocery bags and practical neighborhood supplies",tutor:"School books, a notebook and pencils",other:"A work bag, gloves and hand tools for neighborhood jobs"})[key];
+  const alt=({snow:"A manual snow shovel beside a hand-cleared driveway",both:"A push lawn mower and manual snow shovel for lawn care and snow removal",prep:"A leaf rake, work gloves and gathered autumn leaves",wash:"Car washing bucket, sponge and hose",help:"Grocery bags and practical neighborhood supplies",tutor:"School books, a notebook and pencils",sit:"A stuffed bunny, picture book, and wooden blocks in warm evening light",other:"A work bag, gloves and hand tools for neighborhood jobs"})[key];
   return `<img class="scene" src="${esc(root+"/assets/hustle/"+key+".webp")}" alt="${alt}" width="1280" height="720" decoding="async">`;
 }
 function bannerArt(type, art, pets, publicUrl, mode){
@@ -2434,7 +2436,7 @@ function genSite(c){
   <h2>My promise</h2>
   <p class="promise">${esc(c.promise)}</p>
 </section>`:"";
-  const freqList=c.type==="snow"?["Just this snowfall","Every snowfall this winter"]:c.type==="both"||(c.type==="prep"&&typeof snowSeasonNow==="function"&&snowSeasonNow())?["Just this time","Every week","Every other week","Every snowfall this winter"]:c.type==="pet"?["Just this visit","Every day","Weekdays","Weekly poop scoop","While I'm away"]:c.type==="tutor"?["Just this time","Once a week","A few days a week"]:["Just this time","Every week","Every other week"];
+  const freqList=c.type==="snow"?["Just this snowfall","Every snowfall this winter"]:c.type==="both"||(c.type==="prep"&&typeof snowSeasonNow==="function"&&snowSeasonNow())?["Just this time","Every week","Every other week","Every snowfall this winter"]:c.type==="pet"?["Just this visit","Every day","Weekdays","Weekly poop scoop","While I'm away"]:c.type==="tutor"||c.type==="sit"?["Just this time","Once a week","A few days a week"]:["Just this time","Every week","Every other week"];
   const petLabels={dog:"Dog",cat:"Cat",fish:"Fish",bird:"Bird",small:"Small animal"};
   const petRoot=(c.publish&&c.publish.url)||c.publicUrl||"";
   const petSafe=c.type==="pet"?`<section id="petsafe"><h2>Pets I can help</h2><div class="petrow">${(c.pets&&c.pets.length?c.pets:["dog","cat","fish","bird"]).map(k=>petPortrait(k,petLabels[k]||"Pet",{lazy:true,root:petRoot})).join("")}</div><h2>How pet visits work</h2><p class="promise">A parent knows about every visit. We meet the pet with you first. I start with pets I know. I do not walk aggressive dogs. I wash my hands when I am done. Medicine stays with a parent.</p></section>`:"";
@@ -2442,8 +2444,8 @@ function genSite(c){
   const prepTitle=(typeof snowSeasonNow==="function"&&snowSeasonNow())?"Yard cleanup and winter prep":"Yard cleanup";
   const prepSafe=offersPrep?`<section id="prepsafe"><h2>${prepTitle}</h2><p class="promise">Leaf cleanup, weeding, and seasonal yard work. My parent confirms the tasks before we start.</p></section>`:"";
   const petFields=c.type==="pet"?`<label>What kind of pet?<select id="petKind"><option>Dog</option><option>Cat</option><option>Other</option></select></label><label>How many pets?<input id="petCount" inputmode="numeric" value="1" autocomplete="off"></label><label>Pet name or names<input id="petNames" autocomplete="off"></label><label>Dog size, if it is a dog<select id="petSize"><option value="">Not a dog</option><option>Small</option><option>Medium</option><option>Large</option></select></label><label>Preferred time of day<select id="dayPart"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label><div id="awayWrap" hidden><label>First day you are away<input id="awayFrom" type="date"></label><label>Last day you are away<input id="awayTo" type="date"></label></div>`:"";
-  const sizeField=["pet","tutor","help","other"].includes(c.type)?"":`<label>How big is the ${esc(typeInfo(c.type).target)}?<select id="sz"><option value="">Not sure</option><option>Small</option><option>Medium</option><option>Large</option></select></label>`;
-  const jobNote=({lawn:"Gate access, pets, or areas to avoid",snow:"Where to put the snow or any buried obstacles",both:"Gate access, pets, or where to put snow",prep:"Gate access, cleanup tasks, or where to put yard waste",wash:"Vehicle size, water access, or anything to avoid",help:"Tasks, how long you need help, or anything the parent should know",tutor:"Reading level, school subject, or what to practice",odd:"The tasks, time needed, or access instructions",other:"Describe the job and what you would like done"})[c.type]||"Anything else about this job";
+  const sizeField=["pet","tutor","help","sit","other"].includes(c.type)?"":`<label>How big is the ${esc(typeInfo(c.type).target)}?<select id="sz"><option value="">Not sure</option><option>Small</option><option>Medium</option><option>Large</option></select></label>`;
+  const jobNote=({lawn:"Gate access, pets, or areas to avoid",snow:"Where to put the snow or any buried obstacles",both:"Gate access, pets, or where to put snow",prep:"Gate access, cleanup tasks, or where to put yard waste",wash:"Vehicle size, water access, or anything to avoid",help:"Tasks, how long you need help, or anything the parent should know",tutor:"Reading level, school subject, or what to practice",sit:"Bedtime, snacks, or anything the parent should know",odd:"The tasks, time needed, or access instructions",other:"Describe the job and what you would like done"})[c.type]||"Anything else about this job";
   const noteField=(c.type==="pet"?`<label>Leash habits, allergies, or anything else<textarea id="note"></textarea></label><p class="small">Medicine stays with a parent. A kid does not give medicine.</p><label>How do we get in? Gate, key, or lockbox. This goes only to the parent.<textarea id="access"></textarea></label>`:`<label>${esc(jobNote)}<textarea id="note"></textarea></label>`)+`<p class="small" id="otherHint" hidden>For something else, write what you need. The first words become the job name, like Dog walking.</p>`;
   const freqOpts=freqList.map(f=>`<option>${esc(f)}</option>`).join("");
   const inboxOn=!!c.inboxUrl;
@@ -2666,14 +2668,14 @@ ${c.type==="pet"?`<div class="petbar"><a class="btn" id="heroCta" href="#book">R
   <div class="std">
     <div><h3>Show up.</h3><p>When I say Tuesday, I mean Tuesday.</p></div>
     <div><h3>Do it right.</h3><p>${esc(rightLine)}</p></div>
-    <div><h3>${["pet","help","tutor"].includes(c.type)?"Keep you informed.":"Leave it better."}</h3><p>${esc(({pet:"I tell a parent how each visit went.",help:"A parent stays home and in charge while I help.",tutor:"I tell a parent what we practiced and what to work on next.",wash:"A clean car, with care taken around your belongings."})[c.type]||"I leave the work area tidy when I finish.")}</p></div>
+    <div><h3>${["pet","help","tutor","sit"].includes(c.type)?"Keep you informed.":"Leave it better."}</h3><p>${esc(({pet:"I tell a parent how each visit went.",help:"A parent stays home and in charge while I help.",tutor:"I tell a parent what we practiced and what to work on next.",sit:"A parent stays home. I help with play, snacks, and bedtime.",wash:"A clean car, with care taken around your belongings."})[c.type]||"I leave the work area tidy when I finish.")}</p></div>
   </div>
 </section>
 
 <section id="rates">
   <h2>Rates</h2>
   <ul class="rates">${rows}</ul>
-  <p class="small">${esc(({pet:"Prices are per walk or visit, for the time listed. A parent confirms the number of pets and care needed.",tutor:"Prices are per session. A parent confirms the session length and subject before we start.",help:"Prices are per listed task or session. A parent stays home and confirms the time and tasks.",wash:"Prices are per vehicle. A parent confirms its size, condition, and what cleaning is included.",snow:"Prices are per clearing unless a season plan is listed. Depth, ice, and driveway size can change the quote.",both:"Prices are per listed job. Yard size, snow depth, and extra tasks can change the quote."})[c.type]||"Prices are per listed job. Yard size, condition, and cleanup time can change the quote.")} A parent confirms the final price before work starts.</p>
+  <p class="small">${esc(({pet:"Prices are per walk or visit, for the time listed. A parent confirms the number of pets and care needed.",tutor:"Prices are per session. A parent confirms the session length and subject before we start.",help:"Prices are per listed task or session. A parent stays home and confirms the time and tasks.",sit:"Prices are per listed visit. A parent stays home and confirms the time.",wash:"Prices are per vehicle. A parent confirms its size, condition, and what cleaning is included.",snow:"Prices are per clearing unless a season plan is listed. Depth, ice, and driveway size can change the quote.",both:"Prices are per listed job. Yard size, snow depth, and extra tasks can change the quote."})[c.type]||"Prices are per listed job. Yard size, condition, and cleanup time can change the quote.")} A parent confirms the final price before work starts.</p>
   ${snowPlan}
   ${seasonHTML}
 </section>
@@ -2752,6 +2754,7 @@ const PRESETS={
   wash:[["Wash the outside",[10,11,12,14,15]],["Wash and vacuum",[15,17,19,20,22]],["Rims and windows",[8,9,10,11,12]],["Dry and shine",[6,7,7,8,9]],["Vacuum the inside",[8,9,10,11,12]]],
   help:[["Playtime helper, 1 hour",[10,11,12,14,15]],["Tidy toys",[6,7,7,8,9]],["Snack helper",[5,6,6,7,7]],["Reading together",[8,9,10,11,12]],["Set the table",[4,4,5,5,6]],["Bring in the mail",[3,3,4,4,4]]],
   tutor:[["Reading together, 30 minutes",[10,11,12,14,15]],["Homework helper, 30 minutes",[12,13,15,16,18]],["Practice spelling",[8,9,10,11,12]],["Read a chapter",[8,9,10,11,12]],["Flash cards",[6,7,7,8,9]]],
+  sit:[["Babysitting, 1 hour",[10,11,12,14,15]],["Babysitting, 2 hours",[18,20,22,26,28]],["Playtime and stories, 1 hour",[8,9,10,11,12]],["Snack time help",[5,6,6,7,7]],["Bedtime routine help",[8,9,10,11,12]]],
   prep:[["Leaf raking",[12,13,15,16,18]],["Dead flower/plant removal",[12,13,15,17,18]],["Yard cleanup, small",[15,17,18,21,22]],["Yard cleanup, medium",[25,28,30,35,38]],["Yard cleanup, large",[40,44,48,56,60]],["Leaf raking, whole yard",[15,17,19,20,22]],["Clear dead plants",[12,13,15,17,18]],["Shovel walks and driveway",[15,17,19,21,22]]],
   other:[["My service",[10,11,12,14,15]]]
 };
@@ -2885,7 +2888,7 @@ function fixSvcRows(){
     S.svcEdited=false;
   }
 }
-const TAGS={lawn:"Straight lines. Clean edges. Done right.",snow:"Up before the sun. Your driveway’s clear before you are.",both:"Every season. Handled.",pet:"Walks, water, and a note when I’m done.",prep:"Leaves cleared. Yard refreshed.",odd:"Odd jobs. Done right.",wash:"Clean cars. Careful hands.",help:"I help while a parent is home.",tutor:"Let’s read. A parent is nearby.",other:"Tell me the job. I’ll show up."};
+const TAGS={lawn:"Straight lines. Clean edges. Done right.",snow:"Up before the sun. Your driveway’s clear before you are.",both:"Every season. Handled.",pet:"Walks, water, and a note when I’m done.",prep:"Leaves cleared. Yard refreshed.",odd:"Odd jobs. Done right.",wash:"Clean cars. Careful hands.",help:"I help while a parent is home.",tutor:"Let’s read. A parent is nearby.",sit:"Play, snacks, and bedtime. A parent is home.",other:"Tell me the job. I’ll show up."};
 function autoBiz(type,first){const f=first||"Taylor";const info=typeInfo(type);return type==="snow"?f+"’s Snow Removal":type==="both"?f+"’s Yard and Snow Co.":f+"’s "+info.biz;}
 /* Where did the business name come from? A name the app supplied (a name-idea
    pick, or exactly the built-in default for the job picked) is only a
@@ -3066,6 +3069,7 @@ const MORE_TYPES=[
   {id:"wash",name:"Cars",blurb:"Wash and dry",emoji:"🚗",img:"assets/refresh/wash.webp",color:"#1D4E89"},
   {id:"help",name:"Helper",blurb:"A parent is home",emoji:"🤝",img:"assets/refresh/help.webp",color:"#8E3A56"},
   {id:"tutor",name:"Reading",blurb:"Read together",emoji:"📚",img:"assets/refresh/tutor.webp",color:"#4C3A8A"},
+  {id:"sit",name:"Babysitting",blurb:"A parent is home",emoji:"🧸",img:"assets/refresh/sit.webp",color:"#C46A3A"},
   {id:"other",name:"Something else",blurb:"You name it",emoji:"✨",img:"assets/refresh/other.webp",color:"#3D6B16"}
 ];
 function skyMood(){return (S.sky==="sunny"||S.sky==="dusk")?S.sky:(S.look==="day"?"sunny":"dusk");}
@@ -3406,7 +3410,7 @@ function syncPlaceholders(){
 }
 function storyStarters(){
   const first=S.first.trim()||"Taylor", town=S.town.trim()||"my neighborhood", biz=S.bizName.trim()||autoBiz(S.type,first);
-  const workWord=S.type==="other"&&S.customJob&&S.customJob.trim()?S.customJob.trim().toLowerCase():({lawn:"lawn care",snow:"snow shoveling",both:"yard and snow care",prep:"yard cleanup",pet:"pet care",wash:"car washing",odd:"neighborhood odd jobs",help:"mother’s helper visits",tutor:"reading and homework help",other:"neighborhood help"}[S.type]||"neighborhood help");
+  const workWord=S.type==="other"&&S.customJob&&S.customJob.trim()?S.customJob.trim().toLowerCase():({lawn:"lawn care",snow:"snow shoveling",both:"yard and snow care",prep:"yard cleanup",pet:"pet care",wash:"car washing",odd:"neighborhood odd jobs",help:"mother’s helper visits",tutor:"reading and homework help",sit:"babysitting",other:"neighborhood help"}[S.type]||"neighborhood help");
   return [
     {label:"Saving for a goal",text:`I’m ${first}. I started ${biz} to save for my own goal and learn how to run a real business. I show up on time and check that you’re happy with the job.`},
     {label:"Earning it myself",text:`I’m ${first}. I started ${biz} because I’d rather earn it than ask for it. I take pride in careful work and treating every neighbor’s home with respect.`},
@@ -3579,12 +3583,13 @@ const JOBS=[
  {g:"Snow jobs",t:"snow",items:[["Clear front steps and porch",[4,4,5,5,6]],["Clear the end of the driveway (plow pile)",[5,6,6,7,7]],["Clear around the mailbox",[3,3,4,4,4]],["Clear the back door and patio",[5,6,6,7,7]],["Clear a path to the trash cans",[3,3,4,4,4]],["Brush off and clear the car",[4,4,5,5,6]]]},
  {g:"Car jobs",t:"wash",items:[["Wash the outside",[8,9,10,11,12]],["Wash and vacuum",[12,13,15,16,18]],["Rims and windows",[6,7,7,8,9]],["Dry and shine",[5,6,6,7,7]],["Vacuum the inside",[6,7,7,8,9]],["Wash the car",[6,7,7,8,9]]]},
  {g:"Reading jobs",t:"tutor",items:[["Reading together, 30 minutes",[8,9,10,11,12]],["Homework helper, 30 minutes",[10,11,12,14,15]],["Practice spelling",[6,7,7,8,9]],["Read a chapter",[6,7,7,8,9]],["Flash cards",[5,6,6,7,7]]]},
+ {g:"Babysitting jobs",t:"sit",items:[["Babysitting, 1 hour",[10,11,12,14,15]],["Babysitting, 2 hours",[18,20,22,26,28]],["Babysitting help, 1 hour",[10,11,12,14,15]],["Playtime and stories, 1 hour",[8,9,10,11,12]],["Snack time help",[5,6,6,7,7]],["Bedtime routine help",[8,9,10,11,12]]]},
  {g:"Winter prep jobs",t:"prep",items:[["Leaf raking",[12,13,15,16,18]],["Dead flower/plant removal",[12,13,15,17,18]],["Yard cleanup, small",[15,17,18,21,22]],["Yard cleanup, medium",[25,28,30,35,38]],["Yard cleanup, large",[40,44,48,56,60]],["Leaf raking, whole yard",[15,17,19,20,22]],["Clear dead plants",[12,13,15,17,18]],["Shovel walks and driveway",[15,17,19,21,22]]]},
  {g:"Helpful extras",t:"any",items:[["Trash cans to the curb and back (per week)",[2,2,2,3,3]],["Bring in mail and packages (per day)",[2,2,2,3,3]],["Playtime helper, 1 hour",[8,9,10,11,12]],["Tidy toys",[5,6,6,7,7]]]},
  {g:"Fall and winter jobs",t:"seasonal",items:[["Snow shoveling, about 45 minutes",[12,13,15,16,18]],["Leaf raking",[12,13,15,16,18]],["Yard and gutter cleanup",[15,17,19,20,22]],["De-ice and salt the walks",[4,4,5,5,6]],["Holiday light help, 1 hour",[10,11,12,14,15]],["Gift wrapping, 30 minutes",[8,9,10,11,12]],["Pet sitting over the holidays",[10,11,12,14,15]],["Stack firewood",[8,9,10,11,12]],["Brush snow off the car",[4,4,5,5,6]],["Indoor tutoring, 30 minutes",[12,13,15,16,18]],["Babysitting help, 1 hour",[10,11,12,14,15]]]}];
 /* leftover sections stay in this order after the ones the kid picked */
-const JOB_SECTION_ORDER=["lawn","snow","prep","pet","wash","tutor","any","seasonal"];
-const TYPE_JOB_SECTIONS={lawn:["lawn"],snow:["snow"],both:["lawn","snow"],prep:["prep"],pet:["pet"],odd:["lawn"],wash:["wash"],help:["any"],tutor:["tutor"],other:[]};
+const JOB_SECTION_ORDER=["lawn","snow","prep","pet","wash","tutor","sit","any","seasonal"];
+const TYPE_JOB_SECTIONS={lawn:["lawn"],snow:["snow"],both:["lawn","snow"],prep:["prep"],pet:["pet"],odd:["lawn"],wash:["wash"],help:["any"],tutor:["tutor"],sit:["sit"],other:[]};
 function orderedJobGroups(picked){
   const list=Array.isArray(picked)?picked:(picked?[picked]:["lawn"]);
   const first=[];
@@ -4026,6 +4031,7 @@ const PREP_ITEMS={
   odd:["Tell your parent the address and time","Confirm the exact job and price before starting","Bring gloves, water, and parent-approved tools","Check with the neighbor before wrapping up"],
   help:["Confirm a parent will be home the whole visit","Tell your parent the address and pickup time","Bring a game, book, or activity idea","Tidy up toys and spaces before you leave"],
   tutor:["Tell your parent the address and time","Bring books, flashcards, pencil, and timer","Start with a friendly warm-up","Share a quick win with the parent at the end"],
+  sit:["Confirm a parent will be home the whole visit","Tell your parent the address and pickup time","Bring a book, a game, or a quiet activity","Tell the parent how bedtime and snacks went"],
   other:["Tell your parent the address and time","Pack all supplies and double-check what’s needed","Confirm the job and price before you start","Ask the customer to look over your work when done"]
 };
 function prepChecklistHTML(type){
@@ -4621,7 +4627,7 @@ function playbookScripts(){
   const c=resolve(true), link=linkOrPlaceholder();
   const svc=(c.services&&c.services[0])?c.services[0]:{n:typeInfo(S.type).label,p:""};
   const priceBit=svc.p?(" starting at "+fmtPrice(svc.p)):"";
-  const workWord=S.type==="other"&&S.customJob&&S.customJob.trim()?S.customJob.trim().toLowerCase():({lawn:"lawn mowing and yard care",snow:"snow shoveling",both:"lawn and snow care",prep:"yard cleanup",pet:"dog walking and pet care",wash:"driveway car washing",odd:"neighborhood odd jobs",help:"mother’s helper visits",tutor:"reading buddy sessions",other:"neighborhood help"}[S.type]||"neighborhood help");
+  const workWord=S.type==="other"&&S.customJob&&S.customJob.trim()?S.customJob.trim().toLowerCase():({lawn:"lawn mowing and yard care",snow:"snow shoveling",both:"lawn and snow care",prep:"yard cleanup",pet:"dog walking and pet care",wash:"driveway car washing",odd:"neighborhood odd jobs",help:"mother’s helper visits",tutor:"reading buddy sessions",sit:"babysitting",other:"neighborhood help"}[S.type]||"neighborhood help");
   const seasonal={
     snow:`Hi! Snow is in the forecast — it’s ${c.first} from ${c.biz}. I’m opening spots for shoveling walks and driveways. My parent confirms every booking here: ${link}`,
     lawn:`Hi! It’s ${c.first} from ${c.biz}. Mowing season is rolling and I have open spots this week for ${svc.n.toLowerCase()}${priceBit}. Book a day here: ${link}`,
@@ -4630,7 +4636,8 @@ function playbookScripts(){
     pet:`Hi! It’s ${c.first} from ${c.biz}. Traveling soon or need a midday walk? I have pet care spots open this week. My parent confirms every request here: ${link}`,
     wash:`Hi! It’s ${c.first} from ${c.biz}. Nice weather coming up — I’m booking driveway car washes${priceBit} this week! Request a spot here: ${link}`,
     tutor:`Hi! It’s ${c.first} from ${c.biz}. I have a few open spots for reading and practice sessions this week. My parent confirms every time here: ${link}`,
-    help:`Hi! It’s ${c.first} from ${c.biz}. Need a parent’s helper while you’re home getting things done? I have open spots this week: ${link}`
+    help:`Hi! It’s ${c.first} from ${c.biz}. Need a parent’s helper while you’re home getting things done? I have open spots this week: ${link}`,
+    sit:`Hi! It’s ${c.first} from ${c.biz}. Need a babysitter while a parent is home? I have open spots this week. My parent confirms every visit here: ${link}`
   }[S.type]||`Hi! It’s ${c.first} from ${c.biz}. I have open spots this week for ${workWord}${priceBit}. You can request a day here: ${link}`;
   return [
     {id:"door",title:"15-second door pitch",script:`“Hi! I’m ${c.first}, I live right here in ${c.town}. I started ${c.biz} to earn my own money doing ${workWord}${priceBit}. Here’s my flyer — you can scan the code to pick a day, and my parent confirms every booking. Have a great day!”`,tip:"Safety rule: go with a parent or buddy, stay outside on the porch, and never go inside a house you don’t know."},
@@ -4891,6 +4898,98 @@ function hangerOne(ctx,c,t){
   hazard(ctx,0,H-14,W,14,t.acc,t.hz2);
 }
 
+function tearOffTabInk(ctx,text,size,weight,fam,italic){
+  fnt(ctx,weight,size,fam,italic);
+  const m=ctx.measureText(String(text));
+  const left=Number.isFinite(m.actualBoundingBoxLeft)?Math.max(0,m.actualBoundingBoxLeft):0;
+  const right=Number.isFinite(m.actualBoundingBoxRight)?m.actualBoundingBoxRight:m.width;
+  const ascent=Number.isFinite(m.actualBoundingBoxAscent)?m.actualBoundingBoxAscent:size*0.8;
+  const descent=Number.isFinite(m.actualBoundingBoxDescent)?m.actualBoundingBoxDescent:size*0.22;
+  return {inkW:Math.max(m.width,left+right),inkH:ascent+descent,ascent:ascent,descent:descent,left:left,right:right,width:m.width};
+}
+/* Tear-off tabs are a fixed QR block plus a clipped text block under it.
+   The name shrinks to a readable floor, then wraps to two lines, then
+   ellipsizes. The URL is never cut off. measure(text, size, "name"|"url"). */
+function tearOffTabLayout(name,url,tabW,measure){
+  const QR=76,QR_TOP=6,QR_GAP=6,BOTTOM=4,SIDE=5,TAB_H=240;
+  const textLen=TAB_H-QR_TOP-QR-QR_GAP-BOTTOM;
+  const fitLen=textLen-2;
+  const textW=Math.max(24,tabW-SIDE*2);
+  const NAME_MAX=30,NAME_MIN=12,URL_MAX=16,URL_FLOOR=8,GAP=4,LINE_GAP=2;
+  const label=String(name||"").toUpperCase();
+  const link=String(url||"your link here");
+  let urlSize=URL_FLOOR;
+  for(let s=URL_MAX;s>=URL_FLOOR;s--){if(measure(link,s,"url").inkW<=fitLen){urlSize=s;break;}}
+  while(measure(link,urlSize,"url").inkW>fitLen&&urlSize>5)urlSize--;
+  const urlInk=measure(link,urlSize,"url");
+  function blockFits(lines,size){
+    let h=0;
+    for(let i=0;i<lines.length;i++){
+      const ink=measure(lines[i],size,"name");
+      if(ink.inkW>fitLen)return null;
+      h+=ink.inkH;
+      if(i)h+=LINE_GAP;
+    }
+    if(h+GAP+urlInk.inkH>textW)return null;
+    return h;
+  }
+  let nameLines=null,nameSize=NAME_MIN;
+  for(let s=NAME_MAX;s>=NAME_MIN;s--){if(blockFits([label],s)!=null){nameLines=[label];nameSize=s;break;}}
+  if(!nameLines){
+    const words=label.split(/\s+/).filter(Boolean);
+    for(let s=NAME_MAX;s>=NAME_MIN&&!nameLines;s--){
+      if(words.length<2||words.some(w=>measure(w,s,"name").inkW>fitLen))continue;
+      let best=null;
+      for(let i=1;i<words.length;i++){
+        const a=words.slice(0,i).join(" "),b=words.slice(i).join(" ");
+        if(blockFits([a,b],s)==null)continue;
+        const diff=Math.abs(measure(a,s,"name").inkW-measure(b,s,"name").inkW);
+        if(!best||diff<best.diff)best={lines:[a,b],diff:diff};
+      }
+      if(best){nameLines=best.lines;nameSize=s;}
+    }
+  }
+  if(!nameLines){
+    nameSize=NAME_MIN;
+    const ellipsize=text=>{
+      const ell="…";
+      if(measure(text,nameSize,"name").inkW<=fitLen)return text;
+      let lo=0,hi=text.length,best="";
+      while(lo<=hi){
+        const mid=(lo+hi)>>1;
+        const candidate=text.slice(0,mid).trimEnd()+ell;
+        if(measure(candidate,nameSize,"name").inkW<=fitLen){best=candidate;lo=mid+1;}
+        else hi=mid-1;
+      }
+      return best||ell;
+    };
+    const words=label.split(/\s+/).filter(Boolean);
+    let placed=null;
+    if(words.length>=2){
+      for(let i=1;i<words.length;i++){
+        const a=words.slice(0,i).join(" ");
+        if(measure(a,nameSize,"name").inkW>fitLen)break;
+        const b=ellipsize(words.slice(i).join(" "));
+        if(blockFits([a,b],nameSize)!=null)placed=[a,b];
+      }
+    }
+    nameLines=placed||[ellipsize(label)];
+  }
+  const lines=nameLines.map(line=>measure(line,nameSize,"name"));
+  let cross=0;
+  const nameDraw=lines.map((ink,i)=>{
+    const row={text:nameLines[i],x:ink.left,y:cross+ink.ascent};
+    cross+=ink.inkH+(i<lines.length-1?LINE_GAP:0);
+    return row;
+  });
+  cross+=GAP;
+  const urlDraw={x:urlInk.left,y:cross+urlInk.ascent};
+  cross+=urlInk.inkH;
+  const shift=Math.max(0,(textW-cross)/2);
+  nameDraw.forEach(row=>{row.y+=shift;});
+  urlDraw.y+=shift;
+  return {qr:{x:(tabW-QR)/2,y:QR_TOP,size:QR},clip:{x:SIDE,y:QR_TOP+QR+QR_GAP,w:textW,h:textLen},nameLines:nameLines,nameSize:nameSize,nameDraw:nameDraw,url:link,urlSize:urlSize,urlDraw:urlDraw,textLen:textLen,fitLen:fitLen};
+}
 function flyerTabs(ctx,c,t){
   const M=56,W=850,iw=W-2*M;
   hazard(ctx,0,0,W,t.bold?30:14,t.acc,t.hz2);
@@ -4910,20 +5009,32 @@ function flyerTabs(ctx,c,t){
   const label=c.qrMode==="sms"?"SCAN TO TEXT":"SCAN TO BOOK";
   const ls=fitSize(ctx,label,qs,46,22,900,FFD,true);fnt(ctx,900,ls,FFD,true);ctx.fillStyle=t.ink;ctx.textAlign="center";ctx.fillText(label,qx+qs/2,y+qs+ls*.9);
   const us=fitSize(ctx,c.urlText||"your link here",qs,22,12,700,FFB,false);fnt(ctx,700,us,FFB,false);ctx.fillText(c.urlText||"your link here",qx+qs/2,y+qs+ls*.9+us+10);ctx.textAlign="left";
-  // tabs
-  const ty=836,th=240,tx0=40,tw=(W-80)/8;
+  const ty=836,th=240,tx0=40,tabW=(W-80)/8;
   dashLine(ctx,tx0,ty,W-tx0,ty,t.line);
-  for(let i=0;i<=8;i++)dashLine(ctx,tx0+i*tw,ty,tx0+i*tw,ty+th,t.line);
-  const tabLen=150;
+  for(let i=0;i<=8;i++)dashLine(ctx,tx0+i*tabW,ty,tx0+i*tabW,ty+th,t.line);
+  const measure=(text,size,role)=>role==="name"?tearOffTabInk(ctx,text,size,900,FFD,true):tearOffTabInk(ctx,text,size,700,FFB,false);
+  const layout=tearOffTabLayout(c.biz,c.urlText||"your link here",tabW,measure);
   for(let i=0;i<8;i++){
-    const cx=tx0+i*tw+tw/2;
-    drawQR(ctx,cx-38,ty+12,76,c.qrText);
-    ctx.save();ctx.translate(cx,ty+th-8);ctx.rotate(-Math.PI/2);ctx.textAlign="left";
-    const a=fitSize(ctx,c.biz.toUpperCase(),tabLen,30,14,900,FFD,true);fnt(ctx,900,a,FFD,true);ctx.fillStyle=t.ink;ctx.fillText(c.biz.toUpperCase(),0,-6);
-    const u=c.urlText||"your link here";const b=fitSize(ctx,u,tabLen,20,11,700,FFB,false);fnt(ctx,700,b,FFB,false);ctx.fillStyle=t.mute;ctx.fillText(u,0,20);
+    const x0=tx0+i*tabW;
+    drawQR(ctx,x0+layout.qr.x,ty+layout.qr.y,layout.qr.size,c.qrText);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x0+layout.clip.x,ty+layout.clip.y,layout.clip.w,layout.clip.h);
+    ctx.clip();
+    ctx.translate(x0+layout.clip.x,ty+layout.clip.y+layout.clip.h);
+    ctx.rotate(-Math.PI/2);
+    ctx.textAlign="left";
+    ctx.textBaseline="alphabetic";
+    fnt(ctx,900,layout.nameSize,FFD,true);
+    ctx.fillStyle=t.ink;
+    layout.nameDraw.forEach(line=>ctx.fillText(line.text,line.x,line.y));
+    fnt(ctx,700,layout.urlSize,FFB,false);
+    ctx.fillStyle=t.mute;
+    ctx.fillText(layout.url,layout.urlDraw.x,layout.urlDraw.y);
     ctx.restore();
   }
   ctx.textAlign="left";
+  ctx.textBaseline="alphabetic";
 }
 
 function pageDims(fmt){return fmt==="post"?{w:1080,h:1080,print:false}:fmt==="story"?{w:1080,h:1920,print:false}:{w:850,h:1100,print:true};}
@@ -5261,6 +5372,7 @@ const NAME_IDEAS={
   wash:["{F} Car Wash","{F}’s Car Care","{F} Mobile Wash","{T} Car Wash","{T} Shine Co.","Suds and Shine Car Wash","Driveway Shine Car Wash","Curb Appeal Car Wash","Soft Towel Car Wash","Clean Windows Car Wash","Saturday Shine Car Wash","Neighborhood Car Wash","Bucket and Towel Co.","Spotless Saturday Car Wash","Rinse and Dry Car Wash","Careful Hands Car Wash","Shiny Side Car Wash","Parked and Polished","Quiet Shine Car Wash","Fresh Finish Car Wash"],
   help:["{F} Helps Out","{F}’s Helper Crew","{F} Family Helper","{T} Helper","{T} Family Help","Home Helper Co.","Little Jobs Helper","Parent’s Helper","Around the House Helper","After School Helper","Kind Hands Helper","Nearby Helper","The Extra Pair","House Help Co.","Saturday Helper","Neighbor Helper Co.","Ready Hands Helper","Home Base Helper","Small Tasks Helper","Here to Help Co."],
   tutor:["{F} Reading Buddy","{F} Reads With You","{F}’s Reading Time","{T} Reading Buddy","{T} Readers","Page Turn Reading Buddy","Story Time Reading Co.","Read Together Co.","Chapter One Reading Buddy","Neighborhood Readers","Quiet Time Reading","Book Nook Reading Buddy","After School Readers","Let’s Read Co.","Story Window Reading","Little Library Buddy","Read Aloud Co.","Next Page Reading Buddy","Kind Words Reading","Open Book Reading Co."],
+  sit:["{F} Babysitting","{F}’s Sitting Co.","{F} Stays to Play","{T} Babysitting","{T} Sitting Co.","Porch Light Babysitting","Story Window Sitting","Neighborhood Sitting Co.","After School Sitting","Little Lamp Babysitting","Blanket Fort Sitting","Snack and Story Co.","Bedtime Helper Co.","Playroom Sitting Co.","Quiet House Sitting","Block and Book Sitting","Home Evening Sitting","Cozy Corner Sitting","Evening Watch Sitting"],
   other:["{F} Neighborhood Help","{F}’s Help Crew","{F} Shows Up","{T} Help","{T} Neighborhood Help","Show Up Help Co.","Good Neighbor Help","On the Way Help","Little Favor Co.","Nearby Help Crew","The Helpful Neighbor","Ready When You Are","Block Help Co.","After School Help","Porch Step Help","Here If You Need Me","Small Favor Crew","Neighbor on Call","Kind Neighbor Help","Right Next Door Help"]
 };
 const TAG_IDEAS={
@@ -5273,6 +5385,7 @@ const TAG_IDEAS={
   wash:["Clean cars. Careful hands.","Soap, rinse, dry towel.","Shiny, not sloppy.","Your driveway. My bucket.","Clean glass. Soft towels.","A careful wash, every time."],
   help:["I help while a parent is home.","A parent is in charge. I help.","Little jobs, done carefully.","Extra hands when you need them.","Help at home. A parent nearby.","I show up. A parent stays in charge."],
   tutor:["Let’s read. A parent is nearby.","Pages turned. A parent close by.","We read together.","Stories, out loud.","One chapter at a time.","Reading buddy. Parent nearby."],
+  sit:["Play, snacks, and bedtime. A parent is home.","A parent stays home. I help.","Stories, snacks, and a calm bedtime.","Evening help while a parent is there.","Kind sitting. Parent in charge.","I stay. A parent stays too."],
   other:["Tell me the job. I’ll show up.","You name it. I’ll do it carefully.","A parent confirms every job.","Small help. On time.","Ask. I’ll show up.","Neighborhood help, parent-backed."]
 };
 const TAG_ANY=["Show up. Do it right. Leave it better.","Kid-owned. Serious work.","Earn it. Own it.","Small crew. Big standards.","Built by a kid. Backed by a parent.","Work first. Brag later."];
@@ -5305,6 +5418,9 @@ const FUNNY={
   help:{"Keep it simple":["Mother’s Little Helper","Tidy Whirlwind","Sitter Glitter","Help Me Rhonda"],
   "Puns":["Tidy Up Buttercup","The Neat Feat","Fold and Behold","Sweeping Beauty","Dust Bunny Duty","Chore-us Line"],
   "Silly crew":["The Tidy Titans","Sock Drawer Squad","Helper Bell","Whistle While We Work"]},
+ sit:{"Keep it simple":["Sit and Stay","Book and Blocks","The Quiet Hour","Playroom Shift"],
+  "Puns":["Rock-a-bye Business","Story Time Clock","Milk and Moonlight","Block Party Jr"],
+  "Silly crew":["The Bunny Brigade","Naptime Navigators","Cracker Crew","Lullaby League"]},
  tutor:{"Keep it simple":["Page Turner","The Read Deal","Bookworm Buddy","Once Upon a Reader"],
   "Puns":["Chapter Cheer","Turn the Page","Cover Story","Bookmark Buddies","The Next Page","Tale of Two Readers","Read It Loud","Story Sprouts"],
   "Silly crew":["The Loud Library","Spine Squad","Word Worms","Chapter Champs","Out Loud Club"]},
@@ -5423,6 +5539,7 @@ const HEADS={
   odd:["Now booking.","Extra hands nearby.","Neighborhood help, handled.","Book your job.","Small jobs, done right.","Ready to help."],
   help:["Now booking.","Parent’s helper nearby.","Extra help while you’re home.","Book a visit.","Kind, dependable help.","Here to help."],
   tutor:["Now booking.","Reading together.","Practice made fun.","Book a session.","Friendly reading buddy.","Let’s read together."],
+  sit:["Now booking.","Babysitting, parent home.","Play, snacks, bedtime.","Book a visit.","A parent stays home.","Evening help nearby."],
   other:["Now booking.","Neighborhood help.","Dependable local help.","Book your day.","Done right. Fair price.","Ready to work."]
 };
 const BADGES=[["none","No sticker"],["owned","Kid-owned"],["quote","Free quotes"],["parent","Parent-backed"],["early","Book early"],["local","Local"],["fast","Fast and reliable"],["pay","Pay after the job"]];
@@ -5450,7 +5567,7 @@ function svcFor(type){if(type===S.type)return resolve(true).services;const parke
 const pImgs={};
 function pPhoto(){const pr=S.proof.find(x=>x.a)||S.proof.find(x=>x.b);if(!pr)return null;const src=pr.a||pr.b,key=src.length+":"+src.slice(-24);let im=pImgs[key];if(!im){im=new Image();im.onload=()=>{im._ok=true;if(stOpen)drawStudio();};im.src=src;pImgs[key]=im;}return im._ok?im:null;}
 const pSceneImgs={};
-function pSceneImg(kind,id){const key=kind+":"+id;let im=pSceneImgs[key];if(!im){im=new Image();im.onload=()=>{im._ok=true;if(stOpen){drawStudio();if(stTab===0)renderPanel();}};if(id&&id.indexOf("brand-")===0){const asset=({snow:"snow",both:"both",prep:"prep",wash:"wash",help:"help",tutor:"tutor",odd:"other",other:"other"})[kind];im.src=asset?"/assets/hustle/"+asset+".webp":kind==="pet"?"/assets/pets/pet-hero.webp":cineUrl(kind,"dusk");pSceneImgs[key]=im;return im._ok?im:null;}if(id&&id.indexOf("cine-")===0){im.src=cineUrl(kind,id.slice(5));pSceneImgs[key]=im;return im._ok?im:null;}const svg=sceneArt(kind,id).replace('<svg class="scene"','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460"').replace(/class="flake"/g,'fill="#fff" opacity=".9"');im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);pSceneImgs[key]=im;}return im._ok?im:null;}
+function pSceneImg(kind,id){const key=kind+":"+id;let im=pSceneImgs[key];if(!im){im=new Image();im.onload=()=>{im._ok=true;if(stOpen){drawStudio();if(stTab===0)renderPanel();}};if(id&&id.indexOf("brand-")===0){const asset=({snow:"snow",both:"both",prep:"prep",wash:"wash",help:"help",tutor:"tutor",sit:"sit",odd:"other",other:"other"})[kind];im.src=asset?"/assets/hustle/"+asset+".webp":kind==="pet"?"/assets/pets/pet-hero.webp":cineUrl(kind,"dusk");pSceneImgs[key]=im;return im._ok?im:null;}if(id&&id.indexOf("cine-")===0){im.src=cineUrl(kind,id.slice(5));pSceneImgs[key]=im;return im._ok?im:null;}const svg=sceneArt(kind,id).replace('<svg class="scene"','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460"').replace(/class="flake"/g,'fill="#fff" opacity=".9"');im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);pSceneImgs[key]=im;}return im._ok?im:null;}
 function pHasPhoto(){return S.proof.some(x=>x.a||x.b);}
 function pkgInfo(svcs,names){const seen={};const picked=[];(names||[]).forEach(function(nm){if(!nm||seen[nm])return;seen[nm]=1;const s=(svcs||[]).find(function(x){return x.n===nm;});if(s)picked.push(s);});if(!picked.length)return null;let total=0;picked.forEach(function(s){total+=num(s.p);});return {names:picked.map(function(s){return s.n;}),label:picked.map(function(s){return s.n;}).join(" + "),total:total};}
 function rateRowsFor(p){if(!p.rates)return [];const rows=p.services.slice(0,4).map(function(s){return {n:s.n,p:fmtPrice(s.p)};});if(p.pkg)rows.push({n:p.pkg.label,p:money(p.pkg.total)});return rows;}
@@ -5810,7 +5927,7 @@ function bkApply(d,o){
 }
 function bkStamp(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function workLabel(type){
-  return ({lawn:"Lawn",snow:"Snow",both:"Lawn and snow",prep:"Yard cleanup",pet:"Pet care",wash:"Car wash",odd:"Odd jobs",help:"Parent’s helper",tutor:"Reading buddy",other:"Something else"})[type]||"Something else";
+  return ({lawn:"Lawn",snow:"Snow",both:"Lawn and snow",prep:"Yard cleanup",pet:"Pet care",wash:"Car wash",odd:"Odd jobs",help:"Parent’s helper",tutor:"Reading buddy",sit:"Babysitting",other:"Something else"})[type]||"Something else";
 }
 function openBackup(){
   openModal('<h3>Back up or load my business</h3>'

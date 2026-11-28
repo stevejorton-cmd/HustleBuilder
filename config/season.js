@@ -33,13 +33,14 @@ const FALL_WINTER_IDEAS = [
   { type: "snow", emoji: "🪵", name: "Stack firewood", service: "Stack firewood", blurb: "Stack a small pile.", price: "8", minutes: 45 },
   { type: "snow", emoji: "🚗", name: "Brush snow off the car", service: "Brush snow off the car", blurb: "Clear snow off a parked car.", price: "4", minutes: 15 },
   { type: "tutor", emoji: "📚", name: "Indoor tutoring", service: "Indoor tutoring, 30 minutes", blurb: "About 30 minutes. A parent stays nearby.", price: "12", minutes: 30 },
-  { type: "help", emoji: "🤝", name: "Babysitting help", service: "Babysitting help, 1 hour", blurb: "About 1 hour. A parent is home.", price: "10", minutes: 60 }
+  { type: "sit", emoji: "🧸", name: "Babysitting help", service: "Babysitting help, 1 hour", blurb: "About 1 hour. A parent is home.", price: "10", minutes: 60 }
 ];
 
 const SUMMER_IDEAS = [
   { type: "lawn", emoji: "🌿", name: "Lawn mowing", service: "Mow a small yard", blurb: "Mow, trim, and edge.", price: "10", minutes: 45 },
   { type: "lawn", emoji: "🍂", name: "Leaf raking", service: "Leaf raking", blurb: "Rake and bag a yard.", price: "12", minutes: 45 },
   { type: "pet", emoji: "🐶", name: "Dog walking", service: "Dog walk, 30 minutes", blurb: "A 30-minute walk.", price: "8", minutes: 30 },
+  { type: "sit", emoji: "🧸", name: "Babysitting", service: "Babysitting, 1 hour", blurb: "About 1 hour. A parent is home.", price: "10", minutes: 60 },
   { type: "wash", emoji: "🚗", name: "Car washing", service: "Wash the outside", blurb: "Soap, rinse, and a dry towel.", price: "10", minutes: 45 },
   { type: "snow", emoji: "❄️", name: "Snow shoveling", service: "Snow shoveling, about 45 minutes", blurb: "Driveways, sidewalks, and steps. Still on the list.", price: "12", minutes: 45 }
 ];
