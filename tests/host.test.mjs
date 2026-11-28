@@ -284,8 +284,8 @@ test("one-tap calendar buttons stay off the parent's contact, and confirming cle
   assert.match(src, /Subscribe on iPhone/);
   assert.match(src, /id="jobCalGoogle"/);
   assert.match(src, /id="jobCalApple"/);
-  assert.match(src, /a\.href=me\.calWebcal/);
-  assert.match(src, /ja\.href=me\.calWebcal/);
+  assert.match(src, /a\.href=links\.calWebcal/);
+  assert.match(src, /ja\.href=links\.calWebcal/);
   const { token, email } = await parent("tapcal@example.com");
   await call("POST", "/api/consent", { token, body: { consent: true } });
   await call("POST", "/api/checkout", { token, body: { plan: "season" } });
@@ -3919,10 +3919,15 @@ test("family subscription tracks sibling request status, stable UIDs, cancellati
       assert.equal((await call("POST", "/api/publish", {token,body:{slug,html}})).status,200);
     }
     const me=await json(await call("GET","/api/me",{token}));
-    return {token,feed:new URL(me.body.calUrl).pathname};
+    const bySlug=Object.fromEntries((me.body.calendars||[]).map(item=>[item.slug,new URL(item.calUrl).pathname]));
+    return {token,feed:new URL(me.body.calUrl).pathname,bySlug,me:me.body};
   }
   const family=await setup("siblings-calendar@example.com",[["alex-calendar","Alex"],["riley-calendar","Riley"]]);
   const other=await setup("separate-calendar@example.com",[["sam-calendar","Sam"]]);
+  assert.equal(family.feed,family.bySlug["alex-calendar"],"the first kid keeps the original family feed URL");
+  assert.notEqual(family.bySlug["riley-calendar"],family.feed);
+  assert.match(family.me.calendars.find(item=>item.slug==="alex-calendar").name,/Alex Services jobs/);
+  assert.match(family.me.calendars.find(item=>item.slug==="riley-calendar").name,/Riley Services jobs/);
   for(const [slug,service,name,contact,time] of [
     ["alex-calendar","Leaf cleanup","Casey","casey.calendar@example.com","10:00"],
     ["riley-calendar","Pet visit","Morgan","morgan.calendar@example.com","16:00"],
@@ -3936,23 +3941,26 @@ test("family subscription tracks sibling request status, stable UIDs, cancellati
     const component=new ICAL.Component(ICAL.parse(response.body));
     return component.getAllSubcomponents("vevent").map(e=>Object.fromEntries(["uid","summary","status","sequence"].map(key=>[key,e.getFirstPropertyValue(key)])));
   }
-  const first=await events(family.feed),isolated=await events(other.feed);
-  assert.equal(first.length,2);assert.equal(isolated.length,1);
-  const alex=first.find(e=>e.summary.startsWith("Alex:")),riley=first.find(e=>e.summary.startsWith("Riley:"));
-  for(const e of first){assert.match(e.summary,/\(requested\)/);assert.equal(e.status,"TENTATIVE");assert.equal(e.sequence,0);}
+  const first=await events(family.feed),rileyFeed=await events(family.bySlug["riley-calendar"]),isolated=await events(other.feed);
+  assert.equal(first.length,1);assert.equal(rileyFeed.length,1);assert.equal(isolated.length,1);
+  const alex=first[0],riley=rileyFeed[0];
+  assert.match(alex.summary,/^Alex:/);assert.match(riley.summary,/^Riley:/);
+  for(const e of [alex,riley]){assert.match(e.summary,/\(requested\)/);assert.equal(e.status,"TENTATIVE");assert.equal(e.sequence,0);}
   assert.match(isolated[0].summary,/^Sam:/);
   const list=await json(await call("GET","/api/my-jobs",{token:family.token}));
   assert.deepEqual(list.body.jobs.map(j=>[j.kid,j.business]).sort(),[["Alex","Alex Services"],["Riley","Riley Services"]]);
   const alexAction=list.body.jobs.find(j=>j.service==="Leaf cleanup").action;
   const rileyAction=list.body.jobs.find(j=>j.service==="Pet visit").action;
   assert.equal((await call("POST","/api/job/"+alexAction,{body:{status:"confirmed",json:true}})).status,200);
-  const mixed=await events(family.feed),confirmed=mixed.find(e=>e.uid===alex.uid),pending=mixed.find(e=>e.uid===riley.uid);
+  const mixed=await events(family.feed),confirmed=mixed.find(e=>e.uid===alex.uid),pending=(await events(family.bySlug["riley-calendar"]))[0];
   assert.equal(confirmed.summary,"Alex: Leaf cleanup - Casey");assert.equal(confirmed.status,"CONFIRMED");assert.equal(confirmed.sequence,1);
   assert.equal(pending.summary,riley.summary);assert.equal(pending.status,"TENTATIVE");assert.equal(pending.sequence,0);
+  assert.equal(mixed.some(e=>e.uid===riley.uid),false);
   assert.deepEqual(await events(other.feed),isolated);
   // Repeated confirmation keeps the logical event and its revision stable.
   await call("POST","/api/job/"+alexAction,{body:{status:"confirmed",json:true}});
   assert.deepEqual(await events(family.feed),mixed);
+  assert.deepEqual(await events(family.bySlug["riley-calendar"]),[pending]);
   const box=await json(await call("GET","/api/test/outbox?email=casey.calendar%40example.com"));
   const confirmation=box.body.messages.find(m=>m.subject==="Your booking is confirmed");
   const stored=await requestForSlug("alex-calendar");
@@ -3963,14 +3971,16 @@ test("family subscription tracks sibling request status, stable UIDs, cancellati
   const one=await events(eventPath);
   assert.deepEqual(one[0],confirmed,"the subscription and one-booking file use the same identity and revision");
   await call("POST","/api/job/"+alexAction,{body:{status:"cancelled",json:true}});
-  assert.deepEqual(await events(family.feed),[pending]);
+  assert.deepEqual(await events(family.feed),[]);
+  assert.deepEqual(await events(family.bySlug["riley-calendar"]),[pending]);
   const parentBox=await json(await call("GET","/api/test/outbox?email=siblings-calendar%40example.com"));
   const cancelled=parentBox.body.messages.find(m=>m.subject==="Booking cancelled: Leaf cleanup");
   assert.match(cancelled.ics,/METHOD:CANCEL/);assert.match(cancelled.ics,/SEQUENCE:2/);assert.ok(cancelled.ics.includes("UID:"+alex.uid));
   assert.equal((await call("GET",eventPath)).status,404);
   await call("POST","/api/job/"+rileyAction,{body:{status:"confirmed",json:true}});
   await call("POST","/api/job/"+rileyAction,{body:{status:"done",json:true}});
-  const done=await events(family.feed);assert.equal(done.length,1);assert.equal(done[0].uid,riley.uid);assert.equal(done[0].status,"CONFIRMED");assert.equal(done[0].sequence,2,"marking the confirmed event done advances its revision");
+  const done=await events(family.bySlug["riley-calendar"]);assert.equal(done.length,1);assert.equal(done[0].uid,riley.uid);assert.equal(done[0].status,"CONFIRMED");assert.equal(done[0].sequence,2,"marking the confirmed event done advances its revision");
+  assert.deepEqual(await events(family.feed),[]);
   assert.deepEqual(await events(other.feed),isolated);
 });
 

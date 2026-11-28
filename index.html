@@ -1255,8 +1255,8 @@ details.help{padding:14px 16px 14px 20px}
           <button type="button" class="btn outline" id="pubDelete">Delete the parent account</button>
         </div>
         <div id="calBox" hidden>
-          <h3 class="h3">Family calendar</h3>
-          <p class="lead" style="margin-bottom:8px">Subscribe once. New and confirmed bookings show up on their own.</p>
+          <h3 class="h3" id="calHeading">Family calendar</h3>
+          <p class="lead" id="calLead" style="margin-bottom:8px">Subscribe once. New and confirmed bookings show up on their own.</p>
           <p class="small2">The same links are in the email that says your page is live, and in each booking email.</p>
           <p class="small2" id="calLink"></p>
           <div class="mbtns">
@@ -1334,7 +1334,7 @@ details.help{padding:14px 16px 14px 20px}
 <section id="boss" aria-label="My jobs and earnings"><div class="bcard booking-inbox">        <div id="myJobs">
           <h3 class="h3">Booking requests <span id="jobBadge" hidden></span></h3>
           <div id="jobCal" hidden>
-            <p class="small2">Subscribe once. New and confirmed bookings show up on their own.</p>
+            <p class="small2" id="jobCalLead">Subscribe once. New and confirmed bookings show up on their own.</p>
             <div class="mbtns">
               <a class="btn" id="jobCalGoogle" href="" target="_blank" rel="noopener">Subscribe in Google Calendar</a>
               <a class="btn" id="jobCalApple" href="">Subscribe on iPhone</a>
@@ -2373,9 +2373,42 @@ function petFace(kind, label, opt){
 function petPortrait(kind, label, opt){
   return `<figure>${petFace(kind, label, opt)}<figcaption>${esc(label)}</figcaption></figure>`;
 }
-function petHero(publicUrl){
-  const alt="A golden retriever sitting beside a walking leash and water bowl in a garden";
-  return `<img class="scene pthero" src="${esc(petSrc("pet-hero.webp", publicUrl))}" alt="${alt}" width="1280" height="720" decoding="async">`;
+function petHeroPick(pets){
+  const order=["dog","cat","fish","bird","small"];
+  const files={dog:"pet-hero.webp",cat:"pet-hero-cat.webp",fish:"pet-hero-fish.webp",bird:"pet-hero-bird.webp",small:"pet-hero-small.webp",both:"pet-hero-both.webp"};
+  const alts={
+    dog:"A golden retriever sitting beside a walking leash and water bowl in a garden",
+    cat:"An orange tabby kitten sitting beside a water bowl in a garden",
+    fish:"A goldfish in a glass bowl on a wooden windowsill at sunset",
+    bird:"A green parakeet perched on a branch in warm evening light",
+    small:"A hamster sitting in the grass at sunset",
+    both:"A golden retriever and an orange tabby kitten sitting together in a garden"
+  };
+  const ids=[];
+  (Array.isArray(pets)?pets:[]).forEach(function(raw){
+    const id=String(raw||"");
+    if(order.indexOf(id)>=0&&ids.indexOf(id)<0)ids.push(id);
+  });
+  ids.sort(function(a,b){return order.indexOf(a)-order.indexOf(b);});
+  if(!ids.length||(ids.length===1&&ids[0]==="dog"))return {kind:"photo",id:"dog",file:files.dog,alt:alts.dog};
+  if(ids.length===1)return {kind:"photo",id:ids[0],file:files[ids[0]],alt:alts[ids[0]]};
+  if(ids.length===2&&ids.indexOf("dog")>=0&&ids.indexOf("cat")>=0)return {kind:"photo",id:"both",file:files.both,alt:alts.both};
+  return {kind:"collage",ids:ids.slice(0,5)};
+}
+function petHero(publicUrl, pets){
+  const pick=petHeroPick(pets);
+  if(pick.kind==="collage"){
+    const labels={dog:"A beagle puppy",cat:"An orange tabby cat",fish:"A goldfish",bird:"A green parakeet",small:"A hamster"};
+    const label=pick.ids.map(function(id){return labels[id]||"Pet";}).join(" and ");
+    const n=pick.ids.length>3?2:pick.ids.length;
+    const cells=pick.ids.map(function(id){
+      const art=PET_ART[id];
+      if(!art)return "";
+      return '<img src="'+esc(petSrc(art.file, publicUrl))+'" alt="" width="400" height="400">';
+    }).join("");
+    return '<div class="scene pthero pthero-set" style="--pet-n:'+n+'" role="img" aria-label="'+esc(label)+'">'+cells+'</div>';
+  }
+  return '<img class="scene pthero" src="'+esc(petSrc(pick.file, publicUrl))+'" alt="'+esc(pick.alt)+'" width="1280" height="720" decoding="async">';
 }
 function jobSrc(file, publicUrl){
   const refreshed={"prep.webp":"prep","wash.webp":"wash","wash-hero.webp":"wash","help.webp":"help","help-hero.webp":"help","tutor.webp":"tutor","tutor-hero.webp":"tutor","other.webp":"other","other-hero.webp":"other","sit.webp":"sit","sit-hero.webp":"sit"}[file];
@@ -2413,7 +2446,7 @@ function brandArt(type,mode,publicUrl){
 }
 function bannerArt(type, art, pets, publicUrl, mode){
   const branded=brandArt(type,mode,publicUrl);if(branded)return branded;
-  if(type==="pet")return petHero(publicUrl);
+  if(type==="pet")return petHero(publicUrl, pets);
   if(type==="prep"){
     const file=globalThis.HB_SEASON_FILE;
     if(!file||!(typeof snowSeasonNow==="function"&&snowSeasonNow()))return `<img class="scene" src="${esc(jobSrc("prep.webp", publicUrl))}" alt="Fallen autumn leaves and a rake on a lawn at sunset" width="1280" height="720" decoding="async">`;
@@ -2660,7 +2693,9 @@ ${c.type==="pet"?`.hero.pethead{display:grid;grid-template-columns:minmax(0,1fr)
 .petrow{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px}
 .petrow figure{margin:0;width:92px}
 .petrow img,.petrow .petemoji{width:92px;height:92px;aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:16px}
-.petrow figcaption{font-size:13px;font-weight:700;margin-top:4px}`:""}
+.petrow figcaption{font-size:13px;font-weight:700;margin-top:4px}
+.pthero-set{display:grid;grid-template-columns:repeat(var(--pet-n,2),minmax(0,1fr));gap:8px;padding:8px;background:#16352c;overflow:hidden}
+.pthero-set img{width:100%;height:100%;object-fit:cover;border-radius:12px;position:relative;inset:auto;aspect-ratio:auto}`:""}
 ${(th==="neighbor"||(th==="hustle"&&c.type==="pet"))?`
 @media(min-width:1000px){
 .hero,.hero.pethead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:36px;max-width:1280px;margin:0 auto;padding:40px 28px;min-height:520px}
@@ -4009,11 +4044,13 @@ function syncLiveUrlFields(){
   const wrap=$("#liveOpenWrap"), a=$("#liveOpen");
   if(wrap&&a){if(u){wrap.hidden=false;a.href=u;}else wrap.hidden=true;}
 }
+let lastCalendarMe=null;
 function setSiteUrl(v){
   S.siteUrl=v;
   syncLiveUrlFields();
   queue();
   if(document.body.classList.contains("flyers-on"))refreshFlyers();
+  if(lastCalendarMe)showCalendar(lastCalendarMe);
 }
 function applyShare(){
   const ta=$("#share"); if(!ta)return;
@@ -5049,15 +5086,41 @@ function rateRow(ctx,x,y,w,name,price,ns,ps,col,pcol,mute){
   fnt(ctx,900,ps,FFD,true);ctx.textAlign="right";ctx.fillStyle=pcol;ctx.fillText(price,x+w,y+ps*.04);ctx.textAlign="left";
 }
 const petBitmaps={};
+const petHeroBitmaps={};
 function ensurePetImages(){
   if(ensurePetImages.pending)return ensurePetImages.pending;
-  ensurePetImages.pending=Promise.all(Object.keys(PET_ART).map(k=>new Promise(resolve=>{
+  const portraits=Object.keys(PET_ART).map(k=>new Promise(resolve=>{
     const img=new Image();
     img.onload=()=>{petBitmaps[k]=img;resolve(img);};
     img.onerror=()=>resolve(null);
     img.src="assets/pets/"+PET_ART[k].file;
-  })));
+  }));
+  const heroes=["pet-hero.webp","pet-hero-cat.webp","pet-hero-both.webp","pet-hero-fish.webp","pet-hero-bird.webp","pet-hero-small.webp"].map(file=>new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>{petHeroBitmaps[file]=img;resolve(img);};
+    img.onerror=()=>resolve(null);
+    img.src=petSrc(file,"");
+  }));
+  ensurePetImages.pending=Promise.all(portraits.concat(heroes));
   return ensurePetImages.pending;
+}
+function paintPetHero(ctx,x,y,w,h,pets){
+  const pick=typeof petHeroPick==="function"?petHeroPick(pets):{kind:"photo",id:"dog",file:"pet-hero.webp"};
+  const img=pick.kind==="photo"?petHeroBitmaps[pick.file]:null;
+  if(img){
+    ctx.save();
+    ctx.beginPath();
+    const rad=Math.max(8,Math.min(18,h*0.08));
+    if(ctx.roundRect)ctx.roundRect(x,y,w,h,rad);else ctx.rect(x,y,w,h);
+    ctx.clip();
+    const scale=Math.max(w/img.width,h/img.height);
+    const dw=img.width*scale,dh=img.height*scale;
+    ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+    ctx.restore();
+    return;
+  }
+  const ids=pick.kind==="collage"?pick.ids:(pets&&pets.length?pets:["dog"]);
+  paintPetRow(ctx,x,y,w,h,ids);
 }
 function paintPetRow(ctx,x,y,w,h,pets){
   const raw=(pets&&pets.length)?pets:["dog"];
@@ -5376,7 +5439,7 @@ function flyerSocial(ctx,c,t,W,H,story){
   hazard(ctx,0,0,W,t.bold?(story?44:36):8,t.acc,t.hz2);hazard(ctx,0,H-(t.bold?(story?44:36):8),W,t.bold?(story?44:36):8,t.acc,t.hz2);
   const qs=story?340:250;
   const colW=story?W-2*M:W-2*M-qs-50;
-  if(story&&c.type==="pet")paintPetRow(ctx,M,84,W-2*M,116,c.pets);
+  if(story&&c.type==="pet")paintPetHero(ctx,M,84,W-2*M,150,c.pets);
   const hl=headline(ctx,c.biz,W-2*M,story?4:3,story?220:190,story?90:76,story?520:340);
   let y=drawHeadline(ctx,hl,M,story?240:92,t.ink)+(story?26:22);
   const tag=fitWrap(ctx,c.tagline,W-2*M-30,500,story?48:42,18,2,FFB);
@@ -5398,7 +5461,12 @@ function flyerSocial(ctx,c,t,W,H,story){
     const ls=fitSize(ctx,label,W-2*M,84,36,900,FFD,true);fnt(ctx,900,ls,FFD,true);ctx.fillStyle=t.ink;ctx.textAlign="center";ctx.fillText(label,W/2,qy+qs+ls*.9+8);
     const us=fitSize(ctx,u,W-2*M,40,18,700,FFB,false);fnt(ctx,700,us,FFB,false);ctx.fillText(u,W/2,qy+qs+ls*.9+us+30);ctx.textAlign="left";
   }else{
-    if(c.type==="pet"){const petH=services.length>5?64:84;paintPetRow(ctx,M,y,colW,petH,c.pets);y+=petH+10;}
+    if(c.type==="pet"){
+      const photo=petHeroPick(c.pets).kind==="photo";
+      const heroH=photo?(services.length>4?110:services.length>2?150:200):(services.length>5?64:84);
+      paintPetHero(ctx,M,y,colW,heroH,c.pets);
+      y+=heroH+12;
+    }
     const avail=Math.max(0,H-M-78-y);
     const rowH=services.length?Math.min(80,Math.max(32,Math.floor(avail/services.length))):80;
     const scale=rowH/80;
@@ -5872,7 +5940,7 @@ function svcFor(type){if(type===S.type)return resolve(true).services;const parke
 const pImgs={};
 function pPhoto(){const pr=S.proof.find(x=>x.a)||S.proof.find(x=>x.b);if(!pr)return null;const src=pr.a||pr.b,key=src.length+":"+src.slice(-24);let im=pImgs[key];if(!im){im=new Image();im.onload=()=>{im._ok=true;if(stOpen)drawStudio();};im.src=src;pImgs[key]=im;}return im._ok?im:null;}
 const pSceneImgs={};
-function pSceneImg(kind,id){const key=kind+":"+id;let im=pSceneImgs[key];if(!im){im=new Image();im.onload=()=>{im._ok=true;if(stOpen){drawStudio();if(stTab===0)renderPanel();}};if(id&&id.indexOf("brand-")===0){const asset=({snow:"snow",both:"both",prep:"prep",wash:"wash",help:"help",tutor:"tutor",sit:"sit",odd:"other",other:"other"})[kind];im.src=asset?"/assets/hustle/"+asset+".webp":kind==="pet"?"/assets/pets/pet-hero.webp":cineUrl(kind,"dusk");pSceneImgs[key]=im;return im._ok?im:null;}if(id&&id.indexOf("cine-")===0){im.src=cineUrl(kind,id.slice(5));pSceneImgs[key]=im;return im._ok?im:null;}const svg=sceneArt(kind,id).replace('<svg class="scene"','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460"').replace(/class="flake"/g,'fill="#fff" opacity=".9"');im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);pSceneImgs[key]=im;}return im._ok?im:null;}
+function pSceneImg(kind,id){const petKey=kind==="pet"&&typeof petList==="function"?petList().join(","):"";const key=kind+":"+id+":"+petKey;let im=pSceneImgs[key];if(!im){im=new Image();im.onload=()=>{im._ok=true;if(stOpen){drawStudio();if(stTab===0)renderPanel();}};if(id&&id.indexOf("brand-")===0){const asset=({snow:"snow",both:"both",prep:"prep",wash:"wash",help:"help",tutor:"tutor",sit:"sit",odd:"other",other:"other"})[kind];let src=asset?"/assets/hustle/"+asset+".webp":"";if(!src&&kind==="pet"){const pick=petHeroPick(petList());if(pick.kind==="photo")src=petSrc(pick.file,"");}if(!src&&kind!=="pet")src=cineUrl(kind,"dusk");if(!src)return null;im.src=src;pSceneImgs[key]=im;return im._ok?im:null;}if(id&&id.indexOf("cine-")===0){im.src=cineUrl(kind,id.slice(5));pSceneImgs[key]=im;return im._ok?im:null;}const svg=sceneArt(kind,id).replace('<svg class="scene"','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460"').replace(/class="flake"/g,'fill="#fff" opacity=".9"');im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);pSceneImgs[key]=im;}return im._ok?im:null;}
 function pHasPhoto(){return S.proof.some(x=>x.a||x.b);}
 function pkgInfo(svcs,names){const seen={};const picked=[];(names||[]).forEach(function(nm){if(!nm||seen[nm])return;seen[nm]=1;const s=(svcs||[]).find(function(x){return x.n===nm;});if(s)picked.push(s);});if(!picked.length)return null;let total=0;picked.forEach(function(s){total+=num(s.p);});return {names:picked.map(function(s){return s.n;}),label:picked.map(function(s){return s.n;}).join(" + "),total:total};}
 function rateRowsFor(p){if(!p.rates)return [];const rows=p.services.slice(0,4).map(function(s){return {n:s.n,p:fmtPrice(s.p)};});if(p.pkg)rows.push({n:p.pkg.label,p:money(p.pkg.total)});return rows;}
@@ -5882,7 +5950,7 @@ function pcfg(over){
   const biz=(st.name||"").trim()||(same?c.biz:autoBiz(type,c.first));
   const tagline=(st.tagText||"").trim()||(same?c.tagline:TAGS[type]);
   const svcs=same?c.services:svcFor(type);
-  return {type,layout:st.layout,biz,tagline,town:c.town,first:c.first,services:svcs,qrText:c.qrText,urlText:c.urlText,ok:c.ok,why:c.why,qrMode:c.qrMode,phone:c.phone,parentName:c.parentName,showPhone:!!(st.phone&&c.phone),accent:r.c,trim:st.trim||"stripes",font:(st.font||(typeof LOOK!=="undefined"&&LOOK.font)||"workwear"),art:(st.art&&st.art.indexOf("brand-")===0?st.art:ART.some(a=>a[0]===st.art)?st.art:artStyle()),nameStyle:st.nameStyle,bg:st.bg,sky:st.sky,flip:!!st.flip,rates:!!st.rates,pkg:pkgInfo(svcs,st.pkg||[]),tag:!!st.tag,badge:BADGES[st.badge]?BADGES[st.badge][0]:"none",headText:(st.custom||"").trim()||hs[st.head%hs.length],photo:st.photo?pPhoto():null};
+  return {type,pets:type==="pet"?petList():[],layout:st.layout,biz,tagline,town:c.town,first:c.first,services:svcs,qrText:c.qrText,urlText:c.urlText,ok:c.ok,why:c.why,qrMode:c.qrMode,phone:c.phone,parentName:c.parentName,showPhone:!!(st.phone&&c.phone),accent:r.c,trim:st.trim||"stripes",font:(st.font||(typeof LOOK!=="undefined"&&LOOK.font)||"workwear"),art:(st.art&&st.art.indexOf("brand-")===0?st.art:ART.some(a=>a[0]===st.art)?st.art:artStyle()),nameStyle:st.nameStyle,bg:st.bg,sky:st.sky,flip:!!st.flip,rates:!!st.rates,pkg:pkgInfo(svcs,st.pkg||[]),tag:!!st.tag,badge:BADGES[st.badge]?BADGES[st.badge][0]:"none",headText:(st.custom||"").trim()||hs[st.head%hs.length],photo:st.photo?pPhoto():null};
 }
 function pTheme(p){const a=p.accent;
   if(p.bg==="ink")return {bg:"#FFFFFF",ink:"#111111",mute:"#333333",line:"#111111",acc:"#111111",onAcc:"#111111",panel:"#FFFFFF",pInk:"#111111",price:"#111111",pPrice:"#111111",accText:"#111111",hz:["#111111","#FFFFFF"],dark:false,inkSaver:true};
@@ -5972,7 +6040,7 @@ function L_worksite(ctx,p,t){
 }
 function L_skyline(ctx,p,t){
   const W=PW,H=PH,sh=600,l=!p.flip,ax=l?PM:W-PM,al=l?"left":"right",nR=rateRowsFor(p).length;
-  if(p.photo)pCover(ctx,p.photo,0,0,W,sh);else{const si=pSceneImg(p.type,p.art);if(si)pCover(ctx,si,0,0,W,sh);else drawScene(ctx,0,0,W,sh,p);}
+  if(p.photo)pCover(ctx,p.photo,0,0,W,sh);else if(p.type==="pet"&&petHeroPick(p.pets||[]).kind==="collage")paintPetHero(ctx,0,0,W,sh,p.pets||[]);else{const si=pSceneImg(p.type,p.art);if(si)pCover(ctx,si,0,0,W,sh);else drawScene(ctx,0,0,W,sh,p);}
   const g=ctx.createLinearGradient(0,sh-330,0,sh);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.78)");ctx.fillStyle=g;ctx.fillRect(0,sh-330,W,330);
   const nf=pName(ctx,p,W-2*PM,2,170,60,240),nh=nf.lines.length*nf.lh;
   pLabel(ctx,p,ax,sh-nh-64,"#F1EFEA",28,al);pDrawName(ctx,nf,ax,sh-nh-36,al,"#F1EFEA",p);
@@ -6412,7 +6480,7 @@ function lockChangedParentSession(event){
 }
 window.addEventListener("storage",lockChangedParentSession);
 function calSyncOn(){return !!(publishOrigin()&&pubSession()&&localStorage.getItem("hb-cal-sync")!=="0");}
-function calJobBody(j){return {id:j.id,service:j.service||"",customer:j.customer||"",address:j.address||"",start:(j.date||"")+"T"+(j.time||"09:00"),note:j.note||"",amount:j.amount?String(j.amount):""};}
+function calJobBody(j){const body={id:j.id,service:j.service||"",customer:j.customer||"",address:j.address||"",start:(j.date||"")+"T"+(j.time||"09:00"),note:j.note||"",amount:j.amount?String(j.amount):""};const slug=typeof ownSlug==="function"?ownSlug():"";if(slug)body.slug=slug;if(typeof S!=="undefined"&&S){if(S.first)body.kid=String(S.first).trim().slice(0,40);const biz=S.bizName||"";if(biz)body.business=String(biz).trim().slice(0,80);}return body;}
 function syncCalJob(j){if(!calSyncOn()||!j)return;pubApi("/api/jobs",{body:calJobBody(j)}).catch(function(){});}
 function unsyncCalJob(id){if(!calSyncOn()||!id)return;pubApi("/api/jobs",{method:"DELETE",body:{id:id}}).catch(function(){});}
 function syncCalUpcoming(){if(!calSyncOn())return;(B.upcoming||[]).forEach(syncCalJob);}
@@ -6426,15 +6494,33 @@ function showFamilyJobsCode(me){
   // A server-verified parent sign-in ends the explicit read-only kid view.
   if(me&&me.ok){try{localStorage.removeItem("hb-kid-jobs-code");}catch(e){}const forget=$("#forgetKidJobs");if(forget)forget.hidden=true;}
 }
+function calendarLinksForBuild(me){
+  const list=me&&Array.isArray(me.calendars)?me.calendars:[];
+  const slug=typeof ownSlug==="function"?ownSlug():"";
+  const mine=slug?list.find(function(item){return item&&item.slug===slug&&item.calUrl;}):null;
+  if(mine)return mine;
+  if(me&&me.calUrl)return me;
+  return null;
+}
 function showCalendar(me){
+  if(me)lastCalendarMe=me;
   showFamilyJobsCode(me);
   const box=$("#calBox"); if(!box)return;
-  if(!me||!me.calUrl){box.hidden=true;return;}
-  const link=$("#calLink"); if(link)link.textContent=me.calUrl;
-  const g=$("#calGoogle"); if(g)g.href=me.calGoogle||"";
-  const a=$("#calApple"); if(a)a.href=me.calWebcal||"";
-  const jg=$("#jobCalGoogle"); if(jg)jg.href=me.calGoogle||"";
-  const ja=$("#jobCalApple"); if(ja)ja.href=me.calWebcal||"";
+  const links=calendarLinksForBuild(me);
+  if(!links||!links.calUrl){box.hidden=true;return;}
+  const many=me&&Array.isArray(me.calendars)&&me.calendars.length>1;
+  const heading=$("#calHeading");
+  const name=links.name||links.calName||"";
+  if(heading)heading.textContent=name||"Family calendar";
+  const lead=$("#calLead");
+  if(lead)lead.textContent=many&&name?"Subscribe once. This calendar has only this kid’s bookings. Each kid has a separate link, so you can add them side by side.":"Subscribe once. New and confirmed bookings show up on their own.";
+  const link=$("#calLink"); if(link)link.textContent=links.calUrl;
+  const g=$("#calGoogle"); if(g)g.href=links.calGoogle||"";
+  const a=$("#calApple"); if(a)a.href=links.calWebcal||"";
+  const jg=$("#jobCalGoogle"); if(jg)jg.href=links.calGoogle||"";
+  const ja=$("#jobCalApple"); if(ja)ja.href=links.calWebcal||"";
+  const jobLead=$("#jobCalLead");
+  if(jobLead)jobLead.textContent=name?name+". Subscribe once. Later bookings for this kid show up on their own.":"Subscribe once. New and confirmed bookings show up on their own.";
   const jobCal=$("#jobCal"); if(jobCal)jobCal.hidden=false;
   const sync=$("#calSync"); if(sync)sync.checked=localStorage.getItem("hb-cal-sync")!=="0";
   box.hidden=false;
@@ -7099,7 +7185,7 @@ async function pubPush(){
     showPublished(data.url);
     $("#pubOk").textContent=data.added?"Published. This page is covered by your family plan.":data.updated?"Updated. The link stayed the same.":"Published. Send this link to neighbors.";
     const publishedKey=privateViewKey();
-    try{const now=await pubApi("/api/me",{method:"GET"}); if(epoch===privateViewEpoch&&publishedKey===privateViewKey()&&currentDraftCode()===draftCode&&ownsResponse(now)){showHosting(now); settleGoLive(now);}}catch(e){}
+    try{const now=await pubApi("/api/me",{method:"GET"}); if(epoch===privateViewEpoch&&publishedKey===privateViewKey()&&currentDraftCode()===draftCode&&ownsResponse(now)){showHosting(now); settleGoLive(now); showCalendar(now);}}catch(e){}
   }catch(e){if(sameParent())pubErr("Could not publish. Try again.");}
   }finally{if(button)button.disabled=false;}
 }
@@ -7824,11 +7910,12 @@ if(calCopyBtn)calCopyBtn.onclick=()=>{const t=$("#calLink")&&$("#calLink").textC
 const calNewBtn=$("#calNew");
 if(calNewBtn)calNewBtn.onclick=async()=>{
   if(calNewBtn.disabled)return;
-  const yes=await confirmModal('<h3>Make a new calendar link?</h3><p class="small2">Your current calendar link will stop working in Google Calendar, Apple Calendar, and Skylight. You will need to subscribe again with the new link.</p>',"Make new link");
+  const yes=await confirmModal('<h3>Make a new calendar link?</h3><p class="small2">This page’s calendar link will stop working in Google Calendar, Apple Calendar, and Skylight. Other kids’ links stay as they are. You will need to subscribe again with the new link.</p>',"Make new link");
   if(!yes||calNewBtn.disabled)return;
   calNewBtn.disabled=true;
   try{
-    const data=await pubApi("/api/cal/reset",{body:{}});
+    const slug=typeof ownSlug==="function"?ownSlug():"";
+    const data=await pubApi("/api/cal/reset",{body:slug?{slug}:{}});
     if(!data.ok){pubErr("Could not make a new link.");return;}
     showCalendar(data); pubErr("");
     $("#pubOk").textContent="New calendar link. The old one stopped working.";

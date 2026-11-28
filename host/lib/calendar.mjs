@@ -284,20 +284,48 @@ export function bookingInviteIcs({
   return renderIcs(lines);
 }
 
-export function jobsToIcs(jobs, now = Date.now(), tz = TZID) {
+// "Becca's Pet Care jobs". A business name is used as written, with "jobs"
+// added once. A kid name alone becomes "Becca's jobs". Nothing named stays
+// "Hustle Jobs", which is the name the original family feed already used.
+export function calendarTitle(kid, business) {
+  const biz = String(business || "").replace(/[\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  const who = String(kid || "").replace(/[\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().split(/\s+/)[0].slice(0, 40);
+  let name = "Hustle Jobs";
+  if (biz) name = /\bjobs$/i.test(biz) ? biz : biz + " jobs";
+  else if (who) name = /s$/i.test(who) ? who + "’ jobs" : who + "’s jobs";
+  return name.slice(0, 80);
+}
+
+// Jobs with no page (older device syncs, or a booking we cannot place) stay
+// on the original family token so a subscription that already exists keeps
+// those events. A job that belongs to another page does not.
+export function jobsForFeed(jobs, feedSlug, primarySlug, ownerOf) {
+  const feed = String(feedSlug || "").trim().toLowerCase();
+  const primary = String(primarySlug || "").trim().toLowerCase();
+  return (Array.isArray(jobs) ? jobs : []).filter((job) => {
+    const owner = String(ownerOf ? ownerOf(job) : (job && job.slug) || "").trim().toLowerCase();
+    if (!feed) return true;
+    if (!owner) return feed === primary;
+    return owner === feed;
+  });
+}
+
+export function jobsToIcs(jobs, now = Date.now(), tz = TZID, name = "Hustle Jobs") {
   const local = !tz || tz === TZID;
   const events = [];
   for (const job of pruneJobs(jobs, now, tz)) {
     if (!job || !/^[A-Za-z0-9_-]{6,80}$/.test(String(job.id || ""))) continue;
     events.push(...eventLines(job, now, tz));
   }
+  const title = String(name || "Hustle Jobs").replace(/[\r\n]+/g, " ").trim().slice(0, 80) || "Hustle Jobs";
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Hustle Builder//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:Hustle Jobs",
+    "X-WR-CALNAME:" + icsEscape(title),
+    "NAME:" + icsEscape(title),
     ...(local ? VTIMEZONE : ["X-WR-TIMEZONE:" + tz]),
     ...events,
     "END:VCALENDAR"
