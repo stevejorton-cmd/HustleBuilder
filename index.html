@@ -4119,6 +4119,30 @@ if(anonymousDraft&&!draftOwner&&savedBoss&&typeof savedBoss==="object")B=Object.
 if(!Array.isArray(B.jobs))B.jobs=[];if(!Array.isArray(B.costs))B.costs=[];
 if(!Array.isArray(B.upcoming))B.upcoming=[];
 if(!B.missions)B.missions={};if(!B.mdone)B.mdone={};if(!B.mweeks)B.mweeks={};
+/* The shared hustle-boss-v1 book is only a mirror of whoever was open last.
+   The per-build book (hb-boss- plus the draft code) is this kid's jobs.
+   Load that one when it exists so a switch cannot save another kid's book
+   over this kid. The storage key names do not change. */
+function preferOpenKidBook(){
+  if(typeof draftWriteAllowed==="function"&&!draftWriteAllowed())return false;
+  let code="";
+  try{code=typeof currentDraftCode==="function"?currentDraftCode():"";}catch(e){return false;}
+  if(!code)return false;
+  let raw=null;
+  try{raw=localStorage.getItem("hb-boss-"+code);}catch(e){return false;}
+  if(!raw)return false;
+  try{
+    const per=JSON.parse(raw);
+    if(!per||typeof per!=="object")return false;
+    B=Object.assign(freshBoss(),per);
+    if(!Array.isArray(B.jobs))B.jobs=[];
+    if(!Array.isArray(B.costs))B.costs=[];
+    if(!Array.isArray(B.upcoming))B.upcoming=[];
+    if(!B.missions)B.missions={};if(!B.mdone)B.mdone={};if(!B.mweeks)B.mweeks={};
+    return true;
+  }catch(e){return false;}
+}
+preferOpenKidBook();
 function saveB(){
   if(!save())return false;
   try{
@@ -6899,6 +6923,7 @@ function restoreOwnedDraft(){
       if(!B.mdone)B.mdone={};
       if(!B.mweeks)B.mweeks={};
     }
+    if(typeof preferOpenKidBook==="function")preferOpenKidBook();
     if(typeof paintCurrentBuild==="function")paintCurrentBuild();
     const status=document.getElementById("saveState");if(status){status.hidden=true;status.textContent="";}
     return;
@@ -7082,11 +7107,19 @@ function replaceWarnNeeded(owner, curDraft){
   return !!(owner&&curDraft&&owner!==curDraft);
 }
 function legacySiteDraft(){try{return localStorage.getItem("hb-site-draft")||"";}catch(e){return "";}}
+/* hb-site-draft is the legacy pointer for the account's first page only.
+   A later kid is recorded in hb-site-drafts and must not replace that pointer. */
+function legacyDraftForSlug(slug, primary){
+  const s=String(slug||"").trim().toLowerCase();
+  const p=String(primary||"").trim().toLowerCase();
+  return !p||s===p;
+}
 function recordSiteDraft(slug){
   try{
     const cur=localStorage.getItem("hb-draft")||"";
     localStorage.setItem("hb-site-drafts", JSON.stringify(siteDraftsWith(siteDraftsLoad(), slug, cur)));
-    localStorage.setItem("hb-site-draft", cur);
+    const primary=String((pubSession()&&pubSession().slug)||"").trim().toLowerCase();
+    if(legacyDraftForSlug(slug, primary))localStorage.setItem("hb-site-draft", cur);
   }catch(e){}
 }
 async function pubPush(){
@@ -7562,6 +7595,19 @@ function jobLabel(status){return {new:"New",confirmed:"Confirmed",done:"Done",ca
 let jobsLoadKey="",jobsLoadPending=false,jobsActionPending=false;
 let jobsFilterOwner="",jobsKidFilter="",jobsFilterRows=[],jobsFilterChoices=[];
 function jobBusinessKey(job){return String(job.businessKey||job.kid||job.business||"unassigned");}
+/* A request bridges into Today's schedule only for the kid who is open.
+   A slug on the request has to be this page's address. With no address yet,
+   the kid's first name has to match and the request cannot name another page. */
+function bridgeForOpenKid(job){
+  if(!job)return false;
+  const slug=typeof ownSlug==="function"?ownSlug():"";
+  const key=String(job.businessKey||job.slug||"").trim().toLowerCase();
+  if(slug&&key)return key===slug;
+  if(key&&/^[a-z0-9][a-z0-9-]{1,40}$/.test(key))return false;
+  const first=String((typeof S!=="undefined"&&S&&S.first)||"").trim().toLowerCase();
+  const kid=String(job.kid||"").trim().toLowerCase();
+  return !!(first&&kid&&first===kid);
+}
 function resetJobFilters(){
   jobsFilterOwner="";jobsKidFilter="";jobsFilterRows=[];jobsFilterChoices=[];
   const wrap=$("#jobFilters");if(wrap)wrap.hidden=true;
@@ -7619,7 +7665,7 @@ function renderFilteredJobs(){
       }
       const pay=j.action&&j.status==="done"&&j.venmoUrl?'<button type="button" class="link" data-pay-link="'+esc(j.venmoUrl)+'">Copy customer payment link</button>':'';
       let bridge="";
-      if(canBridge&&j.id&&(j.status==="confirmed"||j.status==="done")){
+      if(canBridge&&bridgeForOpenKid(j)&&j.id&&(j.status==="confirmed"||j.status==="done")){
         const inLog=(B.jobs||[]).some(x=>x&&x.bookingId===j.id);
         const inSched=(B.upcoming||[]).some(x=>x&&x.bookingId===j.id);
         if(j.status==="confirmed"){
@@ -8097,6 +8143,7 @@ async function openBuild(code){
   const msg=$("#accountMsg");
   const notify=t=>{if(msg)msg.textContent=t;if(typeof toast==="function")toast(t);};
   if(code===currentDraftCode()){if(msg)msg.textContent="That build is already open."; return;}
+  if(typeof preferOpenKidBook==="function")preferOpenKidBook();
   let target=localDrafts()[code]||null;
   if(!target&&consentOn()){
     try{
