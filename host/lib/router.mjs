@@ -2165,6 +2165,28 @@ async function calendarList(account, origin) {
 }
 
 function checkSlugShape(slug) { return /^[a-z0-9][a-z0-9-]{1,40}$/.test(String(slug || "")); }
+
+// A renamed page keeps the HTML the family already published. Swap the
+// address baked into that file so booking, sharing, the report link, and
+// the card image follow the new slug. The old address still redirects.
+export function rewritePublishedSlug(html, from, next) {
+  const old = String(from || "").trim().toLowerCase();
+  const neu = String(next || "").trim().toLowerCase();
+  if (!checkSlugShape(old) || !checkSlugShape(neu) || old === neu) return String(html || "");
+  const pairs = [
+    ["/api/report/" + old, "/api/report/" + neu],
+    ["/api/card/" + old + ".png", "/api/card/" + neu + ".png"],
+    ["/api/qr/" + old + ".png", "/api/qr/" + neu + ".png"],
+    ['"slug":"' + old + '"', '"slug":"' + neu + '"'],
+    ["/" + old + '"', "/" + neu + '"'],
+    ["/" + old + "'", "/" + neu + "'"],
+    ["ref=" + encodeURIComponent(old), "ref=" + encodeURIComponent(neu)],
+    ["ref=" + old, "ref=" + neu]
+  ];
+  let out = String(html || "");
+  for (const [was, now] of pairs) out = out.split(was).join(now);
+  return out;
+}
 function clipField(v, n) { return String(v || "").replace(/[\r\n]+/g, " ").trim().slice(0, n); }
 
 function cleanDeviceJob(input, allowed) {
@@ -2700,9 +2722,14 @@ async function routeRequest(req) {
   // shapes under one name.
   const adminRoute = route.startsWith("admin") ? route : (path === "/admin" || path.startsWith("/admin/") ? path.slice(1) : "");
 
-  if (method === "GET" && (route.startsWith("site/") || path.startsWith("/api/site/"))) {
+  if ((method === "GET" || method === "HEAD") && (route.startsWith("site/") || path.startsWith("/api/site/"))) {
     const slug = decodeURIComponent((route || path.replace(/^\/api\//, "")).slice(5));
-    return withCors(await serveSlug(slug, { method, headers: req.headers || {} }), req.headers && req.headers.origin);
+    const page = await serveSlug(slug, { method, headers: req.headers || {} });
+    if (method === "HEAD" && page) {
+      delete page.viewEvent;
+      page.body = "";
+    }
+    return withCors(page, req.headers && req.headers.origin);
   }
 
   const calFeed = route.match(/^cal\/([a-f0-9]{32,128})\.ics$/i);
@@ -2888,7 +2915,7 @@ async function routeRequest(req) {
     const prev = await readJson("pages/" + from + ".json");
     if (!htmlPage || !prev || prev.accountId !== account.id) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
     const until = new Date(now + 90 * 864e5).toISOString();
-    await (await store()).put("pages/" + next + ".html", htmlPage);
+    await (await store()).put("pages/" + next + ".html", rewritePublishedSlug(htmlPage, from, next));
     await writeJson("pages/" + next + ".json", { ...prev, slug: next, status: prev.status, updatedAt: new Date(now).toISOString() });
     account.formerSlugs = Array.isArray(account.formerSlugs) ? account.formerSlugs : [];
     for (const old of account.formerSlugs) {
@@ -4608,7 +4635,7 @@ export const LEGACY_COUNTER_PREFIXES=['iplimit/','authem/','authip/','askem/','a
 async function requestLocks(req) {
   const s=await store(),keys=[];
   const route=String(req.path||'').split('?')[0].replace(/^\/api\//,'').replace(/^\//,'');
-  if(String(req.method).toUpperCase()==='GET'&&/^(site\/|card\/|qr\/|slug$|plans$|test\/outbox$)/.test(route))return {readOnly:true};
+  if(/^(GET|HEAD)$/.test(String(req.method).toUpperCase())&&/^(site\/|card\/|qr\/|slug$|plans$|test\/outbox$)/.test(route))return {readOnly:true};
   const body=parseBody(req.body)||{};
   const read=async k=>{const v=await s.get(k);try{return JSON.parse(v);}catch{return null;}};
   const accountIds=new Set();
@@ -4651,7 +4678,7 @@ async function requestLocks(req) {
   if(route==='report')keys.push('quota:report:'+sha(clientIp(req)));
   if(route==='my-jobs/cancel-request')keys.push('quota:kidcancel:'+sha(clientIp(req)));
   keys.push(...[...accountIds].map(id=>'account:'+id));
-  const readOnly=String(req.method).toUpperCase()==='GET'&&(/^(site\/|card\/|qr\/|slug$|plans$|test\/outbox$|book$)/.test(route));
+  const readOnly=/^(GET|HEAD)$/.test(String(req.method).toUpperCase())&&(/^(site\/|card\/|qr\/|slug$|plans$|test\/outbox$|book$)/.test(route));
   // Each of these used to take the site-wide exclusive lock (pausing every
   // other write while it ran). Deletion now locks only its own account and
   // pages, the dashboard only reads, and the cron runs per account.
