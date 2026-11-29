@@ -1268,6 +1268,15 @@ details.help{padding:14px 16px 14px 20px}
           <p class="small2">Skylight: add this in the Google or Apple calendar Skylight already uses.</p>
           <p class="small2">Google may take a few hours to show a new job.</p>
           <p class="small2">iPhone refreshes faster.</p>
+          <div id="calAll" hidden>
+            <h3 class="h3" id="calAllHeading">All kids</h3>
+            <p class="lead" id="calAllLead" style="margin-bottom:8px">One calendar for every kid. Each kid’s own link stays the same, including one a parent already subscribed.</p>
+            <p class="small2" id="calAllLink"></p>
+            <div class="mbtns">
+              <a class="btn" id="calAllGoogle" href="" target="_blank" rel="noopener">Subscribe in Google Calendar</a>
+              <a class="btn" id="calAllApple" href="">Subscribe on iPhone</a>
+            </div>
+          </div>
           <label class="check"><input type="checkbox" id="calSync" checked><span>Sync jobs I schedule here to the family calendar</span></label>
         </div>
       </div>
@@ -6409,9 +6418,9 @@ function clearPrivateViews(){
   const refresh=$("#refreshJobs");if(refresh)refresh.disabled=false;
   if(modalEl.classList.contains("open"))closeModal();
   ["#jobList","#accountSites","#buildsBox"].forEach(id=>{const el=$(id);if(el)el.innerHTML="";});
-  ["#jobBadge","#navJobBadge","#jobCal","#calBox","#pubManage","#pubUrlWrap","#webAddress","#accountVenmoField","#familyJobsCode","#myBusinessGear"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
-  ["#jobCalGoogle","#jobCalApple","#calGoogle","#calApple"].forEach(id=>{const el=$(id);if(el)el.removeAttribute("href");});
-  ["#calLink","#jobStatus","#venmoMsg","#familyJobsCodeValue","#navJobBadge"].forEach(id=>{const el=$(id);if(el)el.textContent="";});
+  ["#jobBadge","#navJobBadge","#jobCal","#calBox","#calAll","#pubManage","#pubUrlWrap","#webAddress","#accountVenmoField","#familyJobsCode","#myBusinessGear"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
+  ["#jobCalGoogle","#jobCalApple","#calGoogle","#calApple","#calAllGoogle","#calAllApple"].forEach(id=>{const el=$(id);if(el)el.removeAttribute("href");});
+  ["#calLink","#calAllLink","#jobStatus","#venmoMsg","#familyJobsCodeValue","#navJobBadge"].forEach(id=>{const el=$(id);if(el)el.textContent="";});
   const venmo=$("#acctVenmo");if(venmo)venmo.value="";
   const empty=$("#jobEmpty");if(empty){empty.hidden=false;empty.textContent="Sign in with the parent account to see booking requests. Your local job log is below.";}
   const signIn=$("#jobSignIn");if(signIn)signIn.hidden=false;
@@ -6523,6 +6532,17 @@ function showCalendar(me){
   if(jobLead)jobLead.textContent=name?name+". Subscribe once. Later bookings for this kid show up on their own.":"Subscribe once. New and confirmed bookings show up on their own.";
   const jobCal=$("#jobCal"); if(jobCal)jobCal.hidden=false;
   const sync=$("#calSync"); if(sync)sync.checked=localStorage.getItem("hb-cal-sync")!=="0";
+  const all=$("#calAll");
+  if(all){
+    const showAll=!!(many&&me.calAllUrl);
+    all.hidden=!showAll;
+    if(showAll){
+      const allHead=$("#calAllHeading"); if(allHead)allHead.textContent=me.calAllName||"All kids' jobs";
+      const allLink=$("#calAllLink"); if(allLink)allLink.textContent=me.calAllUrl;
+      const allG=$("#calAllGoogle"); if(allG)allG.href=me.calAllGoogle||"";
+      const allA=$("#calAllApple"); if(allA)allA.href=me.calAllWebcal||"";
+    }
+  }
   box.hidden=false;
 }
 async function pubApi(path, opt){

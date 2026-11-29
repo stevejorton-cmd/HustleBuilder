@@ -2043,6 +2043,9 @@ function feedForToken(account, token) {
   if (account.calToken && safeEqual(String(account.calToken).toLowerCase(), want)) {
     return { slug: String(account.slug || "").trim().toLowerCase(), token: String(account.calToken).toLowerCase(), primary: true };
   }
+  if (account.calAllToken && safeEqual(String(account.calAllToken).toLowerCase(), want)) {
+    return { slug: "", token: String(account.calAllToken).toLowerCase(), all: true };
+  }
   for (const [slug, value] of Object.entries(calFeedsOf(account))) {
     if (safeEqual(value, want)) return { slug, token: value, primary: false };
   }
@@ -2071,6 +2074,19 @@ async function ensurePageFeed(account, slug) {
   await (await store()).put("caltokens/" + sha(token), account.id);
   await saveAccount(account);
   return { slug: s, token };
+}
+// One extra token for a parent who wants every kid on a single calendar.
+// It is stored beside the per-kid tokens and does not replace account.calToken,
+// which is the URL a family may already have subscribed for the first page.
+async function ensureParentFeed(account) {
+  await ensureCalToken(account);
+  const current = String(account.calAllToken || "").trim().toLowerCase();
+  if (/^[a-f0-9]{32,128}$/.test(current) && current !== String(account.calToken || "").toLowerCase()) return current;
+  const token = rand(24);
+  account.calAllToken = token;
+  await (await store()).put("caltokens/" + sha(token), account.id);
+  await saveAccount(account);
+  return token;
 }
 function retargetCalFeed(account, from, next) {
   const feeds = calFeedsOf(account);
@@ -2146,7 +2162,9 @@ async function ownerSlugForJob(account, job, request, pages, cache) {
   const kid = String((job && job.kid) || (request && request.kid) || "").trim().toLowerCase();
   if (!kid) return "";
   const hits = pages.filter((page) => String(page.kid || "").trim().toLowerCase() === kid);
-  return hits.length === 1 ? hits[0].slug : "";
+  if (hits.length === 1) return hits[0].slug;
+  if (hits.length > 1) return "*";
+  return "";
 }
 async function calendarList(account, origin) {
   const pages = await feedPages(account);
@@ -2223,14 +2241,14 @@ async function serveCalendar(token) {
   const owners = new Map();
   for (const job of jobs) owners.set(job, await ownerSlugForJob(account, job, byJob.get(job.id), pages, cache));
   const page = pages.find((item) => item.slug === hit.slug);
-  const mine = jobsForFeed(jobs, hit.slug, account.slug, (job) => owners.get(job) || "");
+  const mine = hit.all ? jobs : jobsForFeed(jobs, hit.slug, account.slug, (job) => owners.get(job) || "");
   const visible = mine.flatMap(job => {
     if (job.source !== "book") return [job];
     const row = byJob.get(job.id);
     if (row && row.status === "cancelled") return [];
     return [{ ...job, status: row?.status || "new", sequence: row?.publicEvent?.sequence || row?.invite?.sequence || 0, manageUrl:row?.actionToken ? siteOrigin(process.env.PUBLIC_ORIGIN)+"/?jobs=1" : "" }];
   });
-  const name = page ? calendarTitle(page.kid, page.business) : "Hustle Jobs";
+  const name = hit.all ? "All kids' jobs" : (page ? calendarTitle(page.kid, page.business) : "Hustle Jobs");
   return calendarResponse(200, jobsToIcs(visible, Date.now(), tzOf(account), name));
 }
 
@@ -2718,10 +2736,13 @@ async function routeRequest(req) {
     if (!account || !hit) return shell(404, "Calendar link finished", "<h1>That calendar link is finished</h1><p>Ask the family for a new subscribe link from the account screen.</p>");
     const pages = await feedPages(account);
     const page = pages.find((item) => item.slug === hit.slug);
-    const calName = page ? calendarTitle(page.kid, page.business) : "Hustle Jobs";
+    const calName = hit.all ? "All kids' jobs" : (page ? calendarTitle(page.kid, page.business) : "Hustle Jobs");
     const links = feedLinks(origin, hit.token);
+    const intro = hit.all
+      ? "Subscribe once. Bookings for every kid show up here. Each kid also keeps a separate link."
+      : "Subscribe once. New and confirmed bookings for this kid show up on their own. Each kid has a separate link.";
     return shell(200, "Add " + calName, `<h1>Add ${mailEscape(calName)}</h1>
-<p>Subscribe once. New and confirmed bookings for this kid show up on their own. Each kid has a separate link.</p>
+<p>${mailEscape(intro)}</p>
 <p><a class="hb-btn" style="display:block;text-align:center" href="${mailEscape(links.calWebcal)}">Open on iPhone</a></p>
 <p><a class="hb-btn" style="display:block;text-align:center" href="${mailEscape(links.calGoogle)}">Subscribe in Google Calendar</a></p>
 <h2>iPhone</h2>
@@ -2994,6 +3015,8 @@ async function routeRequest(req) {
     await ensureCalToken(account);
     const base = origin || "";
     const calendars = await calendarList(account, base);
+    const allToken = slugsOf(account).length > 1 ? await ensureParentFeed(account) : "";
+    const allFeed = allToken ? { name: "All kids' jobs", ...feedLinks(base, allToken) } : null;
     const asked = String((req.query && req.query.get && req.query.get("slug")) || "").trim().toLowerCase();
     const picked = calendars.find((item) => item.slug === asked) || calendars.find((item) => item.slug === String(account.slug || "").trim().toLowerCase()) || null;
     const used = await trialCount(account.email);
@@ -3013,6 +3036,7 @@ async function routeRequest(req) {
       payMode: paywallMode(), indexable: !!account.indexable, draftCode: account.draftCode || "",
       playtest: account.playtestCode === PLAYTEST_CODE,
       ...(picked ? { calUrl: picked.calUrl, calWebcal: picked.calWebcal, calGoogle: picked.calGoogle, calSubscribe: picked.calSubscribe, calName: picked.name, calSlug: picked.slug } : { ...feedLinks(base, account.calToken), calName: "Hustle Jobs", calSlug: "" }),
+      ...(allFeed ? { calAllUrl: allFeed.calUrl, calAllWebcal: allFeed.calWebcal, calAllGoogle: allFeed.calGoogle, calAllSubscribe: allFeed.calSubscribe, calAllName: allFeed.name } : {}),
       calendars
     }), req.headers && req.headers.origin);
   }
@@ -3348,6 +3372,9 @@ async function routeRequest(req) {
     }
     if (account.tokenHash) await (await store()).del("tokens/" + account.tokenHash);
     if (account.calToken) await (await store()).del("caltokens/" + sha(account.calToken));
+    if (account.calAllToken && String(account.calAllToken).toLowerCase() !== String(account.calToken || "").toLowerCase()) {
+      await (await store()).del("caltokens/" + sha(account.calAllToken));
+    }
     for (const token of Object.values(calFeedsOf(account))) {
       if (token && token !== String(account.calToken || "").toLowerCase()) await (await store()).del("caltokens/" + sha(token));
     }
