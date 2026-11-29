@@ -74,6 +74,7 @@ test("a short name stays one large line and a long name is two bold lines", () =
 
   const word = layout("Supercalifragilisticexpialidociouswalkingserviceco");
   assert.equal(word.nameLines.length, 1);
-  assert.match(word.nameLines[0], /…$/);
+  assert.equal(word.nameLines[0].includes("…"), false);
+  assert.equal(word.nameLines[0], "SUPERCALIFRAGILISTICEXPIALIDOCIOUSWALKINGSERVICECO");
   assert.ok(measure(word.nameLines[0], word.nameSize, "name").inkW <= word.fitLen);
 });
