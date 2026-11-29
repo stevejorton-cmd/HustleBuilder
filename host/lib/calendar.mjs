@@ -299,12 +299,16 @@ export function calendarTitle(kid, business) {
 // Jobs with no page (older device syncs, or a booking we cannot place) stay
 // on the original family token so a subscription that already exists keeps
 // those events. A job that belongs to another page does not.
+// ownerOf returns the page slug, "" when the job was never tagged (it stays
+// on the original family feed), or "*" when the kid's first name matches
+// more than one page and there is no page to put it on.
 export function jobsForFeed(jobs, feedSlug, primarySlug, ownerOf) {
   const feed = String(feedSlug || "").trim().toLowerCase();
   const primary = String(primarySlug || "").trim().toLowerCase();
   return (Array.isArray(jobs) ? jobs : []).filter((job) => {
     const owner = String(ownerOf ? ownerOf(job) : (job && job.slug) || "").trim().toLowerCase();
     if (!feed) return true;
+    if (owner === "*") return false;
     if (!owner) return feed === primary;
     return owner === feed;
   });
