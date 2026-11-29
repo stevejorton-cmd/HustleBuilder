@@ -9,7 +9,7 @@ import { fileStore, setStore, store } from "../host/lib/store.mjs";
 import { addEventIcs, bookingInviteIcs, chicagoWall, inviteSummary, jobTitle, jobsToIcs } from "../host/lib/calendar.mjs";
 import ICAL from "ical.js";
 import { resendBody } from "../host/lib/mail.mjs";
-import { handleRequest, petOgImage, playtestExpiresAt, seasonOffer, stripeSignatureOk, trialLengthDays, TRIAL_DAYS } from "../host/lib/router.mjs";
+import { handleRequest, petOgImage, playtestExpiresAt, rewritePublishedSlug, seasonOffer, stripeSignatureOk, trialLengthDays, TRIAL_DAYS } from "../host/lib/router.mjs";
 import { decodeContactObfuscation, familyVenmo, hidePhone, kidOwned, stripParentContact } from "../host/lib/preview.mjs";
 import { cleanVenmo, venmoPayUrl } from "../host/lib/venmo.mjs";
 import { heroFitPx, heroFitSize } from "../host/lib/hero.mjs";
@@ -2427,6 +2427,45 @@ test("a parent can rename the web address and the old link redirects", async () 
   await call("POST", "/api/publish", { token: other.token, body: { slug: "ada-yard", html: page("Ada") } });
   const taken = await json(await call("POST", "/api/slug", { token, body: { slug: "ada-yard" } }));
   assert.equal(taken.status, 409);
+});
+
+test("renaming a page rewrites the stored slug, share URL, report link, and card image", async () => {
+  const { token } = await parent("rename-html@example.com");
+  await call("POST", "/api/consent", { token, body: { consent: true } });
+  const html = `<!DOCTYPE html><html><head><title>Furry Friends</title></head><body><!-- hb-public -->
+<script>window.__C={"first":"Becca","biz":"Furry Friends","publish":{"slug":"becca-furry-friends-pet","book":"http://sites.test/api/book"}};</script>
+<p><a href="/api/report/becca-furry-friends-pet">Report this page</a></p>
+<img src="http://sites.test/api/card/becca-furry-friends-pet.png" alt="">
+<a href="http://sites.test/?for=parents&amp;ref=becca-furry-friends-pet">Grow</a>
+</body></html>`;
+  await call("POST", "/api/publish", { token, body: { slug: "becca-furry-friends-pet", html } });
+  const moved = await json(await call("POST", "/api/slug", { token, body: { slug: "becca-furry-friends" } }));
+  assert.equal(moved.body.ok, true);
+  const live = await call("GET", "/api/site/becca-furry-friends");
+  assert.equal(live.status, 200);
+  assert.match(live.body, /og:url" content="http:\/\/sites\.test\/becca-furry-friends"/);
+  assert.match(live.body, /\/api\/card\/becca-furry-friends\.png/);
+  assert.match(live.body, /\/api\/report\/becca-furry-friends"/);
+  assert.match(live.body, /"slug":"becca-furry-friends"/);
+  assert.equal(live.body.includes("becca-furry-friends-pet"), false);
+  const head = await call("HEAD", "/api/site/becca-furry-friends");
+  assert.equal(head.status, 200);
+  assert.equal(head.body, "");
+  assert.match(head.headers["content-type"], /text\/html/);
+  const missing = await call("HEAD", "/api/site/not-a-real-page");
+  assert.equal(missing.status, 404);
+  assert.equal(missing.body, "");
+});
+
+test("rewritePublishedSlug leaves unrelated text alone", () => {
+  const src = '<a href="/api/report/sam-yard">Report</a> <meta property="og:url" content="http://sites.test/sam-yard"> "slug":"sam-yard" /api/card/sam-yard.png yard-sam';
+  const out = rewritePublishedSlug(src, "sam-yard", "sam-mow");
+  assert.match(out, /\/api\/report\/sam-mow"/);
+  assert.match(out, /\/sam-mow"/);
+  assert.match(out, /"slug":"sam-mow"/);
+  assert.match(out, /\/api\/card\/sam-mow\.png/);
+  assert.match(out, /yard-sam/);
+  assert.equal(out.includes("sam-yard"), false);
 });
 
 test("the home screen app can install and keep the builder offline", async () => {
