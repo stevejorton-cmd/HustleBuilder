@@ -10,7 +10,7 @@ export async function migrate(source,client,{apply=false}={}){
   if(key.startsWith('tokens/')||key.startsWith('caltokens/')||key.startsWith('adminsessions/'))continue;
   let value=await source.get(key);if(value===null)throw Error('Source changed during migration');
   if(key.startsWith('accounts/')&&key.endsWith('.json')){
-   const account=JSON.parse(value);account.tokenHash='';account.sessionVersion=2;account.calToken='';account.verifyHash='';account.verifyExpires=0;
+   const account=JSON.parse(value);account.tokenHash='';account.sessions=[];account.sessionVersion=2;account.calToken='';account.verifyHash='';account.verifyExpires=0;
    account.checkoutPendingAt='';account.checkoutUrl='';account.checkoutSessionId='';account.checkoutPlan='';
    value=JSON.stringify(account);accounts++;
    rows.push(['planacct/'+account.id,account.id]);

@@ -210,14 +210,138 @@ async function accountByEmail(email) {
 }
 const SESSION_TOKEN = /^[a-f0-9]{64}$/i;
 const BEARER_TOKEN = /^Bearer\s+([a-f0-9]{64})$/i;
+// A parent can be signed in on several devices at once — the kid's tablet
+// where the page was built, the parent's own phone, a laptop. Each sign-in
+// gets its own token; account.sessions lists them ({h: token hash, exp, at}).
+// Signing in on one device no longer signs out the others (it used to, which
+// locked the kid's saved draft the moment a parent checked bookings on their
+// phone). account.tokenHash / sessionExpiresAt still mirror the newest
+// session so older records and a code rollback keep working.
+export const MAX_SESSIONS = 10;
+function liveSessions(account, now = Date.now()) {
+  const out = [];
+  const seen = new Set();
+  const add = (h, exp, at) => {
+    h = String(h || "");
+    if (!/^[a-f0-9]{64}$/.test(h) || seen.has(h)) return;
+    if (exp && Number(exp) <= now) return;
+    seen.add(h);
+    out.push({ h, exp: Number(exp) || now + SESSION_COOKIE_MAX_AGE * 1000, at: at || "" });
+  };
+  if (account && Array.isArray(account.sessions)) for (const item of account.sessions) if (item) add(item.h, item.exp, item.at);
+  if (account && account.tokenHash) add(account.tokenHash, account.sessionExpiresAt, "");
+  return out;
+}
+function mirrorNewestSession(account) {
+  const list = Array.isArray(account.sessions) ? account.sessions : [];
+  const newest = list[list.length - 1];
+  account.tokenHash = newest ? newest.h : "";
+  if (newest) account.sessionExpiresAt = newest.exp; else delete account.sessionExpiresAt;
+}
+// Start a new device session. Returns the raw token (shown once, to the
+// device that signed in). The oldest sessions beyond MAX_SESSIONS end.
+async function startSession(account) {
+  const token = rand(32);
+  const now = Date.now();
+  const list = liveSessions(account, now);
+  list.push({ h: sha(token), exp: now + SESSION_COOKIE_MAX_AGE * 1000, at: new Date(now).toISOString() });
+  const s = await store();
+  while (list.length > MAX_SESSIONS) { const old = list.shift(); await s.del("tokens/" + old.h); }
+  // Expired sessions dropped by liveSessions also lose their pointers.
+  for (const item of Array.isArray(account.sessions) ? account.sessions : []) {
+    if (item && item.h && !list.some((x) => x.h === item.h)) await s.del("tokens/" + item.h);
+  }
+  if (account.tokenHash && !list.some((x) => x.h === account.tokenHash)) await s.del("tokens/" + account.tokenHash);
+  account.sessions = list;
+  account.sessionVersion = 2;
+  mirrorNewestSession(account);
+  await s.put("tokens/" + sha(token), account.id);
+  return token;
+}
+// End one device's session (token given), or every session (token null).
+async function endSessions(account, token) {
+  const s = await store();
+  const drop = token ? sha(token) : null;
+  const keep = [];
+  for (const item of liveSessions(account, 0)) {
+    if (drop === null || item.h === drop) await s.del("tokens/" + item.h);
+    else keep.push(item);
+  }
+  account.sessions = keep.filter((item) => item.exp > Date.now());
+  mirrorNewestSession(account);
+}
 async function accountByTokenValue(token) {
   if (!SESSION_TOKEN.test(String(token || ""))) return null;
-  const id = await (await store()).get("tokens/" + sha(token));
+  const h = sha(token);
+  const id = await (await store()).get("tokens/" + h);
   if (!id) return null;
   const account = await readJson("accounts/" + id.trim() + ".json");
-  if (!account || account.sessionVersion!==2 || !safeEqual(account.tokenHash || "", sha(token))) return null;
-  if (account.sessionExpiresAt && Number(account.sessionExpiresAt) <= Date.now()) return null;
+  if (!account || account.sessionVersion!==2) return null;
+  if (!liveSessions(account).some((item) => safeEqual(item.h, h))) return null;
   return account;
+}
+// One-tap sign-in: the code email also carries a link that signs in the
+// device it is opened on. It is the same login attempt as the code — same
+// 20-minute life, single use, and using either one ends both. Opening the
+// link (GET) only shows a button; the sign-in happens on the POST, so a mail
+// scanner that pre-opens links cannot use it up or sign anyone in.
+const SIGNIN_LINK = /^[a-f0-9]{48}$/;
+async function dropSignInLink(account) {
+  if (account && account.signinLinkHash) await (await store()).del("signinlinks/" + account.signinLinkHash + ".json");
+  if (account) delete account.signinLinkHash;
+}
+async function issueSignInLink(account, expiresAt) {
+  await dropSignInLink(account);
+  const token = rand(24);
+  account.signinLinkHash = sha(token);
+  await writeJson("signinlinks/" + account.signinLinkHash + ".json", { accountId: account.id, exp: expiresAt });
+  return token;
+}
+async function accountBySignInLink(token) {
+  if (!SIGNIN_LINK.test(String(token || ""))) return null;
+  const h = sha(token);
+  const rec = await readJson("signinlinks/" + h + ".json");
+  if (!rec || !(Number(rec.exp) > Date.now()) || !/^[a-f0-9]{8,32}$/.test(String(rec.accountId || ""))) return null;
+  const account = await readJson("accounts/" + rec.accountId + ".json");
+  if (!account || !account.signinLinkHash || !safeEqual(account.signinLinkHash, h)) return null;
+  return account;
+}
+function maskEmail(email) {
+  const [user, domain] = String(email || "").split("@");
+  if (!domain) return "";
+  return (user.length <= 2 ? user[0] + "•" : user.slice(0, 2) + "•".repeat(Math.min(6, user.length - 2))) + "@" + domain;
+}
+
+// Everything a successful sign-in does, by code or by emailed link: mark the
+// email verified, start this device's session, and send the one welcome note.
+async function completeSignIn(account, origin) {
+  const email = account.email;
+    const firstVerification = !account.emailVerifiedAt;
+    account.emailVerifiedAt = new Date().toISOString();
+    await noteFunnel("parent_verified");
+    await dropSignInLink(account);
+    const token = await startSession(account);
+    await saveAccount(account);
+    if (firstVerification) {
+      await sendMail({
+        to: email,
+        ownerId: account.id,
+        replyTo: supportReply(),
+        forParent: true,
+        origin,
+        subject: "You’re in! Welcome to Hustle Builder",
+        text: "Your parent email is verified, and you’re signed in. Return to Hustle Builder to finish setting up your account and manage your family’s pages and bookings."
+      });
+    }
+  return { token };
+}
+
+// The raw session token this request carries (cookie first, then Bearer).
+function requestToken(headers) {
+  const cookieToken = cookieValue(headers && (headers.cookie || headers.Cookie), SESSION_COOKIE);
+  if (SESSION_TOKEN.test(cookieToken)) return cookieToken;
+  const m = String((headers && (headers.authorization || headers.Authorization)) || "").match(BEARER_TOKEN);
+  return m ? m[1] : "";
 }
 async function accountByToken(header) {
   const m = String(header || "").match(BEARER_TOKEN);
@@ -1368,9 +1492,12 @@ async function sendMail({ to, subject, text, html: htmlBody, ics, replyTo, forPa
   let bodyText = String(text || "");
   let markup = htmlBody ? String(htmlBody) : "";
   if (forParent) {
+    // Every parent email ends with the way back in, plus the short address
+    // a parent can remember or type on another phone.
     const link = accountUrl(origin);
-    bodyText += "\n\nYour account:\n" + link;
-    if (markup) markup += "<p style=\"font:18px/1.45 system-ui,sans-serif\"><a href=\"" + mailEscape(link) + "\">Your account</a></p>";
+    const short = ((origin || "") + "/account").replace(/^https?:\/\//, "");
+    bodyText += "\n\nYour parent account:\n" + link + "\nOn any phone or computer, go to " + short + " and sign in with this email.";
+    if (markup) markup += "<p style=\"font:18px/1.45 system-ui,sans-serif\"><a href=\"" + mailEscape(link) + "\">Your parent account</a><br><span style=\"font-size:15px;color:#5a6672\">On any phone or computer, go to " + mailEscape(short) + " and sign in with this email.</span></p>";
   }
   const clean = bodyText.slice(0, 8000);
   const sub = String(subject || "").replace(/[\r\n]+/g, " ").slice(0, 140);
@@ -1933,6 +2060,9 @@ async function serveSlug(slug, view) {
 
 async function serveSlugInner(slug, view) {
   if (slug === "privacy") return privacyPage();
+  // Easy addresses to type or say: hustlebuilder.org/account and /login go
+  // straight to the parent account screen.
+  if (slug === "account" || slug === "login" || slug === "signin") return redirect("/?account=1");
   if (slug === "security") return securityPage();
   if (slug === "retention") return retentionPage();
   if (slug === "terms") return termsPage();
@@ -2974,6 +3104,8 @@ async function routeRequest(req) {
     account.verifyHash = sha(code + ":" + email);
     account.verifyExpires = Date.now() + 20 * 60 * 1000;
     account.verifyTries = 0;
+    const linkToken = await issueSignInLink(account, account.verifyExpires);
+    const signInUrl = (origin || "") + "/api/auth/link/" + linkToken;
     await saveAccount(account);
     const reply = supportReply();
     const unread = reply ? "" : "\n\nReplies to this email aren't read.";
@@ -2984,13 +3116,34 @@ async function routeRequest(req) {
       origin,
       subject: "Your Hustle Builder code",
       expiresAt:account.verifyExpires,
-      text: "Your code is " + code + ".\n\nIt expires in 20 minutes. If you did not ask for this, ignore this email.\n\nPublishing a page shows a child’s first name and a town. A booked job’s name, address, and time are saved until about 30 days after the scheduled job for the family calendar." + unread,
-      html: "<p style=\"font:18px/1.45 system-ui,sans-serif\">Your code is <b>" + code + "</b>. It expires in 20 minutes.</p>" + (reply ? "" : "<p style=\"font:18px/1.45 system-ui,sans-serif\">Replies to this email aren't read.</p>")
+      text: "Your code is " + code + ".\n\nOr tap this link to sign in on the phone or computer you open it on:\n" + signInUrl + "\n\nThe code and the link expire in 20 minutes and work once. If you did not ask for this, ignore this email.\n\nPublishing a page shows a child’s first name and a town. A booked job’s name, address, and time are saved until about 30 days after the scheduled job for the family calendar." + unread,
+      html: "<p style=\"font:18px/1.45 system-ui,sans-serif\">Your code is <b style=\"font-size:22px;letter-spacing:2px\">" + code + "</b></p><p style=\"font:18px/1.45 system-ui,sans-serif\"><a href=\"" + mailEscape(signInUrl) + "\" style=\"display:inline-block;background:#14181d;color:#ffffff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:700\">Sign in on this device</a></p><p style=\"font:16px/1.45 system-ui,sans-serif;color:#5a6672\">The button signs in the phone or computer you open this email on. The code and the button expire in 20 minutes and work once. If you did not ask for this, ignore this email.</p>" + (reply ? "" : "<p style=\"font:18px/1.45 system-ui,sans-serif\">Replies to this email aren't read.</p>")
     });
     if (!mailed.ok) return withCors(json(503, { ok: false, error: "mail" }), req.headers && req.headers.origin);
     const out = { ok: true, test: !!mailed.test };
-    if (testMode()) out.devCode = code;
+    if (testMode()) { out.devCode = code; out.devLink = signInUrl; }
     return withCors(json(200, out), req.headers && req.headers.origin);
+  }
+
+  const signInLink = route.match(/^auth\/link\/([a-f0-9]{48})$/);
+  if ((method === "GET" || method === "POST") && signInLink) {
+    const account = await accountBySignInLink(signInLink[1]);
+    if (!account) return shell(404, "This sign-in link is finished", `<h1>This sign-in link is finished</h1><p>Sign-in links work once and expire after 20 minutes.</p><p><a class="hb-btn" href="/?account=1">Get a new code</a></p>`);
+    if (method === "GET") {
+      // "same-origin" (not the usual no-referrer) so the browser sends this
+      // site's Origin with the button's POST; no-referrer makes it "null".
+      const page = shell(200, "Sign in", `<h1>Sign in to Hustle Builder</h1><p>As <b>${mailEscape(maskEmail(account.email))}</b>, on this phone or computer.</p><form method="post" action="/api/auth/link/${signInLink[1]}"><button type="submit">Sign in</button></form><p style="font-size:15px;color:#5a6672">Not you? Close this page. Nothing changes until the button is tapped.</p>`);
+      page.headers = { ...page.headers, "referrer-policy": "same-origin" };
+      return page;
+    }
+    // A sign-in form can only be submitted from this site itself, so another
+    // site cannot quietly sign a visitor into someone else's account.
+    const from = String((req.headers && (req.headers.origin || req.headers.Origin)) || "");
+    const fetchSite = String((req.headers && (req.headers["sec-fetch-site"] || req.headers["Sec-Fetch-Site"])) || "");
+    if (from !== await publicOrigin(req.origin) && !((from === "" || from === "null") && fetchSite === "same-origin")) return shell(403, "Sign in", `<h1>Open the link again</h1><p>Open the sign-in link from your email, then tap Sign in.</p>`);
+    account.verifyHash = "";
+    const signedIn = await completeSignIn(account, origin);
+    return { status: 303, headers: { location: "/?account=1&signedin=1", "cache-control": "no-store", "set-cookie": sessionCookieHeader(signedIn.token), "referrer-policy": "no-referrer" }, body: "" };
   }
 
   if (method === "POST" && route === "auth/verify") {
@@ -3002,35 +3155,17 @@ async function routeRequest(req) {
     account.verifyTries = (account.verifyTries || 0) + 1;
     if (account.verifyTries > 8) { account.verifyHash = ""; await saveAccount(account); return withCors(json(400, { ok: false, error: "code" }), req.headers && req.headers.origin); }
     if (!safeEqual(account.verifyHash, sha(code + ":" + email))) { await saveAccount(account); return withCors(json(400, { ok: false, error: "code" }), req.headers && req.headers.origin); }
-    const firstVerification = !account.emailVerifiedAt;
-    account.emailVerifiedAt = new Date().toISOString();
-    await noteFunnel("parent_verified");
-    account.sessionVersion=2;
-    account.sessionExpiresAt = Date.now() + SESSION_COOKIE_MAX_AGE * 1000;
     account.verifyHash = "";
-    const token = rand(32);
-    if (account.tokenHash) await (await store()).del("tokens/" + account.tokenHash);
-    account.tokenHash = sha(token);
-    await saveAccount(account);
-    if (firstVerification) {
-      await sendMail({
-        to: email,
-        ownerId: account.id,
-        replyTo: supportReply(),
-        forParent: true,
-        origin,
-        subject: "You’re in! Welcome to Hustle Builder",
-        text: "Your parent email is verified, and you’re signed in. Return to Hustle Builder to finish setting up your account and manage your family’s pages and bookings."
-      });
-    }
+    const { token } = await completeSignIn(account, origin);
     return withCors(json(200, { ok: true, token, email, consent: consentReady(account), slug: account.slug || "", slugs: slugsOf(account), plan: account.plan || "", paid: paid(account) }, { "set-cookie": sessionCookieHeader(token) }), req.headers && req.headers.origin);
   }
 
   if (method === "POST" && route === "auth/logout") {
     const account = await me();
     if (account) {
-      if (account.tokenHash) await (await store()).del("tokens/" + account.tokenHash);
-      account.tokenHash = "";
+      // This device only, unless the parent asks to sign out everywhere
+      // (a lost phone, or a device they no longer share).
+      await endSessions(account, body.everywhere === true ? null : requestToken(req.headers));
       await saveAccount(account);
     }
     return withCors(json(200, { ok: true }, { "set-cookie": clearSessionCookieHeader() }), req.headers && req.headers.origin);
@@ -3397,7 +3532,8 @@ async function routeRequest(req) {
       await (await store()).del("pages/" + slug + ".html");
       await (await store()).del("pages/" + slug + ".json");
     }
-    if (account.tokenHash) await (await store()).del("tokens/" + account.tokenHash);
+    await endSessions(account, null);
+    await dropSignInLink(account);
     if (account.calToken) await (await store()).del("caltokens/" + sha(account.calToken));
     if (account.calAllToken && String(account.calAllToken).toLowerCase() !== String(account.calToken || "").toLowerCase()) {
       await (await store()).del("caltokens/" + sha(account.calAllToken));
@@ -4634,6 +4770,8 @@ async function sweepExpired() {
     for(const legacy of LEGACY_COUNTER_PREFIXES)for(const key of await s.list(legacy))await s.del(key);
     // Admin sessions that simply ran out (nobody came back to trip the check).
     for(const key of await s.list('adminsessions/')){const rec=await readJson(key);if(!rec||Number(rec.exp)<=Date.now())await s.del(key);}
+    // Emailed sign-in links last 20 minutes.
+    for(const key of await s.list('signinlinks/')){const rec=await readJson(key);if(!rec||!(Number(rec.exp)>Date.now()))await s.del(key);}
     const mailKeep=400*864e5;
     for(const key of await s.list('events/')){
       const rec=await readJson(key);
@@ -4692,13 +4830,15 @@ async function requestLocks(req) {
     if(kind==='cancel'||kind==='booking'){const row=await read('cancels/'+token+'.json');if(row?.accountId)accountIds.add(row.accountId);}
     else {const pointer=await s.get((kind==='job'?'jobact/':kind==='cal'?'caltokens/':'renew/')+(kind==='cal'?sha(token):token));if(pointer)accountIds.add(pointer.split(':')[0]);}
   }
+  const link=route.match(/^auth\/link\/([a-f0-9]{48})$/);
+  if(link){const rec=await read('signinlinks/'+sha(link[1])+'.json');if(/^[a-f0-9]{8,32}$/.test(String(rec?.accountId||'')))accountIds.add(rec.accountId);}
   const code=String(body.code||req.query?.get?.('code')||'').trim().toLowerCase();
   if(/^[a-z0-9]{8}$/.test(code))keys.push('draft:'+code);
   if(route.startsWith('ask/'))keys.push('ask:'+route.split('/')[1]);
   if((route==='book'&&req.method!=='GET')||route==='ask'||route==='draft'||route.startsWith('auth/'))keys.push('quota:'+route.split('/')[0]+':'+sha(clientIp(req)));
   if(route.startsWith('inquiry/'))keys.push('quota:inquiry:'+sha(clientIp(req)));
   if(/^(job|booking)\//i.test(route))keys.push('quota:thread:'+sha(clientIp(req)));
-  if((route==='my-jobs'||route==='my-jobs/cancel-request')&&code){const id=await s.get('jobcode/'+code);if(id)accountIds.add(id);else{const d=await read('drafts/'+code+'.json');if(d?.accountId)accountIds.add(d.accountId);}}
+  if((route==='my-jobs'||route==='my-jobs/cancel-request')&&/^[a-z0-9]{8}$/.test(code)){const id=await s.get('jobcode/'+code);if(id)accountIds.add(id);else{const d=await read('drafts/'+code+'.json');if(d?.accountId)accountIds.add(d.accountId);}}
   if(route==='slug'&&req.method==='POST'){
     for(const id of accountIds){const account=await read('accounts/'+id+'.json');for(const owned of [...slugsOf(account),...(account?.formerSlugs||[])])keys.push('slug:'+owned);}
   }
@@ -4718,6 +4858,7 @@ async function requestLocks(req) {
 const STATIC_GET_PATHS = new Set([
   "/api/plans", "/api/site/taylor-demo", "/api/site/privacy",
   "/api/site/security", "/api/site/retention", "/api/site/terms",
+  "/api/site/account", "/api/site/login", "/api/site/signin",
   "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png",
   "/api/site/favicon.svg", "/api/site/favicon.ico", "/api/site/apple-touch-icon.png",
   "/robots.txt", "/api/site/robots.txt"

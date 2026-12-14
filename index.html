@@ -933,6 +933,8 @@ details.help{padding:14px 16px 14px 20px}
 .bridge-row .bridge-done{display:inline-flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--muted);padding:4px 0}
 @media(max-width:380px){.top .modes button{min-height:44px}}
 .chip{min-height:42px}
+#accountScreen{scroll-margin-top:84px}.acct-signin{margin:10px 0 18px}.acct-signin .btn.block{margin-top:6px}
+.intro-parent{margin:-4px 0 10px;font-size:15px}.intro-parent a{font-weight:700}
 </style>
 </head>
 <body>
@@ -999,7 +1001,7 @@ details.help{padding:14px 16px 14px 20px}
   </div>
 </section>
 <header class="top">
-  <div class="brand"><span class="slash" aria-hidden="true"></span><span class="word">Hustle Builder</span><a class="parents-link" href="/parents">For parents</a></div>
+  <div class="brand"><span class="slash" aria-hidden="true"></span><span class="word">Hustle Builder</span><a class="parents-link" href="/parents" id="parentsLink">For parents</a></div>
   <div class="modes" role="group" aria-label="Mode">
     <button type="button" id="mBuild" aria-pressed="true">Website</button>
     <button type="button" id="mFlyers" aria-pressed="false">Flyers</button>
@@ -1171,12 +1173,24 @@ details.help{padding:14px 16px 14px 20px}
       <section id="accountScreen" hidden>
         <h3 class="h3">Your account</h3>
         <p class="lead" id="accountLead">This account belongs to the parent. Sign in with the parent email. Then each page shows here.</p>
+        <div id="acctSignIn" class="acct-signin" hidden>
+          <label class="field" for="acctEmail"><span>Parent email</span><input type="email" id="acctEmail" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="parent@email.com"></label>
+          <button type="button" class="btn block" id="acctSend">Email me a sign-in code</button>
+          <p class="status" id="acctCodeMsg" role="status"></p>
+          <div id="acctCodeBox" hidden>
+            <label class="field" for="acctCode"><span>Code from the email</span><input type="text" id="acctCode" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" maxlength="8"></label>
+            <button type="button" class="btn block" id="acctVerify">Sign in</button>
+            <p class="small2">Or tap <b>Sign in on this device</b> in the email. That button signs in whichever phone or computer you open the email on.</p>
+          </div>
+          <p class="small2">Tip: <b>hustlebuilder.org/account</b> always brings you back here. Signing in on a new phone keeps your other devices signed in.</p>
+        </div>
         <label class="field" id="accountVenmoField" for="acctVenmo" hidden><span>Family Venmo</span><input type="text" id="acctVenmo" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="parent-business"><small>Neighbors will see this Venmo name. Enter it once. Pay links use it on every job.</small></label>
         <p class="status" id="venmoMsg" role="status"></p>
         <div id="accountSites"></div>
         <div id="buildsBox"></div>
         <p class="status" id="accountMsg" role="status"></p>
         <p><button type="button" class="btn ghost" id="acctSignOut" hidden>Sign out on this device</button></p>
+        <p class="small2" id="acctSignOutAllRow" hidden><button type="button" class="link" id="acctSignOutAll">Sign out on all devices</button></p>
       </section>
       <div class="missing" id="missing" hidden></div>
       <div class="launch-price" id="launchPitch"><b>Publish free for 14 days.</b><p>The trial starts when your first page goes live and covers your family’s websites, bookings, and flyer downloads. Then choose $9.99 per season or $19.99 per year to continue. Your saved work stays available. Plans never renew automatically.</p></div>      <div id="askInviteNotice" class="launch-price" role="status" hidden></div>
@@ -1425,6 +1439,7 @@ details.help{padding:14px 16px 14px 20px}
   <div class="intro-card" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introSubtitle" tabindex="-1">
     <div class="intro-heading"><p class="intro-eyebrow">A small idea. Your own business.</p><button type="button" class="intro-close" id="introSkip" aria-label="Close examples">×</button></div>
     <h2 id="introTitle">Make it. Share it. Earn it.</h2>
+    <p class="intro-parent"><a class="link" href="/?account=1">Parent? Sign in to your account</a></p>
     <p id="introSubtitle">Here’s what you could make for your neighborhood. Start with a job you know how to do.</p>
     <div class="example-tabs" role="tablist" aria-label="Business examples">
       <button type="button" role="tab" id="exampleTab0" aria-controls="examplePanel0" aria-selected="true" tabindex="0">1 · Website</button>
@@ -6441,6 +6456,8 @@ function clearPrivateViews(){
   const empty=$("#jobEmpty");if(empty){empty.hidden=false;empty.textContent="Sign in with the parent account to see booking requests. Your local job log is below.";}
   const signIn=$("#jobSignIn");if(signIn)signIn.hidden=false;
   clearParentVerified();
+  /* An account load cut short by this reset must not leave "Loading…" up. */
+  const acctMsg=$("#accountMsg");if(acctMsg&&/^Loading/.test(acctMsg.textContent))acctMsg.textContent="";
   if(typeof renderKidBar==="function")renderKidBar();
 }
 function publishOrigin(){
@@ -6451,7 +6468,8 @@ function publishOrigin(){
 }
 function pubSession(){try{return JSON.parse(localStorage.getItem(PUB_KEY)||"null");}catch(e){return null;}}
 function pubSaveSession(s){
-  if(!s){localStorage.removeItem(PUB_KEY); return;}
+  if(!s){localStorage.removeItem(PUB_KEY); refreshParentLink(); return;}
+  try{if(s.email)localStorage.setItem("hb-last-parent-email",String(s.email).trim().toLowerCase());}catch(e){}
   const keep={...s}; delete keep.token;
   /* Transition guard: a parent whose only credential is a token saved by an
      older version keeps it across re-saves until they next sign in (which
@@ -6461,8 +6479,33 @@ function pubSaveSession(s){
     if(prev&&prev.token)keep.token=prev.token;
   }
   localStorage.setItem(PUB_KEY,JSON.stringify(keep));
+  refreshParentLink();
 }
 function pubToken(){const s=pubSession(); return pubMemToken||(s&&s.token)||"";}
+/* The header link: "Your account" once a parent has signed in on this
+   device, so getting back to the account is one tap from any screen. */
+function refreshParentLink(){
+  const link=document.getElementById("parentsLink");if(!link)return;
+  let signedIn=false;try{signedIn=!!(pubSession()&&pubSession().email);}catch(e){}
+  link.textContent=signedIn?"Your account":"For parents";
+  link.setAttribute("href",signedIn?"/?account=1":"/parents");
+}
+/* Sign-in form inside the account screen. It needs only the email: signing
+   in is not the publishing consent (that box stays at Go live). */
+function showAccountSignIn(on){
+  const box=$("#acctSignIn");if(!box)return;
+  box.hidden=!on;
+  /* A parent who came for the account (?account=1 or the header link) gets
+     one sign-in. The kid's publishing panel below has its own email box,
+     "Email my parent", and the parent checkbox; hide it until they are in.
+     From Go live, where a kid may be using that panel, it stays. */
+  const parentEntry=new URLSearchParams(location.search).has("account");
+  ["#pubBox","#launchPitch"].forEach(id=>{const el=$(id);if(el)el.hidden=!!(on&&parentEntry);});
+  if(on){
+    const field=$("#acctEmail");
+    if(field&&!field.value){let hint="";try{hint=(pubSession()||{}).email||localStorage.getItem("hb-last-parent-email")||"";}catch(e){}field.value=hint||($("#pubEmail")&&$("#pubEmail").value)||"";}
+  }
+}
 async function pubSignOut(){
   try{const result=await pubApi("/api/auth/logout",{body:{}});if(!result.ok&&result.httpStatus!==401)return false;}catch(e){return false;}
   pubMemToken="";
@@ -6594,7 +6637,10 @@ function clearParentVerified(){
 function niceDate(iso){
   const t=Date.parse(iso||"");
   if(!t)return "";
-  return new Date(t).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  /* UTC, like every date the server writes (account cards, receipts,
+     emails). In local time an evening purchase in the US read one day
+     earlier here than on the card right under it. */
+  return new Date(t).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
 }
 function settleGoLive(me){
   const published=!!(me&&me.consent&&(me.slug||(me.slugs&&me.slugs.length)));
@@ -6959,7 +7005,12 @@ async function initPublish(){
   finally{publishIdentityChecks--;}
   if(epoch!==privateViewEpoch)return;
   if(!me.ok){
-    if(me.httpStatus===401||me.error==="auth"){pubSaveSession(null);sessionEmail="";if(typeof clearPrivateViews==="function")clearPrivateViews();}
+    if(me.httpStatus===401||me.error==="auth"){
+      pubSaveSession(null);sessionEmail="";if(typeof clearPrivateViews==="function")clearPrivateViews();
+      /* That reset cancels an account screen that was loading; draw it
+         again so a signed-out parent sees the sign-in form, not "Loading…". */
+      const acct=$("#accountScreen");if(acct&&!acct.hidden)showAccount();
+    }
     else pubErr("Could not check your account. Check your connection and try again.");
     if(!draftDirty)restoreOwnedDraft();
     if(kidJobsCode()&&document.body.classList.contains("boss-on"))loadMyJobs();
@@ -7299,12 +7350,16 @@ async function showAccount(message){
   if(loadId!==accountLoadId||epoch!==privateViewEpoch)return;
   if(!data.ok){
     clearParentVerified();
-    if(lead)lead.textContent=hadHint?"Sign in again with the parent email to manage your pages.":"Use your parent email and the emailed code to open your saved pages. Kids can build a draft without signing in.";
+    showAccountSignIn(true);
+    const allRow=$("#acctSignOutAllRow");if(allRow)allRow.hidden=true;
+    if(lead)lead.textContent=hadHint?"Sign in again with the parent email to manage your pages.":"Sign in with the parent email to open your pages, bookings, and plan. Kids can build a draft without signing in.";
     if(box)box.innerHTML="";
     if(msg)msg.textContent=typeof message==="string"?message:hadHint?"Sign in again with a new code.":"";
     return;
   }
   if(msg)msg.textContent=typeof message==="string"?message:"";
+  showAccountSignIn(false);
+  const allRow=$("#acctSignOutAllRow");if(allRow)allRow.hidden=false;
   if(lead)lead.textContent="Your published pages, booking requests, and plan are listed below.";
   if(venmoField)venmoField.hidden=false;
   if(builds)builds.hidden=false;
@@ -7565,6 +7620,56 @@ const parentGearBtn=$("#myBusinessGear");
 if(parentGearBtn)parentGearBtn.onclick=()=>openBusinessGear({...currentGearScope(),returnFocus:parentGearBtn});
 const openAccountBtn=$("#openAccount");
 if(openAccountBtn)openAccountBtn.onclick=()=>{go(7); showAccount(); const screen=$("#accountScreen"); if(screen)setTimeout(()=>screen.scrollIntoView({block:"start"}), 40);};
+const acctSendBtn=$("#acctSend");
+if(acctSendBtn)acctSendBtn.onclick=async()=>{
+  if(acctSendBtn.disabled)return;
+  const msg=$("#acctCodeMsg"),email=($("#acctEmail").value||"").trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent="Enter the parent email you used before.";$("#acctEmail").focus();return;}
+  msg.textContent="Sending…";acctSendBtn.disabled=true;
+  try{
+    const data=await pubApi("/api/auth/start",{body:{email}});
+    if(!data.ok){msg.textContent=data.error==="limit"?"Too many codes today. Use the newest code or the sign-in button in your email, or try again tomorrow.":data.error==="mail"?"Email is not set up yet.":"Enter the parent email you used before.";return;}
+    if($("#pubEmail"))$("#pubEmail").value=email;
+    $("#acctCodeBox").hidden=false;$("#acctCode").value="";
+    msg.textContent=data.devCode?("Test mode. The code is "+data.devCode+"."):"Check "+email+" for a 6-digit code. It can take a minute, and may land in spam. It works for 20 minutes.";
+    acctSendBtn.textContent="Send a new code";acctSendBtn.classList.add("ghost");
+    setTimeout(()=>{const c=$("#acctCode");if(c)c.focus({preventScroll:false});},60);
+  }catch(e){msg.textContent="Could not reach Hustle Builder. Check your connection and try again.";}
+  finally{acctSendBtn.disabled=false;}
+};
+const acctVerifyBtn=$("#acctVerify");
+if(acctVerifyBtn)acctVerifyBtn.onclick=async()=>{
+  if(acctVerifyBtn.disabled)return;
+  const msg=$("#acctCodeMsg"),code=($("#acctCode").value||"").replace(/\s+/g,"");
+  if(!/^\d{6}$/.test(code)){msg.textContent="Enter the 6-digit code from the email.";return;}
+  acctVerifyBtn.disabled=true;msg.textContent="Signing in…";
+  try{
+    /* The same verified sign-in as Go live, so drafts, calendars and the
+       kid's saved work on this device are handled exactly the same way. */
+    $("#pubEmail").value=($("#acctEmail").value||"").trim();
+    $("#pubCode").value=code;
+    pubErr("");
+    await $("#pubVerify").onclick();
+    if(pubSession()&&pubSession().email){
+      msg.textContent="";$("#acctCodeBox").hidden=true;acctSendBtn.textContent="Email me a sign-in code";acctSendBtn.classList.remove("ghost");
+      await showAccount("Signed in.");
+      const screen=$("#accountScreen");if(screen)screen.scrollIntoView({block:"start"});
+    }else{
+      const err=$("#pubErr");msg.textContent=(err&&err.textContent)||"That code did not work. Check the newest email, or send a new code.";
+    }
+  }finally{acctVerifyBtn.disabled=false;}
+};
+const acctCodeEl=$("#acctCode");if(acctCodeEl)acctCodeEl.addEventListener("keydown",e=>{if(e.key==="Enter")acctVerifyBtn.click();});
+const acctEmailEl=$("#acctEmail");if(acctEmailEl)acctEmailEl.addEventListener("keydown",e=>{if(e.key==="Enter")acctSendBtn.click();});
+const acctOutAllBtn=$("#acctSignOutAll");
+if(acctOutAllBtn)acctOutAllBtn.onclick=async()=>{
+  if(acctOutAllBtn.dataset.arm!=="1"){acctOutAllBtn.dataset.arm="1";acctOutAllBtn.textContent="Tap again to sign out every phone and computer";return;}
+  acctOutAllBtn.dataset.arm="";acctOutAllBtn.textContent="Sign out on all devices";
+  try{const r=await pubApi("/api/auth/logout",{body:{everywhere:true}});if(!r.ok&&r.httpStatus!==401){await showAccount("Could not sign out. Try again.");return;}}catch(e){await showAccount("Could not sign out. Check your connection and try again.");return;}
+  /* This device is now signed out too; finish the same way as one device. */
+  pubMemToken="";
+  if(acctOutBtn)acctOutBtn.click();
+};
 const acctOutBtn=$("#acctSignOut");
 if(acctOutBtn)acctOutBtn.onclick=async()=>{
   if(acctOutBtn.disabled)return;
@@ -8533,7 +8638,10 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-intro]"))openIntro();});
 const entryParams=new URLSearchParams(location.search);
 applySeasonCopy();
-function shouldOpenIntro(params){return !["ask","draft","account","hosting","consent","build","jobs","gear"].some(k=>params.has(k))&&!introSeen();}
+function shouldOpenIntro(params){
+  let parent=false;try{parent=!!(pubSession()&&pubSession().email);}catch(e){}
+  return !parent&&!["ask","draft","account","hosting","consent","build","jobs","gear"].some(k=>params.has(k))&&!introSeen();
+}
 if(shouldOpenIntro(entryParams)&&document.documentElement.classList.contains("hb-skip-parents"))openIntro();
 window.openIntro=openIntro;window.shouldOpenIntro=shouldOpenIntro;
 if(!new URLSearchParams(location.search).get("ask"))initPublish();
@@ -8575,11 +8683,19 @@ const consentQ=startQ.get("consent");
 if(consentQ==="paid"||consentQ==="cancel")resumeConsent(consentQ);
 else if(hostQ==="paid"||hostQ==="cancel")resumeHosting(hostQ);
 else if(accountQ||gearQ){
-  go(7); showAccount();
-  if(accountQ){const addr=$("#webAddress"); if(addr&&pubSession()&&pubSession().slug){addr.hidden=false; setTimeout(()=>addr.scrollIntoView({block:"start"}), 60);}}
+  go(7);
+  if(accountQ){const head=document.querySelector('[data-step="7"] > h2'),lead=document.querySelector('[data-step="7"] > h2 + .lead');if(head)head.textContent="Parent account";if(lead)lead.textContent="Your kids’ pages, booking requests, plan, and calendar links.";}
+  const justSignedIn=startQ.get("signedin")==="1";
+  if(justSignedIn){try{history.replaceState({},"",location.pathname+"?account=1");}catch(e){}}
+  showAccount(justSignedIn?"Signed in.":undefined);
+  /* Scroll once, right away: the account heading is shown before its data
+     arrives, and everything that loads goes below it, so nothing jumps
+     under a parent's finger later. */
+  if(accountQ){const screen=$("#accountScreen");if(screen)requestAnimationFrame(()=>screen.scrollIntoView({block:"start"}));}
 }
 else if(startQ.get("jobs"))setMode("boss");
 else if(!askQ)go(Number.isInteger(S.builderStep)?S.builderStep:0);
+refreshParentLink();
 syncLiveUrlFields();
 paintExampleRates();
 shell.dataset.type=S.type;

@@ -12,6 +12,8 @@ import { coachingBucket } from "../host/lib/trial-coaching.mjs";
 import { venmoPayUrl } from "../host/lib/venmo.mjs";
 import { withParentInquiry, familyVenmo } from "../host/lib/preview.mjs";
 import { extractBuilderParts, demoCfg } from "./site-fixture.mjs";
+// Two years ahead of today, so these bookings never fall into the past.
+const FUTURE_YEAR = String(new Date().getUTCFullYear() + 2);
 
 const indexSource = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const swSource = await readFile(new URL("../sw.js", import.meta.url), "utf8");
@@ -74,9 +76,9 @@ test("GET /api/book?busy=<slug> returns anonymized confirmed intervals only, fol
   }));
   assert.equal(pubB.status, 200);
 
-  const future1 = "2028-06-15T10:00";
-  const future2 = "2028-06-16T14:00";
-  const futureB = "2028-06-17T09:00";
+  const future1 = (FUTURE_YEAR + "-06-15T10:00");
+  const future2 = (FUTURE_YEAR + "-06-16T14:00");
+  const futureB = (FUTURE_YEAR + "-06-17T09:00");
 
   // Booking 1 on sam-mows -> will be confirmed
   const b1 = await json(await call("POST", "/api/book", {
@@ -114,7 +116,7 @@ test("GET /api/book?busy=<slug> returns anonymized confirmed intervals only, fol
   assert.equal(busyJson.ok, true);
   assert.equal(busyJson.busy.length, 1);
   assert.equal(busyJson.busy[0][0], future1);
-  assert.equal(busyJson.busy[0][1], "2028-06-15T11:00");
+  assert.equal(busyJson.busy[0][1], (FUTURE_YEAR + "-06-15T11:00"));
   // Zero PII in raw response
   assert.doesNotMatch(busyRes.body, /Secret|Neighbor|example\.com|Oak|Maple|Pine/i);
 
@@ -135,7 +137,7 @@ test("Phone-only confirmed booking calendar download returns 200 text/calendar i
   });
   const booked = await json(await call("POST", "/api/book", {
     headers: { origin: "null" },
-    body: { slug: "leo-snow", name: "Pat", contact: "402-555-0144", service: "Driveway", price: "20", when: "Monday, December 14 at 8:00 am", start: "2028-12-14T08:00", address: "10 Snow Ln", t: 5000 }
+    body: { slug: "leo-snow", name: "Pat", contact: "402-555-0144", service: "Driveway", price: "20", when: "Monday, December 14 at 8:00 am", start: (FUTURE_YEAR + "-12-14T08:00"), address: "10 Snow Ln", t: 5000 }
   }));
   assert.equal(booked.status, 200);
   assert.ok(booked.body.manageUrl);
@@ -148,7 +150,7 @@ test("Phone-only confirmed booking calendar download returns 200 text/calendar i
   assert.match(ics.headers["content-type"], /text\/calendar/);
   assert.match(ics.body, /BEGIN:VCALENDAR/);
   assert.match(ics.body, /BEGIN:VEVENT/);
-  assert.match(ics.body, /DTSTART[^:]*:20281214T080000/);
+  assert.match(ics.body, new RegExp("DTSTART[^:]*:" + FUTURE_YEAR + "1214T080000"));
 });
 
 test("GET /api/event/:token.ics rejects expired tokens with 404 and serves unexpired tokens", async () => {
@@ -156,11 +158,11 @@ test("GET /api/event/:token.ics rejects expired tokens with 404 and serves unexp
   const validTok = "a".repeat(32);
   const expiredTok = "b".repeat(32);
   await s.put(`events/${validTok}.json`, JSON.stringify({
-    id: "event_001", service: "Mow", summary: "Sam: Mow", start: "2028-07-01T10:00",
+    id: "event_001", service: "Mow", summary: "Sam: Mow", start: (FUTURE_YEAR + "-07-01T10:00"),
     expiresAt: Date.now() + 864e5
   }));
   await s.put(`events/${expiredTok}.json`, JSON.stringify({
-    id: "event_002", service: "Mow", summary: "Sam: Mow", start: "2028-07-01T10:00",
+    id: "event_002", service: "Mow", summary: "Sam: Mow", start: (FUTURE_YEAR + "-07-01T10:00"),
     expiresAt: Date.now() - 1000
   }));
 
@@ -180,7 +182,7 @@ test("POST /api/job/:token browser form POST errors return styled HTML and place
   });
   await call("POST", "/api/book", {
     headers: { origin: "null" },
-    body: { slug: "kai-wash", name: "Robin", contact: "robin@example.com", service: "Car wash", price: "15", when: "Saturday, May 20 at 10:00 am", start: "2028-05-20T10:00", address: "55 Elm", t: 5000 }
+    body: { slug: "kai-wash", name: "Robin", contact: "robin@example.com", service: "Car wash", price: "15", when: "Saturday, May 20 at 10:00 am", start: (FUTURE_YEAR + "-05-20T10:00"), address: "55 Elm", t: 5000 }
   });
   const jobs = await json(await call("GET", "/api/my-jobs", { token: parent.token }));
   const act = jobs.body.jobs[0].action;

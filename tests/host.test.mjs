@@ -1649,11 +1649,11 @@ test("a leftover trial clock stays on the first publish of a new account", async
 });
 
 test("a Gmail plus-address or dotted address does not get a second trial", async () => {
-  const first = await parent("steve.jorton@gmail.com");
+  const first = await parent("pat.sample@gmail.com");
   await call("POST", "/api/consent", { token: first.token, body: { consent: true } });
   const published = await json(await call("POST", "/api/publish", { token: first.token, body: { slug: "dot-yard", html: page("Dot") } }));
   assert.ok(published.body.trialDaysLeft >= 13);
-  const alias = await parent("SteveJorton+2@gmail.com");
+  const alias = await parent("PatSample+2@gmail.com");
   const me = await json(await call("GET", "/api/me", { token: alias.token }));
   assert.equal(me.body.trialEndsAt, published.body.trialEndsAt);
   await call("POST", "/api/consent", { token: alias.token, body: { consent: true } });
@@ -2685,7 +2685,11 @@ test("a verified parent stays signed in after reload until the session expires, 
   const file = path.join(dir, "accounts", files[0]);
   const account = JSON.parse(await readFile(file, "utf8"));
   assert.ok(Number(account.sessionExpiresAt) > Date.now());
+  // Each device's session carries its own expiry (account.sessions).
+  assert.equal(account.sessions.length, 1);
+  assert.ok(account.sessions[0].exp > Date.now());
   account.sessionExpiresAt = Date.now() - 1000;
+  account.sessions[0].exp = Date.now() - 1000;
   await writeFile(file, JSON.stringify(account));
   const expired = await json(await call("GET", "/api/me", { headers: { cookie } }));
   assert.equal(expired.status, 401);

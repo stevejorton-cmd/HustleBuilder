@@ -14,6 +14,20 @@ import { checkSlug } from "../host/lib/moderate.mjs";
 import { decoratePage } from "../host/lib/preview.mjs";
 import { flushMail, queueMail } from "../host/lib/mail.mjs";
 
+// Bookings must be in the future, so tests book a day relative to today
+// (they used to book 2026-12-02, which made them fail once that day passed).
+function futureDay(days) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(Date.now() + days * 864e5));
+}
+// The UTC stamp for 4:00 PM on that day in New York, found without the app's code.
+function nyFourPm(day) {
+  for (const off of ["-05:00", "-04:00"]) {
+    const ms = Date.parse(day + "T16:00:00" + off);
+    const wall = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "2-digit", hourCycle: "h23" }).format(new Date(ms));
+    if (wall === "16") return { ms, stamp: new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z"), end: new Date(ms + 3600000).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z") };
+  }
+  throw new Error("no New York 4 PM on " + day);
+}
 let dir;
 const realFetch = globalThis.fetch;
 const savedEnv = { ...process.env };
@@ -155,7 +169,7 @@ test("picking the other plan closes the open checkout instead of reusing the old
   const season = await json(await call("POST", "/api/checkout", { token: p.token, body: { plan: "season" } }));
   const seasonId = Object.keys(state.sessions)[0];
   assert.equal(state.sessions[seasonId].amount_total, 999);
-  assert.match(state.sessions[seasonId].name, /through March 31, 2027|through August 31, 20\d\d/, "the end date shows on the payment page");
+  assert.match(state.sessions[seasonId].name, /through (March 31|August 31), 20\d\d/, "the end date shows on the payment page");
   const same = await json(await call("POST", "/api/checkout", { token: p.token, body: { plan: "season" } }));
   assert.equal(same.body.url, season.body.url, "the same plan reuses its open session");
   assert.equal(same.body.reused, true);
@@ -247,19 +261,20 @@ test("a family outside Central time gets calendar events at the hour the neighbo
   const p = await parent("east@example.com");
   await call("POST", "/api/publish", { token: p.token, body: { slug: "sam-yard", html: page("Sam"), tz: "America/New_York" } });
   assert.equal((await readAccount(p.id)).tz, "America/New_York");
-  const booked = await json(await call("POST", "/api/book", { body: { slug: "sam-yard", name: "Pat Jones", contact: "pat@example.com", service: "Mow", when: "Wednesday at 4:00 PM", address: "12 Elm St", start: "2026-12-02T16:00", t: 3000 }, headers: { "x-forwarded-for": "203.0.113.5" } }));
+  const day = futureDay(20), ny = nyFourPm(day);
+  const booked = await json(await call("POST", "/api/book", { body: { slug: "sam-yard", name: "Pat Jones", contact: "pat@example.com", service: "Mow", when: "Wednesday at 4:00 PM", address: "12 Elm St", start: day + "T16:00", t: 3000 }, headers: { "x-forwarded-for": "203.0.113.5" } }));
   assert.equal(booked.body.ok, true);
   const me = await json(await call("GET", "/api/me", { token: p.token }));
   const feed = await call("GET", new URL(me.body.calUrl).pathname);
-  assert.match(feed.body, /DTSTART:20261202T210000Z/);
-  assert.match(feed.body, /DTEND:20261202T220000Z/);
+  assert.ok(feed.body.includes("DTSTART:" + ny.stamp), "feed starts at 4 PM New York time");
+  assert.ok(feed.body.includes("DTEND:" + ny.end));
   assert.equal(feed.body.includes("TZID=America/Chicago"), false);
   const mail = (await outbox(p.email)).find((m) => /Booking request/.test(m.subject));
   assert.match(mail.text, /Manage booking & calendar:/);
   assert.doesNotMatch(mail.text, /action=TEMPLATE/);
   assert.equal(mail.text.includes("ctz="), false);
-  assert.match(mail.ics, /DTSTART:20261202T210000Z/);
-  assert.match(mail.ics, /DTEND:20261202T220000Z/);
+  assert.ok(mail.ics.includes("DTSTART:" + ny.stamp));
+  assert.ok(mail.ics.includes("DTEND:" + ny.end));
   // A junk zone from the browser is ignored, not stored.
   await call("POST", "/api/publish", { token: p.token, body: { slug: "sam-yard", html: page("Sam"), tz: "Not/AZone" } });
   assert.equal((await readAccount(p.id)).tz, "America/New_York");
@@ -317,7 +332,7 @@ test("privacy and terms are real pages with no internal notes", async () => {
 test("host-made pages cannot be framed and do not leak private links", async () => {
   const p = await parent("frames@example.com");
   await call("POST", "/api/publish", { token: p.token, body: { slug: "sam-yard", html: page("Sam") } });
-  await call("POST", "/api/book", { body: { slug: "sam-yard", name: "Pat \"Q\" Jones", contact: "pat@example.com", service: "Mow", when: "Wednesday", address: "12 Elm St", start: "2026-12-02T16:00", t: 3000 }, headers: { "x-forwarded-for": "203.0.113.6" } });
+  await call("POST", "/api/book", { body: { slug: "sam-yard", name: "Pat \"Q\" Jones", contact: "pat@example.com", service: "Mow", when: "Wednesday", address: "12 Elm St", start: futureDay(21) + "T16:00", t: 3000 }, headers: { "x-forwarded-for": "203.0.113.6" } });
   const mail = (await outbox(p.email)).find((m) => /Booking request/.test(m.subject));
   const jobPath = mail.text.match(/\/api\/job\/[a-f0-9]+/)[0];
   const job = await call("GET", jobPath);

@@ -80,6 +80,7 @@ try {
   const overflow = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
   check("no sideways scroll on a phone", overflow.sw <= overflow.cw + 2, JSON.stringify(overflow));
 
+  await page.$eval('#accountSites [data-pay="year"]', (b) => b.scrollIntoView({ block: "center" })); // clear of the fixed bottom bar
   await page.click('#accountSites [data-pay="year"]');
   await page.waitForFunction(() => /^Paid\./.test((document.getElementById("accountMsg") || {}).textContent || ""), { timeout: 15000 });
   const after = await page.evaluate(() => ({ msg: document.getElementById("accountMsg").textContent, buttons: document.querySelectorAll("#accountSites [data-pay]").length, status: document.querySelector("#accountSites .acct p").textContent, receipts: document.querySelectorAll("#accountSites .acct a.link").length }));
@@ -107,6 +108,7 @@ try {
   await page.goto(base + "/?account=1", { waitUntil: "domcontentloaded" });
   await page.waitForSelector('#accountSites [data-pay="season"]', { timeout: 15000 });
   check("a plan near its end offers Renew", (await page.$eval('[data-pay="year"]', (b) => b.textContent)) === "Renew, $19.99 year");
+  await page.$eval('#accountSites [data-pay="year"]', (b) => b.scrollIntoView({ block: "center" })); // clear of the fixed bottom bar
   await page.click('#accountSites [data-pay="year"]');
   await page.waitForFunction(() => /^Paid\./.test((document.getElementById("accountMsg") || {}).textContent || ""), { timeout: 15000 });
   const renewed = JSON.parse(await readFile(acctPath, "utf8"));

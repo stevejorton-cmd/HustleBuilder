@@ -47,6 +47,7 @@ export function postgresStore(connectionString, injectedPool) {
         (starts_with(key,'counters/') AND key < $1)
         OR EXISTS (SELECT 1 FROM unnest($2::text[]) AS legacy(prefix) WHERE starts_with(hb_kv.key,legacy.prefix))
         OR (starts_with(key,'adminsessions/') AND updated_at < now() - interval '12 hours')
+        OR (starts_with(key,'signinlinks/') AND updated_at < now() - interval '1 day')
         OR ((starts_with(key,'asks/') OR starts_with(key,'askby/')) AND updated_at < now() - interval '7 days')
         OR (starts_with(key,'bookingids/') AND updated_at < now() - interval '30 days')
         OR (starts_with(key,'cancels/') AND CASE WHEN value::jsonb->>'retentionVersion'='2'

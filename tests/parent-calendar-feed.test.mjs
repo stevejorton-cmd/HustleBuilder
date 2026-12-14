@@ -68,7 +68,8 @@ test("the all-kids feed lists every kid and leaves the original URL unchanged", 
   assert.ok(me.body.calAllUrl);
   assert.notEqual(me.body.calAllUrl, original);
   assert.equal(me.body.calAllName, "All kids' jobs");
-  const soon = "2026-12-05T16:00";
+  // A few days ahead of today, so the jobs are never old enough to be pruned.
+  const soon = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(Date.now() + 5 * 864e5)) + "T16:00";
   for (const job of [
     { id: "samaaa1", service: "Mow one", customer: "Ada", address: "1 Oak", start: soon, slug: "sam-one", kid: "Sam" },
     { id: "sambbb1", service: "Mow two", customer: "Bea", address: "2 Oak", start: soon, slug: "sam-two", kid: "Sam" },
