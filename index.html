@@ -933,7 +933,7 @@ details.help{padding:14px 16px 14px 20px}
 .bridge-row .bridge-done{display:inline-flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--muted);padding:4px 0}
 @media(max-width:380px){.top .modes button{min-height:44px}}
 .chip{min-height:42px}
-#accountScreen{scroll-margin-top:84px}.acct-signin{margin:10px 0 18px}.acct-signin .btn.block{margin-top:6px}
+#accountScreen{scroll-margin-top:84px}.acct-signin{margin:10px 0 18px}.kid-actions{margin:6px 0 10px}.kid-actions .btn{flex:1 1 30%;min-width:0}.acct-signin .btn.block{margin-top:6px}
 .intro-parent{margin:-4px 0 10px;font-size:15px}.intro-parent a{font-weight:700}
 </style>
 </head>
@@ -6440,6 +6440,7 @@ function privateViewKey(){
 }
 function clearPrivateViews(){
   privateViewEpoch++;accountLoadId++;
+  if(typeof familyBuilds!=="undefined")familyBuilds=[];
   gearOpenId++;
   if(gearHandle){gearHandle.close();gearHandle=null;}
   if(typeof jobsLoadPending!=="undefined"){jobsLoadPending=false;jobsLoadKey="";}
@@ -7358,6 +7359,8 @@ async function showAccount(message){
     return;
   }
   if(msg)msg.textContent=typeof message==="string"?message:"";
+  familyBuilds=Array.isArray(data.builds)?data.builds:[];
+  renderBuildsBox();
   showAccountSignIn(false);
   const allRow=$("#acctSignOutAllRow");if(allRow)allRow.hidden=false;
   if(lead)lead.textContent="Your published pages, booking requests, and plan are listed below.";
@@ -7370,9 +7373,20 @@ async function showAccount(message){
   data.sites.forEach(site=>{
     const card=document.createElement("div"); card.className="acct";
     viewCards.push({slug:site.slug, card});
-    const h=document.createElement("h3"); h.textContent=site.slug; card.appendChild(h);
+    const h=document.createElement("h3"); h.textContent=[site.kid,site.business].filter(Boolean).join(" · ")||site.slug; card.appendChild(h);
+    /* Five or more kids: each card goes straight to that kid's website,
+       flyers, and jobs, from any device the parent is signed in on. */
+    const kidActions=document.createElement("div"); kidActions.className="mbtns kid-actions";
+    const kidBtn=(label,fn)=>{const b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=label;b.onclick=async()=>{b.disabled=true;try{await fn();}finally{b.disabled=false;}};return b;};
+    if(site.buildCode){
+      kidActions.appendChild(kidBtn("Edit website",()=>openKidBuild(site.buildCode,"build")));
+      kidActions.appendChild(kidBtn("Flyers",()=>openKidBuild(site.buildCode,"flyers")));
+    }
+    kidActions.appendChild(kidBtn("Jobs",()=>showKidJobs(site.slug)));
     const st=document.createElement("p"); st.textContent=statusWord(site.status)+" · "+accountWords(site); card.appendChild(st);
     if(site.url){const a=document.createElement("a"); a.className="link"; a.href=site.url; a.target="_blank"; a.rel="noopener"; a.textContent=site.url; card.appendChild(a);}
+    card.appendChild(kidActions);
+    if(!site.buildCode){const note=document.createElement("p");note.className="small2";note.textContent="To edit this website or print its flyers here, publish it once more from the device it was built on. After that it opens from any device.";card.appendChild(note);}
     if(site.receipts&&site.receipts.length){
       const r=document.createElement("p"); r.textContent="Receipts"; card.appendChild(r);
       site.receipts.forEach(item=>{
@@ -7459,7 +7473,7 @@ async function showAccount(message){
         p.textContent=rec.total>0
           ? "👁 "+rec.total+(rec.total===1?" view":" views")+" · "+rec.last7+" this week"
           : "👁 No views yet — share your link to get your first views!";
-        hit.card.insertBefore(p, hit.card.querySelector(".mbtns"));
+        hit.card.insertBefore(p, hit.card.querySelector(".mbtns:not(.kid-actions)"));
       });
     }
   }catch(e){}
@@ -7733,6 +7747,7 @@ function resetJobFilters(){
 }
 function updateJobFilters(jobs,businesses,key){
   if(jobsFilterOwner!==key){jobsKidFilter="";jobsFilterOwner=key;}
+  if(typeof pendingKidFilter!=="undefined"&&pendingKidFilter){jobsKidFilter=pendingKidFilter;pendingKidFilter="";}
   jobsFilterRows=jobs;
   const choices=new Map();
   for(const b of businesses){if(b&&b.key)choices.set(String(b.key),{key:String(b.key),kid:b.kid||"",business:b.business||""});}
@@ -8155,7 +8170,7 @@ function buildsClean(list){
     if(!code||seen[code])continue;
     seen[code]=1;
     out.push({code,label:String(item.label||"").trim()||"Untitled page",updatedAt:Number(item.updatedAt)||0});
-    if(out.length>=10)break;
+    if(out.length>=20)break;
   }
   return out;
 }
@@ -8165,7 +8180,23 @@ function buildsUpsert(list, entry){
   if(!code)return base;
   const next=base.filter(x=>x.code!==code);
   next.unshift({code,label:String((entry&&entry.label)||"").trim()||"Untitled page",updatedAt:Number(entry.updatedAt)||0});
-  return next.slice(0,10);
+  return next.slice(0,20);
+}
+/* Every kid's build saved to this family's account, from /api/account.
+   A parent with five or more kids sees and opens all of them on any device,
+   not only the builds started in this browser. (var, not let: the sign-out
+   reset clears it and may run before this line is reached.) */
+var familyBuilds=[];
+function allBuilds(){
+  const local=buildsList();
+  if(!draftWriteAllowed())return local;
+  const seen=new Set(local.map(b=>b.code)),out=local.slice();
+  for(const b of familyBuilds){
+    if(!b||!/^[a-z0-9]{8}$/.test(String(b.code||""))||seen.has(b.code))continue;
+    seen.add(b.code);
+    out.push({code:b.code,label:[b.kid,b.business].filter(Boolean).join(" · ")||b.label||"Untitled page",updatedAt:Date.parse(b.updatedAt||"")||0,remote:true,slug:b.slug||""});
+  }
+  return out;
 }
 function buildsList(){if(!draftWriteAllowed())return [];try{return buildsClean(JSON.parse(localStorage.getItem(BUILDS_KEY)||"[]"));}catch(e){return [];}}
 function buildsSave(list){if(!draftWriteAllowed())return false;try{localStorage.setItem(BUILDS_KEY,JSON.stringify(buildsClean(list)));return true;}catch(e){return false;}}
@@ -8219,7 +8250,10 @@ async function stashCurrentBuild(){
   return !!code&&stashBoss(code);
 }
 function clearBuildLeftovers(){
+  /* Same parent, another kid: keep the family's list of builds. */
+  const keepFamily=familyBuilds;
   clearPrivateViews();
+  familyBuilds=keepFamily;
   try{localStorage.removeItem("hb-draft");localStorage.removeItem("hb-job-code");localStorage.removeItem("hb-draft-code");localStorage.removeItem("hb-ask");localStorage.removeItem("hb-ask-link");}catch(e){}
   clearPending();
 }
@@ -8256,6 +8290,21 @@ async function startNewPage(){
   go(0);
   toast("New blank page started.");
 }
+async function openKidBuild(code,mode){
+  if(code!==currentDraftCode()){
+    await openBuild(code);
+    if(code!==currentDraftCode())return;
+  }
+  setMode(mode==="flyers"?"flyers":"build");
+  if(mode!=="flyers")go(0);
+}
+var pendingKidFilter="";
+function showKidJobs(slug){
+  pendingKidFilter=String(slug||"");
+  if(typeof jobsKidFilter!=="undefined"&&pendingKidFilter){jobsKidFilter=pendingKidFilter;}
+  setMode("boss");
+  if(typeof renderFilteredJobs==="function"&&typeof jobsFilterRows!=="undefined"&&jobsFilterRows.length){const sel=$("#jobKidFilter");if(sel)sel.value=jobsKidFilter;renderFilteredJobs();}
+}
 async function openBuild(code){
   const msg=$("#accountMsg");
   const notify=t=>{if(msg)msg.textContent=t;if(typeof toast==="function")toast(t);};
@@ -8269,7 +8318,10 @@ async function openBuild(code){
     }catch(e){}
   }
   if(!target){notify("That saved build could not be opened. Its 90 days may be up. The build you have open was not changed."); return;}
-  const ok=await stashCurrentBuild();
+  /* A parent's own phone usually has an empty, never-touched builder open.
+     There is nothing to keep, so do not save it as an "Untitled page" kid. */
+  const blank=!currentDraftCode()&&!String(S.first||"").trim()&&!String(S.bizName||"").trim()&&!S.svcEdited&&!(Array.isArray(S.proof)&&S.proof.length);
+  const ok=blank||await stashCurrentBuild();
   if(!ok){notify("Could not save the current build, so nothing was changed. Check your connection and try again."); return;}
   clearBuildLeftovers();
   try{localStorage.setItem("hb-draft",code);}catch(e){}
@@ -8288,7 +8340,7 @@ async function openBuild(code){
 function renderBuildsBox(){
   const box=$("#buildsBox"); if(!box)return;
   noteCurrentBuild();
-  const cur=currentDraftCode(), list=buildsList();
+  const cur=currentDraftCode(), list=allBuilds();
   box.innerHTML="";
   const card=document.createElement("div"); card.className="acct";
   const h=document.createElement("h3"); h.textContent="Build another page"; card.appendChild(h);
@@ -8299,11 +8351,12 @@ function renderBuildsBox(){
   box.appendChild(card);
   if(list.length){
     const wrap=document.createElement("div"); wrap.className="acct";
-    const h2=document.createElement("h3"); h2.textContent="Builds on this device"; wrap.appendChild(h2);
+    const h2=document.createElement("h3"); h2.textContent=list.some(e=>e.remote)?"All your kids’ builds":"Builds on this device"; wrap.appendChild(h2);
+    if(list.length>1){const tip=document.createElement("p");tip.className="small2";tip.textContent="Open a kid’s build to edit their website or print their flyers. Each kid’s page, jobs, and calendar stay their own.";wrap.appendChild(tip);}
     list.forEach(entry=>{
       const row=document.createElement("p");
       const name=document.createElement("b"); name.textContent=entry.label; row.appendChild(name);
-      row.appendChild(document.createTextNode(" · code "+entry.code));
+      row.appendChild(document.createTextNode(" · code "+entry.code+(entry.slug?" · /"+entry.slug:"")));
       if(typeof weeklySummaryForBook==="function"){
         let book=entry.code===cur?B:null;
         if(!book){try{const raw=localStorage.getItem(bossKeyFor(entry.code));if(raw)book=JSON.parse(raw);}catch(e){}}
@@ -8325,7 +8378,7 @@ function renderBuildsBox(){
 }
 function renderKidBar(){
   const bar=$("#kidBar"); if(!bar)return;
-  const list=buildsList(), cur=currentDraftCode();
+  const list=allBuilds(), cur=currentDraftCode();
   if(!draftWriteAllowed()||list.length<2){bar.hidden=true;bar.innerHTML="";return;}
   const draftsMap=localDrafts();
   bar.hidden=false;

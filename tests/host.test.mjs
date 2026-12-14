@@ -3693,7 +3693,7 @@ test("start a new page: build labels prefer the business name, then the kid's fi
   assert.equal(buildLabelOf(null), "Untitled page");
 });
 
-test("start a new page: the device registry dedupes by code, newest first, capped at ten", async () => {
+test("start a new page: the device registry dedupes by code, newest first, capped at twenty (one per kid page)", async () => {
   const src = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const { buildsClean, buildsUpsert } = extractNamedFns(src, ["buildsClean", "buildsUpsert"]);
   assert.deepEqual(buildsClean("junk"), []);
@@ -3707,10 +3707,10 @@ test("start a new page: the device registry dedupes by code, newest first, cappe
   assert.deepEqual(list.map((x) => [x.code, x.label]), [["AAA", "First, renamed"], ["BBB", "Second"]], "re-using a code refreshes its label in place");
   assert.deepEqual(buildsUpsert(list, { code: " ", label: "Nope" }), list, "a blank code changes nothing");
   let big = [];
-  for (let i = 0; i < 14; i++) big = buildsUpsert(big, { code: "C" + i, label: "Build " + i, updatedAt: i });
-  assert.equal(big.length, 10, "the registry is capped at ten");
-  assert.equal(big[0].code, "C13");
-  assert.equal(big[9].code, "C4");
+  for (let i = 0; i < 24; i++) big = buildsUpsert(big, { code: "C" + i, label: "Build " + i, updatedAt: i });
+  assert.equal(big.length, 20, "the registry is capped at twenty, the most pages one family plan covers");
+  assert.equal(big[0].code, "C23");
+  assert.equal(big[19].code, "C4");
 });
 
 test("start a new page: switching never disturbs the current build before the target loads and the current build saves", async () => {

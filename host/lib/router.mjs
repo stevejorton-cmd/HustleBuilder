@@ -386,6 +386,55 @@ function draftOwnedBy(rec, account, code) {
   return !!code && account.draftCode === code;
 }
 
+// Every kid's build, for the parent on any device. A family can have five or
+// more kids, each with their own server draft; account.builds keeps a small
+// summary of each one ({code: {first, biz, at, slug}}) so the account screen
+// can list them all and open any of them — website, flyers, jobs — without
+// reading every (photo-heavy) draft. It follows the drafts' 90-day life.
+const MAX_BUILDS = 40;
+function noteBuild(account, code, draft, extra = {}) {
+  if (!account || !/^[a-z0-9]{8}$/.test(String(code || ""))) return;
+  const map = account.builds && typeof account.builds === "object" && !Array.isArray(account.builds) ? account.builds : {};
+  const prev = map[code] || {};
+  const d = draft && typeof draft === "object" ? draft : {};
+  map[code] = {
+    first: clipField(d.first != null ? d.first : prev.first, 40),
+    biz: clipField(d.bizName != null ? d.bizName : prev.biz, 80),
+    at: extra.at || new Date().toISOString(),
+    ...(extra.slug || prev.slug ? { slug: String(extra.slug || prev.slug) } : {})
+  };
+  const entries = Object.entries(map).filter(([, v]) => v && Date.now() - Date.parse(v.at || 0) <= DRAFT_MS);
+  entries.sort((a, b) => String(b[1].at).localeCompare(String(a[1].at)));
+  account.builds = Object.fromEntries(entries.slice(0, MAX_BUILDS));
+}
+// Drafts saved before account.builds existed are found once through the
+// owner index (draftby/<account>/<code>) and summarised.
+async function familyBuilds(account) {
+  const s = await store();
+  let changed = false;
+  if (!account.buildsIndexed) {
+    for (const key of await s.list("draftby/" + account.id + "/")) {
+      const code = key.split("/").pop();
+      if (account.builds && account.builds[code]) continue;
+      const rec = await readJson("drafts/" + code + ".json");
+      if (!rec || !draftOwnedBy(rec, account, code) || Date.now() - Date.parse(rec.updatedAt || 0) > DRAFT_MS) continue;
+      noteBuild(account, code, rec.draft, { at: rec.updatedAt });
+    }
+    account.buildsIndexed = true;
+    changed = true;
+  }
+  const map = account.builds && typeof account.builds === "object" ? account.builds : {};
+  const list = [];
+  for (const [code, v] of Object.entries(map)) {
+    if (!v || Date.now() - Date.parse(v.at || 0) > DRAFT_MS) { delete map[code]; changed = true; continue; }
+    // A build with no name and no page yet is an empty starter, not a kid.
+    if (!v.first && !v.biz && !v.slug) continue;
+    list.push({ code, kid: v.first || "", business: v.biz || "", label: v.biz || v.first || "Untitled page", slug: v.slug || "", updatedAt: v.at || "" });
+  }
+  list.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  return { list, changed };
+}
+
 // The operator view at /admin is gated by the same ADMIN_SECRET as
 // /api/admin/restore, but a correct password trades for a random HttpOnly
 // cookie session (same shape as the parent sessions above), so the secret
@@ -3455,6 +3504,18 @@ async function routeRequest(req) {
     });
     addAccountSlug(account, slug);
     await syncGearBusiness(account,{slug,draftCode:body.draftCode});
+    // Which kid's build this page came from, so the parent can open that
+    // build (website, flyers, jobs) from the account on any device.
+    {
+      const from = String(body.draftCode || "").trim().toLowerCase();
+      const fromRec = /^[a-z0-9]{8}$/.test(from) ? await readJson("drafts/" + from + ".json") : null;
+      if (fromRec && draftOwnedBy(fromRec, account, from)) {
+        noteBuild(account, from, fromRec.draft, { at: fromRec.updatedAt || new Date().toISOString(), slug });
+        const pageKey = "pages/" + slug + ".json";
+        const pageRec = await readJson(pageKey);
+        if (pageRec) await writeJson(pageKey, { ...pageRec, draftCode: from });
+      }
+    }
     account.indexable = indexable;
     // The publishing parent's browser names the family's time zone, so the
     // calendar shows a 4:00 PM job at 4:00 PM wherever they live.
@@ -3630,6 +3691,7 @@ async function routeRequest(req) {
     rec.updatedAt = new Date().toISOString();
     rec.accountId = account.id;
     account.draftCode = code;
+    noteBuild(account, code, packed.draft, { at: rec.updatedAt });
     await saveAccount(account);
     await ownerIndexSince();
     await (await store()).put("draftby/" + account.id + "/" + code, String(Date.now()));
@@ -4427,10 +4489,28 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     // without a page name belong to the primary (first) card.
     const rows = await loadRequests(account.id);
     const ownedSlugs = slugsOf(account);
+    const builds = await familyBuilds(account);
+    if (builds.changed) await saveAccount(account);
+    const buildFor = (slug, meta) => {
+      const code = String(meta.draftCode || "");
+      if (code && builds.list.some((b) => b.code === code)) return code;
+      const hit = builds.list.find((b) => b.slug === slug);
+      if (hit) return hit.code;
+      // A page published before builds were tracked: match the build with
+      // the same kid and business name, if exactly one has them.
+      const names = meta.names && typeof meta.names === "object" ? meta.names : {};
+      const same = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+      const byName = names.first && names.biz ? builds.list.filter((b) => !b.slug && same(b.kid, names.first) && same(b.business, names.biz)) : [];
+      return byName.length === 1 ? byName[0].code : "";
+    };
     for (const [index, siteSlug] of ownedSlugs.entries()) {
       const meta = await readJson("pages/" + siteSlug + ".json") || {};
+      const names = meta.names && typeof meta.names === "object" ? meta.names : {};
       sites.push({
         slug: siteSlug,
+        kid: String(names.first || "").slice(0, 40),
+        business: String(names.biz || (meta.card && meta.card.title) || "").slice(0, 80),
+        buildCode: buildFor(siteSlug, meta),
         url: (origin || "") + "/" + siteSlug,
         status: meta.status || "offline",
         plan: account.plan || "",
@@ -4462,7 +4542,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
         }))
       });
     }
-    return withCors(json(200, { ok: true, email: account.email, accountUrl: accountUrl(origin), sites }), req.headers && req.headers.origin);
+    return withCors(json(200, { ok: true, email: account.email, accountUrl: accountUrl(origin), sites, builds: builds.list }), req.headers && req.headers.origin);
   }
 
   if (method === "GET" && route === "views") {
