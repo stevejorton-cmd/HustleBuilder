@@ -198,3 +198,14 @@ test("the builder gives a parent a clear way back in", async () => {
   const handler = src.slice(src.indexOf('acctSendBtn.onclick'), src.indexOf('const acctVerifyBtn'));
   assert.equal(handler.includes("parentOwner"), false);
 });
+
+test("no builder function is declared twice", async () => {
+  // A second top-level function with the same name silently replaces the first.
+  // That once hid the family jobs code handler behind a new helper.
+  const src = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const names = [...src.matchAll(/^(?:async )?function ([A-Za-z0-9_]+)\s*\(/gm)].map((m) => m[1]);
+  const counts = new Map();
+  for (const name of names) counts.set(name, (counts.get(name) || 0) + 1);
+  const twice = [...counts.entries()].filter(([, n]) => n > 1);
+  assert.deepEqual(twice, [], "each builder function is declared once");
+});
