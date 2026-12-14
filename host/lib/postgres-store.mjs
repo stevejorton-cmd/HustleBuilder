@@ -53,7 +53,14 @@ export function postgresStore(connectionString, injectedPool) {
         OR (starts_with(key,'cancels/') AND CASE WHEN value::jsonb->>'retentionVersion'='2'
           THEN to_timestamp((value::jsonb->>'expiresAt')::numeric/1000)<now()
           ELSE updated_at < now() - interval '150 days' END)
-        OR ((starts_with(key,'drafts/') OR starts_with(key,'draftby/')) AND updated_at < now() - interval '90 days')
+        OR (starts_with(key,'draftby/') AND updated_at < now() - interval '90 days')
+        OR (starts_with(key,'drafts/') AND updated_at < now() - interval '90 days'
+          -- The build behind a published page stays while that page exists.
+          -- CASE keeps the JSON reads to draft rows (other rows are HTML).
+          AND CASE WHEN value IS JSON OBJECT THEN NOT EXISTS (SELECT 1 FROM hb_kv p WHERE p.key = 'pages/' || (hb_kv.value::jsonb->>'pageSlug') || '.json'
+            AND p.value IS JSON OBJECT
+            AND p.value::jsonb->>'draftCode' = substring(hb_kv.key from 8 for 8)
+            AND p.value::jsonb->>'accountId' = hb_kv.value::jsonb->>'accountId') ELSE TRUE END)
         OR (starts_with(key,'events/') AND CASE WHEN (value::jsonb->>'expiresAt') ~ '^[0-9]+$'
           THEN to_timestamp((value::jsonb->>'expiresAt')::numeric/1000)<now()
           ELSE GREATEST(updated_at,CASE WHEN (value::jsonb->>'start') ~ '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$'

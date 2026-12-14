@@ -12,7 +12,7 @@ Personal information from a child is kept only for the purpose it was collected,
 | Booking request | To tell the parent about a neighbor's request | About 30 days after it arrives | Requests older than 30 days are dropped when the account's requests are loaded. |
 | Family calendar job | To show the job on the family's private calendar | About 30 days after the job date | The calendar feed omits older jobs. |
 | Public one-booking calendar file | So a neighbor can add the time to a phone calendar | Deleted immediately when the booking is cancelled. Otherwise about 60 days after the file was saved. | Cancel deletes the file. The daily sweep deletes files older than 60 days. |
-| Cloud draft after consent | So the same page opens on another device | About 90 days after the last save, or when the account is deleted | The sweep removes old drafts. |
+| Cloud draft after consent | So the same page opens on another device | About 90 days after the last save, or when the account is deleted. The draft behind a published page is kept while that page exists. | The sweep removes old drafts. |
 | Parent account, email, consent, plan | To run the account | Until the parent deletes the account | Account deletion removes the account row, session, pages, requests, calendar, and public event files. |
 | Trial markers | To stop a second free trial for the same email or card | Kept after account deletion. They are scrambled and are not the email address or the card number. | Account deletion leaves `trials/` and `cardtrials/` in place on purpose. |
 | Sent-mail flags | To avoid sending the same operational note twice | About 400 days | The sweep removes flags older than 400 days. |

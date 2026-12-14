@@ -330,7 +330,7 @@ async function completeSignIn(account, origin) {
         forParent: true,
         origin,
         subject: "You’re in! Welcome to Hustle Builder",
-        text: "Your parent email is verified, and you’re signed in. Return to Hustle Builder to finish setting up your account and manage your family’s pages and bookings."
+        text: "Your parent email is verified, and you’re signed in. Return to Hustle Builder to finish setting up your account and manage your family’s pages and bookings." + (String(process.env.BOOKING_FROM || "").trim() ? "\n\nBooking requests from neighbors come by email from " + String(process.env.BOOKING_FROM).replace(/^.*</, "").replace(/>.*$/, "").trim() + ". Add that address to your contacts so they don’t land in spam." : "")
       });
     }
   return { token };
@@ -386,6 +386,21 @@ function draftOwnedBy(rec, account, code) {
   return !!code && account.draftCode === code;
 }
 
+// The build behind a published page is kept as long as that page exists —
+// a family on a year plan must still be able to edit the website and print
+// flyers in month eleven. Only builds with no page follow the 90-day rule.
+async function draftPinned(code, rec) {
+  const slug = String((rec && rec.pageSlug) || "");
+  if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(slug)) return false;
+  const meta = await readJson("pages/" + slug + ".json");
+  return !!(meta && meta.draftCode === code && rec && meta.accountId === rec.accountId);
+}
+async function draftFresh(code, rec) {
+  if (!rec) return false;
+  if (Date.now() - Date.parse(rec.updatedAt || 0) <= DRAFT_MS) return true;
+  return draftPinned(code, rec);
+}
+
 // Every kid's build, for the parent on any device. A family can have five or
 // more kids, each with their own server draft; account.builds keeps a small
 // summary of each one ({code: {first, biz, at, slug}}) so the account screen
@@ -403,7 +418,8 @@ function noteBuild(account, code, draft, extra = {}) {
     at: extra.at || new Date().toISOString(),
     ...(extra.slug || prev.slug ? { slug: String(extra.slug || prev.slug) } : {})
   };
-  const entries = Object.entries(map).filter(([, v]) => v && Date.now() - Date.parse(v.at || 0) <= DRAFT_MS);
+  // Builds behind a page (slug) stay listed; familyBuilds checks the page.
+  const entries = Object.entries(map).filter(([, v]) => v && (v.slug || Date.now() - Date.parse(v.at || 0) <= DRAFT_MS));
   entries.sort((a, b) => String(b[1].at).localeCompare(String(a[1].at)));
   account.builds = Object.fromEntries(entries.slice(0, MAX_BUILDS));
 }
@@ -417,7 +433,7 @@ async function familyBuilds(account) {
       const code = key.split("/").pop();
       if (account.builds && account.builds[code]) continue;
       const rec = await readJson("drafts/" + code + ".json");
-      if (!rec || !draftOwnedBy(rec, account, code) || Date.now() - Date.parse(rec.updatedAt || 0) > DRAFT_MS) continue;
+      if (!rec || !draftOwnedBy(rec, account, code) || !(await draftFresh(code, rec))) continue;
       noteBuild(account, code, rec.draft, { at: rec.updatedAt });
     }
     account.buildsIndexed = true;
@@ -426,7 +442,7 @@ async function familyBuilds(account) {
   const map = account.builds && typeof account.builds === "object" ? account.builds : {};
   const list = [];
   for (const [code, v] of Object.entries(map)) {
-    if (!v || Date.now() - Date.parse(v.at || 0) > DRAFT_MS) { delete map[code]; changed = true; continue; }
+    if (!v || (Date.now() - Date.parse(v.at || 0) > DRAFT_MS && !(v.slug && await draftPinned(code, { pageSlug: v.slug, accountId: account.id })))) { delete map[code]; changed = true; continue; }
     // A build with no name and no page yet is an empty starter, not a kid.
     if (!v.first && !v.biz && !v.slug) continue;
     list.push({ code, kid: v.first || "", business: v.biz || "", label: v.biz || v.first || "Untitled page", slug: v.slug || "", updatedAt: v.at || "" });
@@ -1491,7 +1507,7 @@ async function sendLiveNote(account, origin, slug, kind = "", draftCode = "") {
     const meta = await readJson("pages/" + slug + ".json");
     const draft = rec && rec.draft;
     const names = meta && meta.names;
-    const fresh = rec && Date.now() - Date.parse(rec.updatedAt || 0) <= DRAFT_MS;
+    const fresh = rec && await draftFresh(code, rec);
     // Never use the account's most recent draft here: it may be a sibling's.
     // An expired, foreign, or mismatched draft falls back to the parent account.
     if (fresh && draftOwnedBy(rec, account, code) && draft && names
@@ -1593,7 +1609,7 @@ function privacyPage() {
 <p>Design downloads are free. Creating a design does not order physical goods or share information with a printer. Any optional physical purchase is a separate choice made by the parent.</p>
 
 <h2>Drafts and “ask my parent” links</h2>
-<p>After a parent has verified their email and agreed, a draft can be saved on our server so the same page opens on another device. The draft code is the key, so keep it private. We delete a draft about 90 days after its last save, or when the parent deletes the account. Before that agreement, the draft stays in the browser. An “ask my parent” note keeps only the parent’s email, the kid’s first name, and the business name, and we delete it after 7 days if consent is not completed.</p>
+<p>After a parent has verified their email and agreed, a draft can be saved on our server so the same page opens on another device. The draft code is the key, so keep it private. We delete a draft about 90 days after its last save, or when the parent deletes the account. The draft behind a published page is kept while that page exists, so the family can still edit it and print its flyers. Before that agreement, the draft stays in the browser. An “ask my parent” note keeps only the parent’s email, the kid’s first name, and the business name, and we delete it after 7 days if consent is not completed.</p>
 
 <h2>Job log and calendar sync</h2>
 <p>The job log in Boss mode stays on the phone or computer, unless a parent is signed in there and “Sync to family calendar” is on. Synced jobs go to the same private calendar link and follow the same 30-day delete.</p>
@@ -1710,7 +1726,7 @@ function retentionPage() {
 <p>A booking request is deleted about 30 days after the scheduled job, or after it arrives if no job date was supplied. The family calendar drops a job about 30 days after the job date. A public calendar file for one booking is deleted as soon as the booking is cancelled, and otherwise with its request or at most about 60 days after the scheduled job.</p>
 <p>Booking quotes, acceptance records, and private messages are deleted with their booking. A pre-booking question and its replies are deleted about 30 days after the question arrives. Neither creates a permanent customer list.</p>
 <p>Business Gear design settings, earned milestones, completed-job counts, and scrambled job identifiers remain while the parent account exists so earned progress survives booking cleanup. They contain no customer contact information and are deleted with the account.</p>
-<p>A cloud draft is deleted about 90 days after its last save, or when the account is deleted.</p>
+<p>A cloud draft is deleted about 90 days after its last save, or when the account is deleted. The draft behind a published page is kept while that page exists.</p>
 <h2>What can remain</h2>
 <p>Two scrambled markers can stay after an account is deleted, so the free trial cannot be restarted: one for the email, and one for the card if a card was used. Neither is the email address or the card number.</p>
 <p>A flag that we already sent a notice is removed after about 400 days. Page-view totals are daily counts with no name, kept about 35 days. Spam counters are cleared within a few days.</p>
@@ -1971,6 +1987,11 @@ async function adminDashboardPage(origin, query) {
     return "Consent: not verified";
   };
   const tile = (n, label) => `<div style="border:1px solid #ccd2d8;border-radius:10px;padding:10px 14px;min-width:6.5rem"><div style="font-size:28px;font-weight:800">${n}</div><div>${label}</div></div>`;
+  // Health: if email stops going out, families stop hearing about bookings
+  // and nothing else says so. Show the queue and the daily job on the
+  // first screen the operator sees.
+  const health = await systemHealth();
+  const healthBox = `<div style="margin:12px 0;padding:12px 14px;border-radius:10px;border:2px solid ${health.problems.length ? "#b91c1c;background:#fef2f2" : "#15803d;background:#f0fdf4"}"><b>${health.problems.length ? "Needs attention" : "All systems normal"}</b>${health.problems.length ? `<ul style="margin:6px 0 0 18px;padding:0">${health.problems.map((p) => `<li>${mailEscape(p)}</li>`).join("")}</ul>` : ""}<div style="font-size:14px;color:#3b4652;margin-top:4px">${mailEscape(health.summary)}</div></div>`;
   const tiles = [
     tile(counts.accounts, "Accounts"),
     tile(counts.live, "Sites live"),
@@ -1999,6 +2020,7 @@ async function adminDashboardPage(origin, query) {
 <h1 style="margin:0">Hustle Builder admin</h1>
 <form method="post" action="/admin/logout"><button type="submit" style="font:16px system-ui;padding:8px 14px">Sign out</button></form>
 </div>
+${healthBox}
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:18px 0">${tiles}</div>
 ${await funnelTable()}
 ${noteText ? `<p style="padding:10px 14px;border:1px solid #ccd2d8;border-radius:10px;background:#f4f6f8"><b>${mailEscape(noteText)}</b></p>` : ""}
@@ -3008,7 +3030,7 @@ async function routeRequest(req) {
   const draftGet = route.match(/^draft\/([a-z0-9]{8})$/);
   if (method === "GET" && draftGet) {
     const rec = await readJson("drafts/" + draftGet[1] + ".json");
-    const fresh = !!(rec && Date.now() - Date.parse(rec.updatedAt || 0) <= DRAFT_MS);
+    const fresh = !!(rec && await draftFresh(draftGet[1], rec));
     if (rec && !fresh) await (await store()).del("drafts/" + draftGet[1] + ".json");
     const account = await accountFromRequest(req);
     // Wrong codes and someone else's code look the same, and both count, so
@@ -3135,6 +3157,12 @@ async function routeRequest(req) {
     account.formerSlugs.push(from);
     retargetCalFeed(account, from, next);
     swapAccountSlug(account, from, next);
+    // The build behind the page follows it to the new address.
+    if (prev.draftCode) {
+      const built = await readJson("drafts/" + prev.draftCode + ".json");
+      if (built && built.pageSlug === from) await writeJson("drafts/" + prev.draftCode + ".json", { ...built, pageSlug: next });
+      if (account.builds && account.builds[prev.draftCode]) account.builds[prev.draftCode].slug = next;
+    }
     account.slugChanges.push(new Date(now).toISOString());
     await saveAccount(account);
     return withCors(json(200, { ok: true, slug: next, from, url: (origin || "") + "/" + next, until }), req.headers && req.headers.origin);
@@ -3509,11 +3537,12 @@ async function routeRequest(req) {
     {
       const from = String(body.draftCode || "").trim().toLowerCase();
       const fromRec = /^[a-z0-9]{8}$/.test(from) ? await readJson("drafts/" + from + ".json") : null;
-      if (fromRec && draftOwnedBy(fromRec, account, from)) {
+      if (fromRec && draftOwnedBy(fromRec, account, from) && await draftFresh(from, fromRec)) {
         noteBuild(account, from, fromRec.draft, { at: fromRec.updatedAt || new Date().toISOString(), slug });
         const pageKey = "pages/" + slug + ".json";
         const pageRec = await readJson(pageKey);
         if (pageRec) await writeJson(pageKey, { ...pageRec, draftCode: from });
+        if (fromRec.pageSlug !== slug) await writeJson("drafts/" + from + ".json", { ...fromRec, pageSlug: slug });
       }
     }
     account.indexable = indexable;
@@ -3682,6 +3711,14 @@ async function routeRequest(req) {
     const ownsExisting = !!(existing && draftOwnedBy(existing, account, code));
     const freshDraft = !existing || !ownsExisting;
     if (freshDraft && await countKey(counterKey("draftnew", clientIp(req)), 40)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
+    // Two devices editing one kid's build (the kid's tablet and a parent's
+    // phone): a save based on an older copy would silently erase the other
+    // device's changes. A client that says which version it started from
+    // (base) is told when someone else saved since, and gets that version.
+    const base = Date.parse(String(body.base || ""));
+    if (ownsExisting && Number.isFinite(base) && body.force !== true && Date.parse(existing.updatedAt || 0) > base) {
+      return withCors(json(409, { ok: false, error: "stale", code, updatedAt: existing.updatedAt, draft: existing.draft }), req.headers && req.headers.origin);
+    }
     let rec = ownsExisting ? existing : null;
     if (freshDraft) {
       code = draftCode();
@@ -3699,7 +3736,7 @@ async function routeRequest(req) {
     await writeJson("drafts/" + code + ".json", rec);
     if (freshDraft) await noteFunnel("draft_started");
     const link = (origin || "") + "/?draft=" + code;
-    return withCors(json(200, { ok: true, code, link }), req.headers && req.headers.origin);
+    return withCors(json(200, { ok: true, code, link, updatedAt: rec.updatedAt }), req.headers && req.headers.origin);
   }
 
   const customerPost=route.match(/^(booking|cancel)\/([a-f0-9]{20,80})$/i);
@@ -4701,6 +4738,40 @@ async function remindAccount(id, origin, dry, due) {
         await saveAccount(account);
       }
       }
+  await nudgeWaitingRequests(account, origin, dry, due);
+}
+
+// A neighbor's request that nobody answers is a lost customer, and the most
+// common reason is a booking email that went to spam. Once a day, a request
+// still "new" after 24 hours gets one reminder to the parent (each request
+// at most once, and only within its first week).
+export const NUDGE_AFTER_MS = 24 * 3600 * 1000;
+async function nudgeWaitingRequests(account, origin, dry, due) {
+  const rows = await loadRequests(account.id);
+  const now = Date.now();
+  const waiting = rows.filter((row) => row && row.status === "new" && !row.nudgedAt && row.actionToken
+    && now - Date.parse(row.createdAt || 0) >= NUDGE_AFTER_MS && now - Date.parse(row.createdAt || 0) <= 7 * 864e5);
+  if (!waiting.length) return;
+  due.push({ email: account.email, kind: "waiting-requests", days: 0, count: waiting.length });
+  if (dry) return;
+  const base = siteOrigin(origin);
+  const lines = waiting.map((row) => "- " + [row.kid, row.service || "A job"].filter(Boolean).join(": ") + (row.when ? ", " + row.when : "") + " (from " + (row.firstName || "a neighbor") + ")\n  " + base + "/api/job/" + row.actionToken);
+  const count = waiting.length === 1 ? "A booking request is" : waiting.length + " booking requests are";
+  const from = String(process.env.BOOKING_FROM || "").replace(/^.*</, "").replace(/>.*$/, "").trim();
+  const spam = from ? " If booking emails are not reaching your inbox, check spam and add " + from + " to your contacts." : "";
+  await sendMail({
+    to: account.email,
+    ownerId: account.id,
+    replyTo: supportReply(),
+    forParent: true,
+    origin,
+    subject: count + " waiting for your reply",
+    text: count + " still waiting for your reply. Nothing is booked until you answer the neighbor.\n\n" + lines.join("\n") + "\n\nOpen each one to confirm, ask a question, or cancel." + spam,
+    html: "<div style=\"font:18px/1.45 system-ui,sans-serif;color:#1d2226\"><p>" + mailEscape(count) + " still waiting for your reply. Nothing is booked until you answer the neighbor.</p><ul>" + waiting.map((row) => "<li><a href=\"" + mailEscape(base + "/api/job/" + row.actionToken) + "\">" + mailEscape([row.kid, row.service || "A job"].filter(Boolean).join(": ")) + "</a>" + mailEscape((row.when ? ", " + row.when : "") + " (from " + (row.firstName || "a neighbor") + ")") + "</li>").join("") + "</ul><p>Open each one to confirm, ask a question, or cancel." + mailEscape(spam) + "</p></div>"
+  });
+  const at = new Date(now).toISOString();
+  for (const row of waiting) row.nudgedAt = at;
+  await saveRequests(account.id, rows);
 }
 
 // The daily job, resumable. It walks the tracked accounts in id order within
@@ -4708,6 +4779,35 @@ async function remindAccount(id, origin, dry, due) {
 // hourly mail cron picks it up from there until the day's pass is done.
 // Reminders are keyed per account and window, so repeating a step is harmless.
 const CRON_STATE = "cronstate/renewals.json";
+
+// What the admin view reports about the machinery behind bookings: email
+// waiting or failing in the queue, and whether today's daily job ran.
+export async function systemHealth(now = Date.now()) {
+  const problems = [];
+  const s = await store();
+  let waiting = 0, failing = 0, oldest = 0;
+  for (const [, raw] of await entries("mailqueue/", ".json")) {
+    const m = parseOr(raw, null);
+    if (!m) continue;
+    waiting += 1;
+    if (Number(m.attempts) > 0) failing += 1;
+    const at = Number(m.createdAt) || 0;
+    if (at && (!oldest || at < oldest)) oldest = at;
+  }
+  const ageHours = oldest ? Math.floor((now - oldest) / 3600000) : 0;
+  if (failing) problems.push(failing + " email" + (failing === 1 ? " has" : "s have") + " failed to send and " + (failing === 1 ? "is" : "are") + " being retried. Check the Resend dashboard and the RESEND_API_KEY and BOOKING_FROM settings.");
+  if (ageHours >= 2) problems.push("The oldest email has waited " + ageHours + " hours. The hourly mail job may not be running.");
+  if (!process.env.RESEND_API_KEY || !process.env.BOOKING_FROM) { if (process.env.PUBLISH_TEST_MODE !== "1") problems.push("Email is not configured (RESEND_API_KEY or BOOKING_FROM is missing). No family is getting booking emails."); }
+  let cron = null;
+  try { cron = JSON.parse((await s.get(CRON_STATE)) || "null"); } catch { cron = null; }
+  const today = new Date(now).toISOString().slice(0, 10), yesterday = new Date(now - 864e5).toISOString().slice(0, 10);
+  // The daily job runs at 14:00 UTC; before then yesterday's run is current.
+  const expected = new Date(now).getUTCHours() >= 15 ? today : yesterday;
+  if (!cron || cron.day < expected) problems.push("The daily renewal and cleanup job has not run since " + (cron && cron.day ? cron.day : "it was set up") + ". Renewal reminders and data cleanup are paused.");
+  else if (cron.day === today && !cron.done && new Date(now).getUTCHours() >= 16) problems.push("Today's daily job started but did not finish.");
+  const summary = "Email queue: " + waiting + " waiting" + (failing ? ", " + failing + " retrying" : "") + ". Daily job: " + (cron && cron.day ? "last ran " + cron.day + (cron.done ? "" : " (unfinished)") : "no run recorded") + ".";
+  return { problems, summary, waiting, failing, ageHours, cronDay: cron ? cron.day : "" };
+}
 export async function runRenewals({ origin, dry, budgetMs, resume }) {
   const base = await store();
   const deadline = Date.now() + budgetMs;
@@ -4824,6 +4924,8 @@ async function eraseRelated(account) {
   for(const slug of slugsOf(account))await s.del('sentmail/live-'+account.id+'-'+slug);
   const emailKey=sha(account.email);
   for(const key of await s.list('draftby/'+account.id+'/')){await s.del('drafts/'+key.split('/').pop()+'.json');await s.del(key);}
+  // Kept builds behind pages can outlive their index pointer.
+  for(const code of Object.keys(account.builds&&typeof account.builds==='object'?account.builds:{}))if(/^[a-z0-9]{8}$/.test(code)){const rec=await readJson('drafts/'+code+'.json');if(rec&&rec.accountId===account.id)await s.del('drafts/'+code+'.json');}
   for(const key of await s.list('askby/'+emailKey+'/')){await s.del('asks/'+key.split('/').pop()+'.json');await s.del(key);}
   // Mail still waiting to go out to, or about, this family. The queue only
   // ever holds a few minutes of mail, so reading it is cheap.
@@ -4863,6 +4965,7 @@ async function sweepExpired() {
     }
     for(const prefix of ['cancels/','asks/','drafts/','bookingids/'])for(const key of await s.list(prefix)){
       const rec=await readJson(key);if(!rec)continue;
+      if(prefix==='drafts/'&&await draftPinned(key.slice(7,-5),rec))continue;
       const expiry=prefix==='asks/'?Date.parse(rec.expires):prefix==='drafts/'?Date.parse(rec.updatedAt)+DRAFT_MS:prefix==='cancels/'&&rec.retentionVersion!==2?Date.parse(rec.createdAt)+150*864e5:rec.expiresAt||Date.parse(rec.createdAt)+REQUEST_KEEP_MS;
       if(!Number.isFinite(expiry)||expiry<Date.now()){
         await s.del(key);

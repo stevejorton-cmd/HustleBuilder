@@ -933,7 +933,7 @@ details.help{padding:14px 16px 14px 20px}
 .bridge-row .bridge-done{display:inline-flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--muted);padding:4px 0}
 @media(max-width:380px){.top .modes button{min-height:44px}}
 .chip{min-height:42px}
-#accountScreen{scroll-margin-top:84px}.acct-signin{margin:10px 0 18px}.kid-actions{margin:6px 0 10px}.kid-actions .btn{flex:1 1 30%;min-width:0}.acct-signin .btn.block{margin-top:6px}
+#accountScreen{scroll-margin-top:84px}.acct-signin{margin:10px 0 18px}.kid-actions{margin:6px 0 10px}.kid-jump{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}.kid-jump button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px/1.2 Barlow,system-ui,sans-serif;cursor:pointer}.acct{scroll-margin-top:84px}.kid-actions .btn{flex:1 1 30%;min-width:0}.acct-signin .btn.block{margin-top:6px}
 .intro-parent{margin:-4px 0 10px;font-size:15px}.intro-parent a{font-weight:700}
 </style>
 </head>
@@ -7368,10 +7368,34 @@ async function showAccount(message){
   if(builds)builds.hidden=false;
   if(outBtn)outBtn.hidden=false;
   if(box)box.innerHTML="";
-  if(!data.sites||!data.sites.length){if(box){const p=document.createElement("p"); p.textContent="No page yet. Publish one below, and it will show up here."; box.appendChild(p);} return;}
+  if(!data.sites||!data.sites.length){
+    if(box){
+      const p=document.createElement("p"); p.textContent="No page yet. Publish one below, and it will show up here."; box.appendChild(p);
+      /* The most common reason a returning parent sees nothing: they set
+         the page up with a different email. Signing in with any email
+         works, so say so instead of leaving them at an empty account. */
+      if(!(data.builds&&data.builds.length)){
+        const hint=document.createElement("p"); hint.className="small2"; hint.id="acctOtherEmail";
+        hint.textContent="Expected to see your kid’s page? It may be on a different email. You are signed in as "+(data.email||"this email")+". Sign out below, then sign in with the email you used when you set it up.";
+        box.appendChild(hint);
+      }
+    }
+    return;
+  }
+  /* Several kids: a row of names at the top jumps to each kid's card. */
+  if(data.sites.length>=3&&box){
+    const jump=document.createElement("div"); jump.className="kid-jump"; jump.setAttribute("role","navigation"); jump.setAttribute("aria-label","Jump to a kid");
+    const lbl=document.createElement("span"); lbl.className="kidbar-lbl"; lbl.textContent="Jump to:"; jump.appendChild(lbl);
+    data.sites.forEach(site=>{
+      const b=document.createElement("button"); b.type="button"; b.textContent=site.kid||site.business||site.slug;
+      b.onclick=()=>{const card=document.getElementById("acct-"+site.slug);if(card)card.scrollIntoView({block:"start",behavior:"smooth"});};
+      jump.appendChild(b);
+    });
+    box.appendChild(jump);
+  }
   const viewCards=[];
   data.sites.forEach(site=>{
-    const card=document.createElement("div"); card.className="acct";
+    const card=document.createElement("div"); card.className="acct"; card.id="acct-"+site.slug;
     viewCards.push({slug:site.slug, card});
     const h=document.createElement("h3"); h.textContent=[site.kid,site.business].filter(Boolean).join(" · ")||site.slug; card.appendChild(h);
     /* Five or more kids: each card goes straight to that kid's website,
@@ -8114,14 +8138,53 @@ window.addEventListener("offline", ()=>showOffline(true));
 window.addEventListener("online", ()=>{showOffline(false); scheduleDraft();});
 if(typeof navigator!=="undefined"&&navigator.onLine===false)showOffline(true);
 if(typeof navigator!=="undefined"&&navigator.serviceWorker)window.addEventListener("load", ()=>{navigator.serviceWorker.register("/sw.js").catch(function(){});});
+/* Which saved version of each build this device last loaded or saved.
+   The server refuses a save based on an older version than its own, so a
+   kid's tablet and a parent's phone editing the same kid never silently
+   erase each other's changes. */
+var draftConflictOpen=false;
+function draftBases(){try{return JSON.parse(localStorage.getItem("hb-draft-base")||"{}")||{};}catch(e){return {};}}
+function draftBase(code){return (code&&draftBases()[code])||"";}
+function setDraftBase(code,at){
+  if(!code||!at)return;
+  try{const all=draftBases();all[code]=String(at);const keys=Object.keys(all);if(keys.length>40)delete all[keys[0]];localStorage.setItem("hb-draft-base",JSON.stringify(all));}catch(e){}
+}
+function draftSaveBody(code,draft,force){
+  const body={code,draft};
+  const base=draftBase(code);if(code&&base)body.base=base;
+  if(force)body.force=true;
+  return body;
+}
+function onDraftSaved(data){if(data&&data.ok&&data.code&&data.updatedAt)setDraftBase(data.code,data.updatedAt);}
+function handleDraftConflict(data){
+  if(draftConflictOpen||!data||data.error!=="stale")return;
+  draftConflictOpen=true;
+  const code=data.code||currentDraftCode();
+  openModal('<h3>This page changed on another device</h3><p class="small2">'+esc(buildLabelOf(data.draft||S))+' was saved on another phone or computer after this one last loaded it. Pick which version to keep. The other one is replaced.</p><div class="mbtns"><button type="button" class="btn" id="dcNewer">Open the newer version</button><button type="button" class="btn outline" id="dcMine">Keep this device’s version</button></div>');
+  mbody.querySelector("#dcNewer").onclick=()=>{
+    closeModal();draftConflictOpen=false;
+    if(data.draft&&code===currentDraftCode()){applyDraft(data.draft);setDraftBase(code,data.updatedAt);toast("Opened the newer version.");}
+  };
+  mbody.querySelector("#dcMine").onclick=async()=>{
+    closeModal();
+    try{
+      const saved=await pubApi("/api/draft",{body:draftSaveBody(code,draftPayload(),true)});
+      if(saved.ok){onDraftSaved(saved);toast("Kept this device’s version.");}
+      else toast("Could not save. Try again.");
+    }catch(e){toast("Could not save. Check your connection and try again.");}
+    finally{draftConflictOpen=false;}
+  };
+}
 async function saveDraft(){
   if(!draftWriteAllowed())return;
+  if(typeof draftConflictOpen!=="undefined"&&draftConflictOpen)return;
   if(!publishOrigin()||!consentOn())return;
   try{
     const epoch=privateViewEpoch,code=localStorage.getItem("hb-draft")||"";
-    const data=await pubApi("/api/draft",{body:{code,draft:draftPayload()}});
+    const data=await pubApi("/api/draft",{body:typeof draftSaveBody==="function"?draftSaveBody(code,draftPayload()):{code,draft:draftPayload()}});
     if(epoch!==privateViewEpoch||code!==(localStorage.getItem("hb-draft")||""))return;
-    if(data.ok&&data.code)localStorage.setItem("hb-draft",data.code);
+    if(data.error==="stale"){if(typeof handleDraftConflict==="function")handleDraftConflict(data);return;}
+    if(data.ok&&data.code){localStorage.setItem("hb-draft",data.code);if(typeof onDraftSaved==="function")onDraftSaved(data);}
   }catch(e){}
 }
 function applyDraft(d){
@@ -8143,7 +8206,7 @@ function applyDraft(d){
 async function loadDraft(code){
   try{
     const data=await pubApi("/api/draft/"+encodeURIComponent(code),{method:"GET"});
-    if(data.ok&&data.draft){localStorage.setItem("hb-draft",code);applyDraft(data.draft);toast("Opened your saved page.");}
+    if(data.ok&&data.draft){localStorage.setItem("hb-draft",code);setDraftBase(code,data.updatedAt);applyDraft(data.draft);toast("Opened your saved page.");}
   }catch(e){}
 }
 
@@ -8194,7 +8257,8 @@ function allBuilds(){
   for(const b of familyBuilds){
     if(!b||!/^[a-z0-9]{8}$/.test(String(b.code||""))||seen.has(b.code))continue;
     seen.add(b.code);
-    out.push({code:b.code,label:[b.kid,b.business].filter(Boolean).join(" · ")||b.label||"Untitled page",updatedAt:Date.parse(b.updatedAt||"")||0,remote:true,slug:b.slug||""});
+    /* Same label as a build made on this device: the business name, else the kid. */
+    out.push({code:b.code,label:b.business||b.kid||b.label||"Untitled page",updatedAt:Date.parse(b.updatedAt||"")||0,remote:true,slug:b.slug||""});
   }
   return out;
 }
@@ -8237,9 +8301,10 @@ async function saveDraftChecked(){
   clearTimeout(draftTimer);
   try{
     const epoch=privateViewEpoch,code=localStorage.getItem("hb-draft")||"";
-    const data=await pubApi("/api/draft",{body:{code,draft:draftPayload()}});
+    const data=await pubApi("/api/draft",{body:typeof draftSaveBody==="function"?draftSaveBody(code,draftPayload()):{code,draft:draftPayload()}});
     if(epoch!==privateViewEpoch||code!==(localStorage.getItem("hb-draft")||""))return false;
-    if(data.ok&&data.code){localStorage.setItem("hb-draft",data.code);return true;}
+    if(data.error==="stale"){if(typeof handleDraftConflict==="function")handleDraftConflict(data);return false;}
+    if(data.ok&&data.code){localStorage.setItem("hb-draft",data.code);if(typeof onDraftSaved==="function")onDraftSaved(data);return true;}
   }catch(e){}
   return false;
 }
@@ -8314,7 +8379,7 @@ async function openBuild(code){
   if(!target&&consentOn()){
     try{
       const data=await pubApi("/api/draft/"+encodeURIComponent(code),{method:"GET"});
-      if(data.ok&&data.draft)target=data.draft;
+      if(data.ok&&data.draft){target=data.draft;setDraftBase(code,data.updatedAt);}
     }catch(e){}
   }
   if(!target){notify("That saved build could not be opened. Its 90 days may be up. The build you have open was not changed."); return;}
@@ -8408,9 +8473,10 @@ if(otherBtn)otherBtn.onclick=async()=>{
   if(st)st.textContent="Saving…";
   try{
     const draft=draftPayload(),photosOmitted=!!(S.proof.length&&!draft.proof.length);
-    const data=await pubApi("/api/draft",{body:{code:localStorage.getItem("hb-draft")||"",draft}});
+    const data=await pubApi("/api/draft",{body:draftSaveBody(localStorage.getItem("hb-draft")||"",draft)});
+    if(data.error==="stale"){if(st)st.textContent="";handleDraftConflict(data);return;}
     if(!data.ok){if(st)st.textContent="Could not save. Try again.";return;}
-    localStorage.setItem("hb-draft",data.code);
+    localStorage.setItem("hb-draft",data.code);onDraftSaved(data);
     if(st)st.textContent="Saved. Use this code on the other device.";
     openModal('<h3>Open on another device</h3><p class="small2">On the other phone, sign in with the same parent email, then open the link. Or type the code here later.</p><p class="small2">This link opens your website draft. Job and money records stay on this device. To move everything, use a backup file and include photos.</p>'+(photosOmitted?'<p class="merr" role="status">Your photo set is too large for this draft link. The photos stay on this device. Use a backup file with photos to move them.</p>':'')+'<p class="lead" id="draftCode" style="letter-spacing:.12em;font-weight:800"></p><p class="small2" id="draftLink" style="overflow-wrap:anywhere"></p><canvas id="draftQr" style="margin:8px 0"></canvas><div class="mbtns"><button type="button" class="btn" id="draftCopy">Copy link</button><button type="button" class="btn ghost" id="draftText">Text the link</button><button type="button" class="btn outline" id="draftBackup">Back up my business</button></div><div class="mfoot"><button type="button" class="btn outline" id="draftClose">Done</button></div>');
     const codeEl=mbody.querySelector("#draftCode"); if(codeEl)codeEl.textContent=data.code;
