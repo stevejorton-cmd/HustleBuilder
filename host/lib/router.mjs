@@ -1368,10 +1368,10 @@ function calendarPitch(origin, token) {
   if (!token) return { text: "", html: "" };
   const links = feedLinks(origin, token);
   return {
-    text: "Subscribe once. New and confirmed bookings show up on their own.\nSubscribe in Google Calendar:\n" + links.calGoogle + "\nSubscribe on iPhone:\n" + links.calSubscribe + "\n",
+    text: "Subscribe once. New and confirmed bookings show up on their own.\nSubscribe in Google Calendar:\n" + links.calGoogle + "\nSubscribe in Apple Calendar:\n" + links.calSubscribe + "\n",
     html: "<p style=\"font:18px/1.45 system-ui,sans-serif\">Subscribe once. New and confirmed bookings show up on their own.</p>"
       + mailButton(links.calGoogle, "Subscribe in Google Calendar")
-      + mailButton(links.calSubscribe, "Subscribe on iPhone")
+      + mailButton(links.calSubscribe, "Subscribe in Apple Calendar")
   };
 }
 function eventMailBits(origin, event) {
@@ -1571,8 +1571,8 @@ async function sendLiveNote(account, origin, slug, kind = "", draftCode = "") {
     to: account.email,
     replyTo: supportReply(),
     subject,
-    text: lead + "\n\n" + url + "\n\nNext:\n1. Print a flyer in the app:\n" + builderLink + "\n" + flyerHint + " The QR code is on the flyer and in this email.\n2. Share the link with neighbors:\n" + url + "\n\nSubscribe once. New and confirmed bookings show up on their own.\nSubscribe in Google Calendar:\n" + links.calGoogle + "\nSubscribe on iPhone:\n" + links.calSubscribe + "\n\nQR code: " + qr + "\n\nYour account:\n" + accountLink + "\n",
-    html: "<div style=\"font:18px/1.5 system-ui,sans-serif;color:#1d2226\"><p><b>" + lead + "</b></p><p><a href=\"" + mailEscape(url) + "\">" + mailEscape(url) + "</a></p><p><img src=\"" + mailEscape(qr) + "\" alt=\"QR code for the page\" width=\"220\" height=\"220\"></p><p>Next:</p><ol><li><a href=\"" + mailEscape(builderLink) + "\">Print a flyer in the app</a>. " + mailEscape(flyerHint) + "</li><li><a href=\"" + mailEscape(url) + "\">Share the link with neighbors</a>.</li></ol><p>Subscribe once. New and confirmed bookings show up on their own.</p>" + mailButton(links.calGoogle, "Subscribe in Google Calendar") + mailButton(links.calSubscribe, "Subscribe on iPhone") + "<p><a href=\"" + mailEscape(accountLink) + "\">Your account</a></p></div>"
+    text: lead + "\n\n" + url + "\n\nNext:\n1. Print a flyer in the app:\n" + builderLink + "\n" + flyerHint + " The QR code is on the flyer and in this email.\n2. Share the link with neighbors:\n" + url + "\n\nSubscribe once. New and confirmed bookings show up on their own.\nSubscribe in Google Calendar:\n" + links.calGoogle + "\nSubscribe in Apple Calendar:\n" + links.calSubscribe + "\n\nQR code: " + qr + "\n\nYour account:\n" + accountLink + "\n",
+    html: "<div style=\"font:18px/1.5 system-ui,sans-serif;color:#1d2226\"><p><b>" + lead + "</b></p><p><a href=\"" + mailEscape(url) + "\">" + mailEscape(url) + "</a></p><p><img src=\"" + mailEscape(qr) + "\" alt=\"QR code for the page\" width=\"220\" height=\"220\"></p><p>Next:</p><ol><li><a href=\"" + mailEscape(builderLink) + "\">Print a flyer in the app</a>. " + mailEscape(flyerHint) + "</li><li><a href=\"" + mailEscape(url) + "\">Share the link with neighbors</a>.</li></ol><p>Subscribe once. New and confirmed bookings show up on their own.</p>" + mailButton(links.calGoogle, "Subscribe in Google Calendar") + mailButton(links.calSubscribe, "Subscribe in Apple Calendar") + "<p><a href=\"" + mailEscape(accountLink) + "\">Your account</a></p></div>"
   });
   if (sent.ok) {
     mailed.add(slug);

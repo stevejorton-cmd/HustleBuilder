@@ -281,7 +281,7 @@ test("one-tap calendar buttons stay off the parent's contact, and confirming cle
   const { readFile } = await import("fs/promises");
   const src = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.match(src, /Subscribe in Google Calendar/);
-  assert.match(src, /Subscribe on iPhone/);
+  assert.match(src, /Subscribe in Apple Calendar/);
   assert.match(src, /id="jobCalGoogle"/);
   assert.match(src, /id="jobCalApple"/);
   assert.match(src, /a\.href=links\.calWebcal/);
