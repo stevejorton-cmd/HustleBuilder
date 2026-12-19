@@ -19,18 +19,21 @@ import {coachingBucket,buildTrialCoachingMail} from "./trial-coaching.mjs";
 import {reconstructDraftFromPage} from "./recover-draft.mjs";
 import {renderSiteHtml,sanitizeSiteCfg} from "./site-gen.mjs";
 
-const PREVIEW_HITS = new Map();
-function allowPreviewHit(ip) {
-  const now = Date.now(), min = Math.floor(now / 60000);
-  if (PREVIEW_HITS.size > 4000) {
-    for (const [k, v] of PREVIEW_HITS) if (v.min < min - 1) PREVIEW_HITS.delete(k);
+const BURST_HITS = new Map();
+function allowBurst(bucket, ip, limit) {
+  const min = Math.floor(Date.now() / 60000);
+  if (BURST_HITS.size > 4000) {
+    for (const [k, v] of BURST_HITS) if (v.min < min - 1) BURST_HITS.delete(k);
   }
-  const key = String(ip || "unknown");
-  const cur = PREVIEW_HITS.get(key);
-  if (!cur || cur.min !== min) { PREVIEW_HITS.set(key, { min, n: 1 }); return true; }
-  if (cur.n >= 180) return false;
+  const key = bucket + ":" + String(ip || "unknown");
+  const cur = BURST_HITS.get(key);
+  if (!cur || cur.min !== min) { BURST_HITS.set(key, { min, n: 1 }); return true; }
+  if (cur.n >= limit) return false;
   cur.n++;
   return true;
+}
+function rateLimitedResp(origin, message = "Too many requests right now. Wait a minute and try again.") {
+  return withCors(json(429, { ok: false, error: "limit", message }, { "retry-after": "60" }), origin);
 }
 
 export const PLANS = {
@@ -2689,7 +2692,8 @@ const AI_CRAWLERS = [
   "CCBot", "Google-Extended", "Bytespider",
   "PerplexityBot", "Amazonbot", "Applebot-Extended",
   "Meta-ExternalAgent", "Meta-ExternalFetcher",
-  "Diffbot", "Omgilibot", "cohere-ai"
+  "Diffbot", "Omgilibot", "cohere-ai",
+  "AI2Bot", "ImagesiftBot", "YouBot", "Scrapy"
 ];
 function robotsTxt(origin) {
   const base = siteOrigin(origin);
@@ -3087,6 +3091,7 @@ async function routeRequest(req) {
   const adminRoute = route.startsWith("admin") ? route : (path === "/admin" || path.startsWith("/admin/") ? path.slice(1) : "");
 
   if ((method === "GET" || method === "HEAD") && (route.startsWith("site/") || path.startsWith("/api/site/"))) {
+    if (!allowBurst("site", clientIp(req), 90)) return rateLimitedResp(req.headers && req.headers.origin);
     const slug = decodeURIComponent((route || path.replace(/^\/api\//, "")).slice(5));
     const page = await serveSlug(slug, { method, headers: req.headers || {} }, req.origin);
     if (method === "HEAD" && page) {
@@ -3147,6 +3152,7 @@ async function routeRequest(req) {
 
   const cardHit = route.match(/^card\/([a-z0-9][a-z0-9-]{1,40})\.png$/);
   if (method === "GET" && cardHit) {
+    if (!allowBurst("card", clientIp(req), 40)) return rateLimitedResp(req.headers && req.headers.origin);
     const meta = await readJson("pages/" + cardHit[1] + ".json");
     const card = (meta && meta.card) || { title: cardHit[1], line: "Book a day", accent: "#D94B3D" };
     return pngResponse(cardPng(card));
@@ -3154,11 +3160,13 @@ async function routeRequest(req) {
 
   const qrHit = route.match(/^qr\/([a-z0-9][a-z0-9-]{1,40})\.png$/);
   if (method === "GET" && qrHit) {
+    if (!allowBurst("qr", clientIp(req), 40)) return rateLimitedResp(req.headers && req.headers.origin);
     const buf = await QRCode.toBuffer((origin || "") + "/" + qrHit[1], { type: "png", width: 320, margin: 1, errorCorrectionLevel: "M" });
     return pngResponse(buf);
   }
 
   if (method === "GET" && route === "slug") {
+    if (!allowBurst("slug", clientIp(req), 30)) return rateLimitedResp(req.headers && req.headers.origin);
     const name = String((req.query && req.query.get && req.query.get("name")) || "").trim().toLowerCase();
     const why = checkSlug(name);
     if (why) return withCors(json(200, { ok: true, available: false, message: why }), req.headers && req.headers.origin);
@@ -3681,7 +3689,7 @@ async function routeRequest(req) {
   }
 
   if (method === "POST" && route === "preview") {
-    if (!allowPreviewHit(clientIp(req))) return withCors(json(429, { ok: false, error: "limit", message: "Preview is refreshing too fast. Pause for a moment." }), req.headers && req.headers.origin);
+    if (!allowBurst("preview", clientIp(req), 60)) return rateLimitedResp(req.headers && req.headers.origin, "Preview is refreshing too fast. Pause for a moment.");
     if (!body || !body.cfg || typeof body.cfg !== "object" || Array.isArray(body.cfg)) {
       return withCors(json(400, { ok: false, error: "cfg" }), req.headers && req.headers.origin);
     }
@@ -3700,6 +3708,9 @@ async function routeRequest(req) {
     if (!account) return withCors(json(401, { ok: false, error: "auth", message: "Sign in with the parent account to download or open a full backup copy." }), req.headers && req.headers.origin);
     if (onBreak(account) || trialOver(account, 0)) {
       return withCors(json(402, { ok: false, error: "break", message: "Pick a plan in your parent account to download this website." }), req.headers && req.headers.origin);
+    }
+    if (await countKey(counterKey("rendersite", account.id, new Date().toISOString().slice(0, 13)), 40)) {
+      return rateLimitedResp(req.headers && req.headers.origin, "Too many backup exports this hour. Wait a little while and try again.");
     }
     if (!body || !body.cfg || typeof body.cfg !== "object" || Array.isArray(body.cfg)) {
       return withCors(json(400, { ok: false, error: "cfg" }), req.headers && req.headers.origin);
