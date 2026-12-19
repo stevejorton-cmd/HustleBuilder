@@ -9662,7 +9662,7 @@ const entryParams=new URLSearchParams(location.search);
 applySeasonCopy();
 function shouldOpenIntro(params){
   let parent=false;try{parent=!!(pubSession()&&pubSession().email);}catch(e){}
-  return !parent&&!["ask","draft","account","hosting","consent","build","jobs","gear"].some(k=>params.has(k))&&!introSeen();
+  return !parent&&!["ask","draft","account","hosting","consent","build","jobs","gear","edit"].some(k=>params.has(k))&&!introSeen();
 }
 if(shouldOpenIntro(entryParams)&&document.documentElement.classList.contains("hb-skip-parents"))openIntro();
 window.openIntro=openIntro;window.shouldOpenIntro=shouldOpenIntro;
@@ -9673,6 +9673,63 @@ const draftQ=startQ.get("draft");
 const cleanDraftQ=/^[a-z0-9]{8}$/i.test(String(draftQ||"").trim())?String(draftQ).trim().toLowerCase():"";
 const accountQ=startQ.get("account");
 const gearQ=startQ.get("gear");
+const rawEditQ=String(startQ.get("edit")||"").trim().toLowerCase();
+const cleanEditQ=/^[a-z0-9][a-z0-9-]{1,40}$/.test(rawEditQ)?rawEditQ:"";
+const rawJobsQ=String(startQ.get("jobs")||"").trim().toLowerCase();
+const cleanJobsSlugQ=/^[a-z0-9][a-z0-9-]{1,40}$/.test(rawJobsQ)?rawJobsQ:"";
+const rawActionQ=String(startQ.get("action")||"").trim().toLowerCase();
+const rawActionSlugQ=String(startQ.get("slug")||"").trim().toLowerCase();
+const cleanActionSlugQ=(rawActionQ==="pause"||rawActionQ==="resume")&&/^[a-z0-9][a-z0-9-]{1,40}$/.test(rawActionSlugQ)?rawActionSlugQ:"";
+async function handleEditSlugEntry(slug, initDone){
+  openAccountView();
+  const msg=$("#accountMsg");
+  if(msg)msg.textContent="Opening page to edit…";
+  try{await initDone;}catch(_){}
+  let data=null;
+  try{data=await pubApi("/api/account",{method:"GET",headers:{"X-HB-Optional-Auth":"1"}});}catch(_){}
+  if(!data||!data.ok){
+    await showAccount("Sign in with the parent email to edit this page.");
+    return;
+  }
+  familyBuilds=Array.isArray(data.builds)?data.builds:[];
+  if(typeof familySlugs!=="undefined")familySlugs=Array.isArray(data.sites)?data.sites.map(s=>String(s&&s.slug||"").trim().toLowerCase()).filter(Boolean):[];
+  if(typeof familySiteStatuses!=="undefined"){
+    familySiteStatuses={};
+    if(Array.isArray(data.sites))data.sites.forEach(s=>{if(s&&s.slug)familySiteStatuses[String(s.slug).trim().toLowerCase()]=s.status||"live";});
+  }
+  const site=(data.sites||[]).find(s=>String(s&&s.slug||"").trim().toLowerCase()===slug);
+  if(site&&site.buildCode){
+    try{history.replaceState({},"",location.pathname+"?build=1");}catch(_){}
+    await openKidBuild(site.buildCode,"build",0);
+    return;
+  }
+  try{history.replaceState({},"",location.pathname+"?account=1");}catch(_){}
+  await showAccount(site?"To edit this page from any device, publish it once more from the device it was built on.":"Could not find that page on this account.");
+}
+async function promptOwnerPauseAction(action, slug){
+  try{history.replaceState({},"",location.pathname+"?account=1");}catch(_){}
+  let data=null;
+  try{data=await pubApi("/api/account",{method:"GET",headers:{"X-HB-Optional-Auth":"1"}});}catch(_){}
+  if(!data||!data.ok)return;
+  const site=(data.sites||[]).find(s=>String(s&&s.slug||"").trim().toLowerCase()===slug);
+  if(!site)return;
+  const label=[site.kid,site.business].filter(Boolean).join(" · ")||slug;
+  const pausing=action==="pause";
+  if(pausing&&site.status==="paused"){await showAccount("That page is already paused.");return;}
+  if(!pausing&&site.status==="live"){await showAccount("That page is already live.");return;}
+  const yes=await confirmModal(
+    pausing
+      ?'<h3>Pause '+esc(label)+'?</h3><p class="small2">Neighbors will see a short note saying bookings are paused. You can turn it back on anytime.</p>'
+      :'<h3>Turn '+esc(label)+' back on?</h3><p class="small2">Neighbors will be able to view the page and request jobs again.</p>',
+    pausing?"Pause page":"Turn page back on"
+  );
+  if(!yes)return;
+  try{
+    const res=await pubApi(pausing?"/api/account/pause":"/api/account/resume",{body:{slug}});
+    if(!res.ok){await showAccount(res.message||"Could not change the page. Try again.");return;}
+    await showAccount(pausing?"The page is paused. Neighbors see a short note.":"The page is back on.");
+  }catch(_){await showAccount("Could not change the page. Check your connection and try again.");}
+}
 const pubInitPromise=(!askQ?initPublish():Promise.resolve());
 if(gearQ)pendingGearRequest={businessId:startQ.get("business")||""};
 let savedAskToken=""; try{savedAskToken=localStorage.getItem("hb-ask")||"";}catch(e){}
@@ -9710,17 +9767,20 @@ async function resumeConsent(kind){
 const consentQ=startQ.get("consent");
 if(consentQ==="paid"||consentQ==="cancel")resumeConsent(consentQ);
 else if(hostQ==="paid"||hostQ==="cancel")resumeHosting(hostQ);
+else if(cleanEditQ&&publishOrigin())handleEditSlugEntry(cleanEditQ,pubInitPromise);
 else if(accountQ||gearQ){
   if(accountQ)openAccountView();
   else{setMode("build");go(7);}
   const justSignedIn=startQ.get("signedin")==="1";
   if(justSignedIn){try{history.replaceState({},"",location.pathname+"?account=1");}catch(e){}}
-  showAccount(justSignedIn?"Signed in.":undefined);
+  const acctDone=showAccount(justSignedIn?"Signed in.":undefined);
+  if(accountQ&&cleanActionSlugQ)acctDone.then(()=>promptOwnerPauseAction(rawActionQ,cleanActionSlugQ));
   /* Scroll to top right away: body.account-view hides everything above
      #saveState, so window.scrollTo(0,0) keeps any locked-draft banner
      fully visible below the sticky header instead of clipping it. */
   if(accountQ)requestAnimationFrame(()=>window.scrollTo(0,0));
 }
+else if(cleanJobsSlugQ&&typeof showKidJobs==="function")showKidJobs(cleanJobsSlugQ);
 else if(startQ.get("jobs"))setMode("boss");
 else if(!askQ&&!cleanDraftQ)go(Number.isInteger(S.builderStep)?S.builderStep:0);
 refreshParentLink();
@@ -9728,7 +9788,7 @@ syncLiveUrlFields();
 paintExampleRates();
 shell.dataset.type=S.type;
 syncTypeCopy();
-const isParentsOnly=(location.pathname==="/parents")||(!document.documentElement.classList.contains("hb-skip-parents")&&!["ask","draft","account","hosting","consent","build","jobs","gear"].some(k=>startQ.has(k)));
+const isParentsOnly=(location.pathname==="/parents")||(!document.documentElement.classList.contains("hb-skip-parents")&&!["ask","draft","account","hosting","consent","build","jobs","gear","edit"].some(k=>startQ.has(k)));
 window.hbBootBuilderArt=function(){
   if(window.hbBootBuilderArt._done)return;
   window.hbBootBuilderArt._done=true;

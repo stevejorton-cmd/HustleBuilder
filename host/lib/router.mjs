@@ -1509,7 +1509,9 @@ function withCors(result, reqOrigin) {
     headers["access-control-allow-origin"] = allow;
     headers["access-control-allow-headers"] = "content-type, authorization, x-admin-secret";
     headers["access-control-allow-methods"] = "GET, POST, DELETE, OPTIONS";
-    headers.vary = "Origin";
+    const prevVary = String(headers.vary || headers.Vary || "");
+    delete headers.Vary;
+    headers.vary = prevVary ? (/\borigin\b/i.test(prevVary) ? prevVary : prevVary + ", Origin") : "Origin";
   }
   return { ...result, headers };
 }
@@ -2161,17 +2163,64 @@ function withBelt(pageHtml, slug) {
     : pageHtml + belt;
 }
 
+const OWNER_BAR_MARKER = 'id="hb-owner-bar"';
+function ownerBarBase(reqOrigin) {
+  try {
+    if (reqOrigin) return new URL(reqOrigin).origin;
+  } catch { /* fall back */ }
+  return "https://hustlebuilder.org";
+}
+async function viewerOwnsPage(meta, view) {
+  try {
+    if (!meta || !meta.accountId || !view || !view.headers) return false;
+    const headers = view.headers;
+    const viewer = (await accountByTokenValue(cookieValue(headers.cookie || headers.Cookie, SESSION_COOKIE)))
+      || (await accountByToken(headers.authorization || headers.Authorization));
+    return !!(viewer && viewer.id === meta.accountId);
+  } catch { return false; }
+}
+function ownerBarHtml(slug, status, reqOrigin) {
+  const base = ownerBarBase(reqOrigin);
+  const enc = encodeURIComponent(slug);
+  const paused = status === "paused";
+  const dot = paused ? "#f59e0b" : "#22c55e";
+  const label = paused ? "Owner · Paused" : "Owner · Live";
+  const pauseHref = base + "/?account=1&action=" + (paused ? "resume" : "pause") + "&slug=" + enc;
+  const pauseText = paused ? "Unpause page" : "Pause page";
+  const pill = "display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border-radius:999px;font:700 13px/1.1 system-ui,-apple-system,sans-serif;text-decoration:none;white-space:nowrap;";
+  return `<div id="hb-owner-bar" role="region" aria-label="Owner controls" style="position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:8px 14px;background:#16201C;color:#F7F4EE;border-bottom:2px solid #D94B3D;box-shadow:0 4px 16px rgba(0,0,0,.28);font:600 13px/1.2 system-ui,-apple-system,sans-serif;box-sizing:border-box">`
+    + `<span style="display:inline-flex;align-items:center;gap:7px;white-space:nowrap"><span aria-hidden="true" style="width:8px;height:8px;border-radius:999px;background:${dot};display:inline-block;flex:none"></span><span>${label}</span></span>`
+    + `<nav aria-label="Manage this page" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">`
+    + `<a href="${base}/?edit=${enc}" target="_top" style="${pill}background:#D94B3D;color:#FFFFFF;border:1px solid #D94B3D">Edit this page</a>`
+    + `<a href="${base}/?jobs=${enc}" target="_top" style="${pill}background:#24332C;color:#F7F4EE;border:1px solid #3C5046">Manage jobs</a>`
+    + `<a href="${pauseHref}" target="_top" style="${pill}background:#24332C;color:#F7F4EE;border:1px solid #3C5046">${pauseText}</a>`
+    + `<a href="${base}/?account=1" target="_top" style="${pill}background:transparent;color:#F7F4EE;border:1px solid #4A5F55">Back to account</a>`
+    + `</nav></div>`;
+}
+function withOwnerBar(pageHtml, slug, status, reqOrigin) {
+  if (typeof pageHtml !== "string" || pageHtml.includes(OWNER_BAR_MARKER)) return pageHtml;
+  const bar = ownerBarHtml(slug, status, reqOrigin);
+  const openBody = pageHtml.match(/<body\b[^>]*>/i);
+  if (openBody && typeof openBody.index === "number") {
+    const at = openBody.index + openBody[0].length;
+    return pageHtml.slice(0, at) + "\n" + bar + "\n" + pageHtml.slice(at);
+  }
+  return bar + "\n" + pageHtml;
+}
+
 async function serveSlug(slug, view, reqOrigin) {
-  const res = await serveSlugInner(slug, view);
+  const origin = await publicOrigin(reqOrigin);
+  const res = await serveSlugInner(slug, view, origin);
   if (res && res.headers && String(res.headers["content-type"] || "").includes("text/html")) {
-    const origin=await publicOrigin(reqOrigin);
-    res.headers = {...res.headers,"content-security-policy":"sandbox allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation; default-src 'none'; script-src 'unsafe-inline'; connect-src "+(origin?new URL(origin).origin+"/api/book":"'self'")+"; img-src "+(origin?new URL(origin).origin:"'self'")+" data: blob:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",'referrer-policy':'no-referrer'};
+    const prevVary = String(res.headers.vary || res.headers.Vary || "");
+    const vary = prevVary && !/\bcookie\b/i.test(prevVary) ? prevVary + ", Cookie" : (prevVary || "Cookie");
+    res.headers = {...res.headers,"vary":vary,"content-security-policy":"sandbox allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation; default-src 'none'; script-src 'unsafe-inline'; connect-src "+(origin?new URL(origin).origin+"/api/book":"'self'")+"; img-src "+(origin?new URL(origin).origin:"'self'")+" data: blob:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",'referrer-policy':'no-referrer'};
     if(slug === "taylor-demo") res.headers["content-security-policy"] = res.headers["content-security-policy"].replace(/connect-src [^;]+;/,"connect-src 'none';");
   }
   return res;
 }
 
-async function serveSlugInner(slug, view) {
+async function serveSlugInner(slug, view, origin) {
   const lower = String(slug || "").toLowerCase();
   if (lower === "privacy") return privacyPage();
   // Easy addresses to type or say: hustlebuilder.org/account and /login go
@@ -2191,7 +2240,11 @@ async function serveSlugInner(slug, view) {
     if (Date.parse(meta.until || "") > Date.now()) return redirect("/" + meta.to);
     return missingPage(slug, false);
   }
-  if (meta.status === "paused") return pausePage();
+  if (meta.status === "paused") {
+    const pausedRes = pausePage();
+    if (await viewerOwnsPage(meta, view)) pausedRes.body = withOwnerBar(pausedRes.body, slug, "paused", origin);
+    return pausedRes;
+  }
 
   if (meta.status !== "live") return missingPage(slug, false);
   const account = meta.accountId ? await readJson("accounts/" + meta.accountId + ".json") : null;
@@ -2202,8 +2255,12 @@ async function serveSlugInner(slug, view) {
   if (!page) return missingPage(slug, false);
   // The real page is the only response that gets the "Built with" belt,
   // added here at serve time so the stored page stays exactly as the
-  // family published it.
-  const res = html(200, withBelt(withSiteFavicon(withParentInquiry(page,slug)), slug));
+  // family published it. A signed-in owner of this exact page also sees
+  // a server-rendered owner bar (never sent to neighbors or non-owners,
+  // and keeping the sandbox CSP unchanged without allow-same-origin).
+  let bodyHtml = withBelt(withSiteFavicon(withParentInquiry(page,slug)), slug);
+  if (await viewerOwnsPage(meta, view)) bodyHtml = withOwnerBar(bodyHtml, slug, "live", origin);
+  const res = html(200, bodyHtml);
   // The response is settled; only now does the view count. noteView swallows
   // its own errors, and every other return above (break, pause, review,
   // missing, down, redirect) leaves the counter untouched.
