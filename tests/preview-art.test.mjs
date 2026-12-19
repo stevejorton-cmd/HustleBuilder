@@ -8,8 +8,9 @@ const code=source.slice(source.indexOf('const previewArtCache='),source.indexOf(
 function setup(fetch){
   const frame={srcdoc:''};
   class Reader { readAsDataURL(){this.result='data:image/webp;base64,TEST';this.onload();} }
-  const context=vm.createContext({URL,location:{href:'https://preview.test/',origin:'https://preview.test'},fetch,FileReader:Reader,frame,resolve:()=>({}),genSite:()=>'<img src="/assets/hustle/snow.webp"><a href="/assets/hustle/snow.webp">image</a>'});
+  const context=vm.createContext({URL,location:{href:'https://preview.test/',origin:'https://preview.test'},fetch,FileReader:Reader,frame,resolve:()=>({k:String(context.genSite())}),genSite:()=>'<img src="/assets/hustle/snow.webp"><a href="/assets/hustle/snow.webp">image</a>'});
   vm.runInContext(code,context);
+  context.renderSiteViaServer=async()=>({ok:true,html:context.genSite()});
   return {context,frame};
 }
 test('sandbox preview embeds same-origin artwork once and keeps non-image links intact',async()=>{
@@ -37,6 +38,7 @@ test('an older artwork response cannot replace a newer website preview',async()=
   let release;
   const {context,frame}=setup(()=>new Promise(done=>{release=()=>done({ok:false});}));
   const old=context.refresh();
+  await new Promise(r=>setTimeout(r,5));
   context.genSite=()=>'<h1>New business</h1>';
   await context.refresh();release();await old;
   assert.equal(frame.srcdoc,'<h1>New business</h1>');

@@ -1,30 +1,35 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const SITE_GEN_LINES = readFileSync(new URL("../host/lib/site-gen.mjs", import.meta.url), "utf8").split("\n");
 
 export function extractBuilderParts(src, fontData, fontCss = "") {
   const lines = src.split("\n");
-  const extractFn = (name) => {
-    const start = lines.findIndex((l) => new RegExp("^(async )?function " + name + "\\b").test(l));
+  const extractFnFrom = (pool, name) => {
+    const start = pool.findIndex((l) => new RegExp("^(async )?function " + name + "\\b").test(l));
     if (start < 0) return null;
     let depth = 0, begun = false;
-    for (let i = start; i < lines.length; i++) {
-      for (const ch of lines[i]) {
+    for (let i = start; i < pool.length; i++) {
+      for (const ch of pool[i]) {
         if (ch === "{") { depth++; begun = true; }
-        else if (ch === "}") { depth--; if (begun && depth === 0) return lines.slice(start, i + 1).join("\n"); }
+        else if (ch === "}") { depth--; if (begun && depth === 0) return pool.slice(start, i + 1).join("\n"); }
       }
     }
     return null;
   };
-  const extractConst = (name) => {
-    const start = lines.findIndex((l) => new RegExp("^(const|let|var) " + name + "\\b").test(l));
+  const extractConstFrom = (pool, name) => {
+    const start = pool.findIndex((l) => new RegExp("^(const|let|var) " + name + "\\b").test(l));
     if (start < 0) return null;
     let depth = 0, seen = false;
-    for (let i = start; i < lines.length; i++) {
-      for (const ch of lines[i]) { if ("{[(".includes(ch)) { depth++; seen = true; } if ("}])".includes(ch)) depth--; }
-      if (seen && depth <= 0 && /;\s*$/.test(lines[i])) return lines.slice(start, i + 1).join("\n");
-      if (!seen && /;\s*$/.test(lines[i])) return lines.slice(start, i + 1).join("\n");
+    for (let i = start; i < pool.length; i++) {
+      for (const ch of pool[i]) { if ("{[(".includes(ch)) { depth++; seen = true; } if ("}])".includes(ch)) depth--; }
+      if (seen && depth <= 0 && /;\s*$/.test(pool[i])) return pool.slice(start, i + 1).join("\n");
+      if (!seen && /;\s*$/.test(pool[i])) return pool.slice(start, i + 1).join("\n");
     }
     return null;
   };
+  const extractFn = (name) => extractFnFrom(lines, name) || extractFnFrom(SITE_GEN_LINES, name);
+  const extractConst = (name) => extractConstFrom(lines, name) || extractConstFrom(SITE_GEN_LINES, name);
   const consts = ["RIGS", "TAGS", "PET_ART", "FONT_META", "FONT_ORDER", "SITE_THEMES", "SPAL", "SVGH"];
   const fns = ["heroFitPx", "genSite", "normalizeBrandStyle", "brandArt", "bannerArt", "cineUrl", "sceneArt", "scene", "defHours", "esc", "fmtPrice", "priceNum", "cleanPrice", "petPortrait", "petFace", "petSrc", "petHeroPick", "petHero", "jobSrc", "schedSummary", "siteFontCss", "siteTheme", "themeCss", "dayCss", "typeInfo", "t12", "inboxValid", "house", "silTree", "siteMain"];
   let code = "";

@@ -4,7 +4,8 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {extractBuilderParts,demoCfg} from './site-fixture.mjs';
 const source=await readFile(new URL('../index.html',import.meta.url),'utf8');
-function part(a,b){const start=source.indexOf(a),end=source.indexOf(b,start+a.length);assert.ok(start>=0&&end>start,a);return source.slice(start,end);}
+const genSource=await readFile(new URL('../host/lib/site-gen.mjs',import.meta.url),'utf8');
+function part(a,b){const pool=source.includes(a)?source:genSource;const start=pool.indexOf(a),end=pool.indexOf(b,start+a.length);assert.ok(start>=0&&end>start,a);return pool.slice(start,end);}
 const deferred=()=>{let resolve;const promise=new Promise(done=>resolve=done);return {promise,resolve};};
 
 test('failed logout keeps authentication and consent; successful logout clears private views',async()=>{

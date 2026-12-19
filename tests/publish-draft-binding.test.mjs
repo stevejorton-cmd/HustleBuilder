@@ -32,6 +32,7 @@ function harness(options = {}) {
   const c = vm.createContext({
     S:{type:'lawn',first:'Alex',town:'Test Town',bizName:'Alex Lawn',tagline:'Clean edges',services:[{n:'Mow',p:'25'}],theme:'neighbor',palette:'forest',siteFont:'anton',siteUrl:'',venmo:''},
     privateViewEpoch:0,sessionEmail:'parent@example.test',draftTimer:0,
+    resolve:()=>({font:c.S.siteFont,biz:c.S.bizName}),
     $:el,localStorage:{getItem:key => values.get(key) ?? null,setItem:(key,value) => values.set(key,String(value)),removeItem:key => values.delete(key)},
     location:{href:''},Intl,clearTimeout(){},
     draftWriteAllowed:() => state.allowed,draftRecoveryNotice:() => state.notices.push('Draft is locked'),
@@ -86,8 +87,8 @@ test('first publish saves the exact draft to the cloud before sending its new co
   assert.ok(h.state.calls.indexOf(saved) < h.state.calls.indexOf(published));
   assert.equal(saved.body.code,''); assert.equal(saved.body.draft.siteFont,'anton');
   assert.equal(published.body.draftCode,'newcode1'); assert.equal(published.body.accent,'#245B45');
-  assert.equal(JSON.parse(published.body.html).font,saved.body.draft.siteFont);
-  assert.equal(JSON.parse(published.body.html).business,saved.body.draft.bizName);
+  assert.equal(published.body.cfg.font,saved.body.draft.siteFont);
+  assert.equal(published.body.cfg.biz,saved.body.draft.bizName);
   assert.deepEqual(h.state.records,[{slug:'alex-lawn',code:'newcode1'}]);
   assert.equal(h.state.localSaves,0,'publication requires the cloud branch of saveDraftChecked');
   assert.equal(h.el('#pubGo').disabled,false); assert.equal(h.state.published.length,1);

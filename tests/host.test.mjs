@@ -585,7 +585,7 @@ test("something else takes its name from the note, and email plus phone both sta
   assert.match(kept.html, /sms:\+14025550108/);
   assert.match(kept.html, /mailto:user2@example.com/);
   assert.equal(kept.html.includes("24025550108"), false);
-  const src = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const src = await readFile(new URL("../host/lib/site-gen.mjs", import.meta.url), "utf8");
   assert.match(src, /id="otherHint"/);
   assert.match(src, /For something else, write what you need/);
   assert.match(src, /otherOn\(\)&&!note/);
@@ -1086,10 +1086,12 @@ test("a plan purchase is recorded on the page the parent was buying", async () =
 test("the builder hides the phone unless the parent turns it on", async () => {
   const { readFile } = await import("fs/promises");
   const src = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const genSrc = await readFile(new URL("../host/lib/site-gen.mjs", import.meta.url), "utf8");
   assert.match(src, /showPhone:false/);
-  assert.match(src, /const publicPhone=false/);
+  assert.match(genSrc, /const publicPhone=false/);
   assert.equal(src.includes("mailto:${esc(c.email)}"), false);
-  assert.match(src, /href="#book">Open request form</);
+  assert.equal(genSrc.includes("mailto:${esc(c.email)}"), false);
+  assert.match(genSrc, /href="#book">Open request form</);
   assert.doesNotMatch(src, /mailto:bookings@hustlebuilder\.org/);
   assert.equal(src.includes("app.netlify.com"), false);
   assert.equal(src.includes("Manage deployments"), false);
@@ -1866,15 +1868,16 @@ test("a long hero word scales down so it fits a phone, and hyphenation is only t
   assert.equal(heroFitSize(() => 10, 306), 84);
   assert.equal(heroFitSize(() => 9999, 306), 15);
   const src = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(src, /function heroFitPx\(name, boxPx\)/);
-  assert.match(src, /function fitHero\(\)/);
-  assert.match(src, /function widest\(size\)/);
-  assert.match(src, /for\(var i=0;i<words\.length;i\+\+\)/);
+  const genSrc = await readFile(new URL("../host/lib/site-gen.mjs", import.meta.url), "utf8");
+  assert.match(genSrc, /function heroFitPx\(name, boxPx\)/);
+  assert.match(genSrc, /function fitHero\(\)/);
+  assert.match(genSrc, /function widest\(size\)/);
+  assert.match(genSrc, /for\(var i=0;i<words\.length;i\+\+\)/);
   const oldPage = stripParentContact(`<header class="hero"><h1>HANDSOME</h1></header><script>function fitHero(){var longest="";}</script></body>`);
   assert.match(oldPage, /function widest\(size\)/);
   assert.equal(stripParentContact(oldPage).match(/id="hb-hero-fit"/g).length, 1);
-  assert.match(src, /\.hero h1\{[^}]*overflow-wrap:anywhere;word-break:normal;hyphens:manual/);
-  assert.match(src, /hyphens","auto"/);
+  assert.match(genSrc, /\.hero h1\{[^}]*overflow-wrap:anywhere;word-break:normal;hyphens:manual/);
+  assert.match(genSrc, /hyphens","auto"/);
   assert.match(src, /for\(let size=minS-1;size>=8;size--\)/);
   const { breakWideWords } = extractNamedFns(src, ["breakWideWords"]);
   const thirty = "A".repeat(30);
@@ -1930,19 +1933,20 @@ test("a parent can confirm, finish, or cancel a booking from My jobs", async () 
   assert.match(home, /id="askCopy"/);
   assert.match(home, /id="fUrlHelp"/);
   assert.match(home, /fHelp\.hidden=/);
-  assert.match(home, /if\(!build\(false\)\)return/);
-  assert.match(home, /href="\/privacy">Privacy/);
-  assert.match(home, /href="\/terms">Terms/);
+  assert.match(await readFile(new URL("../host/lib/site-gen.mjs", import.meta.url), "utf8"), /if\(!build\(false\)\)return/);
+  const siteGen = await readFile(new URL("../host/lib/site-gen.mjs", import.meta.url), "utf8");
+  assert.match(siteGen, /href="\/privacy">Privacy/);
+  assert.match(siteGen, /href="\/terms">Terms/);
   assert.match(home, /parents-only/);
   assert.match(home, /location\.pathname==="\/parents"/);
-  assert.match(home, /What job do you need\?/);
+  assert.match(siteGen, /What job do you need\?/);
   assert.match(home, /Plans are one-time payments and never renew on their own\./);
   assert.match(home, /function applyPlanChrome\(me\)/);
   assert.match(home, /id="planStatus"/);
   assert.match(home, /Your site is good through /);
   assert.match(home, /const EXAMPLE_RATES=/);
   assert.match(home, /class="parents-link" href="\/parents"/);
-  assert.match(home, /overflow-wrap:break-word;word-break:normal/);
+  assert.match(siteGen, /overflow-wrap:break-word;word-break:normal/);
   assert.equal(email.includes("@"), true);
 });
 
@@ -3923,7 +3927,7 @@ test("created sites use the current slash favicon without rewriting saved family
   assert.equal(icon.headers["content-type"], "image/svg+xml");
   assert.equal(icon.body, await readFile(new URL("../favicon.svg", import.meta.url), "utf8"));
   assert.equal((await call("GET", "/api/site/favicon.svg")).body, icon.body);
-  const source = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const source = await readFile(new URL("../host/lib/site-gen.mjs", import.meta.url), "utf8");
   assert.match(source, /<title>\$\{esc\(c.biz\)\}[\s\S]*?<link rel="icon" href="https:\/\/hustlebuilder.org\/favicon.svg\?v=hustle-slashes-1"/);
   // Freshly generated pages already carry the icon. A custom family icon is retained too.
   const fresh = page("Fresh").replace("</head>", '<link rel="icon" href="https://hustlebuilder.org/favicon.svg?v=hustle-slashes-1"></head>');

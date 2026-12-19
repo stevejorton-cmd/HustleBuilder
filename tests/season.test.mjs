@@ -130,7 +130,7 @@ test("a new draft follows the season and a saved draft keeps its own type", () =
   assert.match(html, /Object\.assign\(defaults\(\),savedRaw/);
 });
 
-test("fall wording keeps snow strings for snow mode and hides the shovel starter", () => {
+test("fall wording keeps snow strings for snow mode and hides the shovel starter", async () => {
   const fall = seasonView("fall");
   const snow = seasonView("snow");
   assert.equal(fall.priceLead, "$9.99 for the season, never auto-renews.");
@@ -142,7 +142,7 @@ test("fall wording keeps snow strings for snow mode and hides the shovel starter
   assert.equal(snow.priceOffer, "Winter season, one-time, never auto-renews");
   assert.match(html, /Starter prices for yard cleanup\. Agree on the yard size and tasks/);
   assert.match(html, /Starter prices for yard cleanup and winter prep\. Agree on the yard size and tasks/);
-  assert.match(html, /Leaf cleanup, weeding, and seasonal yard work/);
+  assert.match(html + "\n" + await readFile(new URL("../host/lib/site-gen.mjs", import.meta.url), "utf8"), /Leaf cleanup, weeding, and seasonal yard work/);
   assert.match(html, /data-prep-snow/);
   const start = html.indexOf("function starterServices(");
   const end = html.indexOf("// Repair the old numeric-ceiling", start);

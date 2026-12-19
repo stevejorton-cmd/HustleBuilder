@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {extractBuilderParts, demoCfg} from './site-fixture.mjs';
 const source=await readFile(new URL('../index.html',import.meta.url),'utf8');
+const genSource=await readFile(new URL('../host/lib/site-gen.mjs',import.meta.url),'utf8');
 const {genSite}=extractBuilderParts(source);
 
 test('hosted customer pages offer one submit action and describe an unconfirmed request',()=>{
@@ -28,8 +29,8 @@ test('review action copies locally without sending to a generic inbox',()=>{
   const nodes={rvErr:{textContent:''},rvName:{value:'Casey'},rvText:{value:'Careful work'},rvStars:{value:'5'},rvOut:{value:''},rvOutWrap:{hidden:true},sendRvMail:{}};
   let copied='';
   const c=vm.createContext({C:{biz:'Taylor’s Pet Care'},$:id=>nodes[id],copyPlain:text=>{copied=text;}});
-  const start=source.indexOf('  function rvBuild(){'),end=source.indexOf('  var dock=',start);
-  vm.runInContext(source.slice(start,end),c);
+  const start=genSource.indexOf('  function rvBuild(){'),end=genSource.indexOf('  var dock=',start);
+  vm.runInContext(genSource.slice(start,end),c);
   nodes.sendRvMail.onclick();
   assert.match(copied,/Casey/);assert.match(copied,/Careful work/);
   assert.equal(nodes.rvOutWrap.hidden,false);

@@ -38,6 +38,7 @@ function setup(genSite){
     genSite
   });
   vm.runInContext(code, context);
+  context.renderSiteViaServer = async () => ({ ok: true, html: genSite() });
   return {context, frame, loads};
 }
 

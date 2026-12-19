@@ -17,6 +17,21 @@ import {agreedPrice,quoteAccepted,quoteStatus,parseQuote,parseMessage,operationI
 import {getGear,updateGearPreferences,recordGearCompletion,renameGearBusiness,deleteGearAccount,syncGearBusiness} from "./gear.mjs";
 import {coachingBucket,buildTrialCoachingMail} from "./trial-coaching.mjs";
 import {reconstructDraftFromPage} from "./recover-draft.mjs";
+import {renderSiteHtml,sanitizeSiteCfg} from "./site-gen.mjs";
+
+const PREVIEW_HITS = new Map();
+function allowPreviewHit(ip) {
+  const now = Date.now(), min = Math.floor(now / 60000);
+  if (PREVIEW_HITS.size > 4000) {
+    for (const [k, v] of PREVIEW_HITS) if (v.min < min - 1) PREVIEW_HITS.delete(k);
+  }
+  const key = String(ip || "unknown");
+  const cur = PREVIEW_HITS.get(key);
+  if (!cur || cur.min !== min) { PREVIEW_HITS.set(key, { min, n: 1 }); return true; }
+  if (cur.n >= 180) return false;
+  cur.n++;
+  return true;
+}
 
 export const PLANS = {
   season: { id: "season", amount: 999, label: "$9.99" },
@@ -3665,6 +3680,44 @@ async function routeRequest(req) {
     return withCors(json(200,{ok:true}),req.headers?.origin);
   }
 
+  if (method === "POST" && route === "preview") {
+    if (!allowPreviewHit(clientIp(req))) return withCors(json(429, { ok: false, error: "limit", message: "Preview is refreshing too fast. Pause for a moment." }), req.headers && req.headers.origin);
+    if (!body || !body.cfg || typeof body.cfg !== "object" || Array.isArray(body.cfg)) {
+      return withCors(json(400, { ok: false, error: "cfg" }), req.headers && req.headers.origin);
+    }
+    const safeCfg = sanitizeSiteCfg(body.cfg, { forcedPublish: null });
+    const rendered = renderSiteHtml(safeCfg);
+    return withCors({ status: 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, body: JSON.stringify({ ok: true, html: rendered }) }, req.headers && req.headers.origin);
+  }
+
+  if (method === "POST" && route === "render-site") {
+    let account = await me();
+    let kidSes = null;
+    if (!account) {
+      kidSes = await kidEditSessionFromRequest(req);
+      if (kidSes) account = kidSes.account;
+    }
+    if (!account) return withCors(json(401, { ok: false, error: "auth", message: "Sign in with the parent account to download or open a full backup copy." }), req.headers && req.headers.origin);
+    if (onBreak(account) || trialOver(account, 0)) {
+      return withCors(json(402, { ok: false, error: "break", message: "Pick a plan in your parent account to download this website." }), req.headers && req.headers.origin);
+    }
+    if (!body || !body.cfg || typeof body.cfg !== "object" || Array.isArray(body.cfg)) {
+      return withCors(json(400, { ok: false, error: "cfg" }), req.headers && req.headers.origin);
+    }
+    const safeCfg = sanitizeSiteCfg(body.cfg, { forcedPublish: null });
+    if (kidSes) {
+      safeCfg.email = "";
+      safeCfg.phone = kidSes.meta.phone ? String(kidSes.meta.phone) : "";
+      safeCfg.phoneDigits = kidSes.meta.showPhone ? safeCfg.phone.replace(/[^\d+]/g, "") : "";
+      safeCfg.showPhone = !!kidSes.meta.showPhone;
+      safeCfg.venmo = account.venmo || "";
+      safeCfg.phone2Digits = "";
+      safeCfg.email2 = "";
+    }
+    const rendered = renderSiteHtml(safeCfg);
+    return withCors({ status: 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }, body: JSON.stringify({ ok: true, html: rendered }) }, req.headers && req.headers.origin);
+  }
+
   if (method === "POST" && route === "publish") {
     const account = await me();
     if (!account || !account.emailVerifiedAt) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
@@ -3673,7 +3726,11 @@ async function routeRequest(req) {
     const slug = String(body.slug || account.slug || "").trim().toLowerCase();
     const slugErr = checkSlug(slug);
     if (slugErr) return withCors(json(400, { ok: false, error: "slug", message: slugErr }), req.headers && req.headers.origin);
-    const htmlIn = String(body.html || "");
+    const indexableEarly = body.indexable === true;
+    const baseOrigin = siteOrigin(origin);
+    const htmlIn = body.cfg && typeof body.cfg === "object" && !Array.isArray(body.cfg)
+      ? renderSiteHtml(sanitizeSiteCfg(body.cfg, { forcedPublish: { slug, book: baseOrigin + "/api/book", indexable: indexableEarly, url: baseOrigin + "/" + slug, image: baseOrigin + "/api/card/" + slug + ".png" } }))
+      : String(body.html || "");
     const shape = pageOk(htmlIn);
     if (shape) return withCors(json(400, { ok: false, error: "page", message: shape }), req.headers && req.headers.origin);
     const words = checkPage(htmlIn);
@@ -4943,11 +5000,26 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     rec.pageSlug = slug;
     meta.draftCode = code;
     let pageUpdated = false;
-    if (body.updatePage === true && body.html) {
+    if (body.updatePage === true && (body.html || (body.cfg && typeof body.cfg === "object" && !Array.isArray(body.cfg)))) {
       if (onBreak(account) || trialOver(account, 0)) {
         return withCors(json(402, { ok: false, error: "break", message: "Ask your parent to renew the plan before updating the live page." }), req.headers && req.headers.origin);
       }
-      const htmlIn = String(body.html || "");
+      const kidBase = siteOrigin(origin);
+      let htmlIn;
+      if (body.cfg && typeof body.cfg === "object" && !Array.isArray(body.cfg)) {
+        const safeCfg = sanitizeSiteCfg(body.cfg, { forcedPublish: { slug, book: kidBase + "/api/book", indexable: !!meta.indexable, url: kidBase + "/" + slug, image: kidBase + "/api/card/" + slug + ".png" } });
+        safeCfg.email = "";
+        safeCfg.phone = meta.phone ? String(meta.phone) : "";
+        safeCfg.phoneDigits = meta.showPhone ? safeCfg.phone.replace(/[^\d+]/g, "") : "";
+        safeCfg.showPhone = !!meta.showPhone;
+        safeCfg.venmo = account.venmo || "";
+        safeCfg.publicUrl = kidBase + "/" + slug;
+        safeCfg.phone2Digits = "";
+        safeCfg.email2 = "";
+        htmlIn = renderSiteHtml(safeCfg);
+      } else {
+        htmlIn = String(body.html || "");
+      }
       const shape = pageOk(htmlIn);
       if (shape) return withCors(json(400, { ok: false, error: "page", message: shape }), req.headers && req.headers.origin);
       const words = checkPage(htmlIn);
@@ -5558,6 +5630,7 @@ const STATIC_GET_PATHS = new Set([
 
 function isStorageFreeRequest(req, method, pathname) {
   if (method === "OPTIONS") return true;
+  if (method === "POST" && pathname === "/api/preview") return true;
   if (method !== "GET") return false;
   if (STATIC_GET_PATHS.has(pathname) || STATIC_GET_PATHS.has(pathname.toLowerCase()) || /^\/api\/qr\/[a-z0-9][a-z0-9-]{1,40}\.png$/.test(pathname)) return true;
   if (pathname !== "/api/me" && pathname !== "/api/account") return false;
