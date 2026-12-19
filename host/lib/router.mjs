@@ -3085,6 +3085,31 @@ async function routeRequest(req) {
     return withCors(json(200, { ok: true, code: draftGet[1], draft: rec.draft, updatedAt: rec.updatedAt, pageSlug: rec.pageSlug || "" }), req.headers && req.headers.origin);
   }
 
+  const draftDel = route.match(/^draft\/([a-z0-9]{8})$/);
+  if (method === "DELETE" && draftDel) {
+    const account = await me();
+    if (!account) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    const code = draftDel[1];
+    const rec = await readJson("drafts/" + code + ".json");
+    const inBuilds = !!(account.builds && account.builds[code]);
+    if (!rec && !inBuilds) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    if (rec && !draftOwnedBy(rec, account, code)) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    const linkedSlug = String((rec && rec.pageSlug) || (account.builds && account.builds[code] && account.builds[code].slug) || "");
+    if (linkedSlug && slugsOf(account).includes(linkedSlug)) {
+      const meta = await readJson("pages/" + linkedSlug + ".json");
+      if (meta && meta.status !== "offline") {
+        return withCors(json(409, { ok: false, error: "published", message: "This build has a live page. Take the page offline first before removing it." }), req.headers && req.headers.origin);
+      }
+    }
+    const s = await store();
+    if (rec) await s.del("drafts/" + code + ".json");
+    await s.del("draftby/" + account.id + "/" + code);
+    if (account.builds && account.builds[code]) delete account.builds[code];
+    if (account.draftCode === code) account.draftCode = "";
+    await saveAccount(account);
+    return withCors(json(200, { ok: true, code }), req.headers && req.headers.origin);
+  }
+
   const bookingGet=route.match(/^(?:booking|cancel)\/([a-f0-9]{20,80})(\/calendar\.ics)?$/i);
   if(method==="GET"&&bookingGet){
     const hit=await customerBooking(bookingGet[1]);

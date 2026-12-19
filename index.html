@@ -8972,6 +8972,52 @@ async function openBuild(code){
   renderKidBar();
   toast("Switched to "+buildLabelOf(S)+".");
 }
+function dropLocalBuild(code){
+  try{const all=localDrafts();if(all&&Object.prototype.hasOwnProperty.call(all,code)){delete all[code];localStorage.setItem("hb-local-drafts",JSON.stringify(all));}}catch(e){}
+  try{const list=JSON.parse(localStorage.getItem("hb-builds")||"[]");if(Array.isArray(list))localStorage.setItem("hb-builds",JSON.stringify(list.filter(x=>x&&x.code!==code)));}catch(e){}
+  try{if(typeof bossKeyFor==="function")localStorage.removeItem(bossKeyFor(code));}catch(e){}
+  try{if(localStorage.getItem("hb-draft")===code)localStorage.removeItem("hb-draft");}catch(e){}
+  if(typeof familyBuilds!=="undefined"&&Array.isArray(familyBuilds))familyBuilds=familyBuilds.filter(b=>b&&b.code!==code);
+}
+async function removeBuild(entry, btn){
+  if(!entry||!entry.code)return;
+  if(entry.slug){toast("Take this live page offline first before removing its build.");return;}
+  if(btn&&btn.dataset.arm!=="1"){
+    btn.dataset.arm="1";btn.textContent="Tap again to remove";btn.classList.add("danger");
+    clearTimeout(btn._armTimer);btn._armTimer=setTimeout(()=>{if(btn.isConnected){btn.dataset.arm="";btn.textContent="Remove";btn.classList.remove("danger");}},4000);
+    return;
+  }
+  if(btn){clearTimeout(btn._armTimer);btn.disabled=true;btn.textContent="Removing…";}
+  const code=entry.code;
+  const signedIn=!!((typeof sessionEmail!=="undefined"&&sessionEmail)||(typeof pubSession==="function"&&pubSession()&&pubSession().email));
+  if(entry.remote&&signedIn&&publishOrigin()){
+    try{
+      const res=await pubApi("/api/draft/"+encodeURIComponent(code),{method:"DELETE"});
+      if(!res.ok&&res.httpStatus!==404){
+        toast(res.message||"Could not remove that draft. Try again.");
+        if(btn){btn.disabled=false;btn.dataset.arm="";btn.textContent="Remove";btn.classList.remove("danger");}
+        return;
+      }
+    }catch(e){
+      toast("Could not reach the server. Check your connection and try again.");
+      if(btn){btn.disabled=false;btn.dataset.arm="";btn.textContent="Remove";btn.classList.remove("danger");}
+      return;
+    }
+  }
+  const wasCurrent=code===currentDraftCode();
+  dropLocalBuild(code);
+  if(wasCurrent){
+    clearBuildLeftovers();
+    try{localStorage.removeItem("hb-draft");}catch(e){}
+    if(typeof fresh==="function")applyDraft(fresh());
+    else if(typeof hydrateDraft==="function")hydrateDraft(null);
+    draftDirty=false;
+    savedRaw=JSON.parse(JSON.stringify(S));
+  }
+  renderBuildsBox();
+  renderKidBar();
+  toast("Draft removed.");
+}
 function renderBuildsBox(){
   const box=$("#buildsBox"); if(!box)return;
   noteCurrentBuild();
@@ -9003,6 +9049,11 @@ function renderBuildsBox(){
         const edit=document.createElement("button"); edit.type="button"; edit.className="btn ghost"; edit.textContent="Edit website"; edit.style.marginLeft="6px";
         edit.onclick=()=>openKidBuild(entry.code,"build");
         row.appendChild(edit);
+      }
+      if(!entry.slug){
+        const rm=document.createElement("button"); rm.type="button"; rm.className="btn outline"; rm.textContent="Remove"; rm.style.marginLeft="6px"; rm.dataset.removeBuild=entry.code;
+        rm.onclick=()=>removeBuild(entry,rm);
+        row.appendChild(rm);
       }
       wrap.appendChild(row);
     });
