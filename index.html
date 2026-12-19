@@ -899,12 +899,32 @@ html.hb-skip-parents #forParents,#forParents[hidden]{display:none}
 #forParents summary{font-weight:700;font-size:16px;cursor:pointer;min-height:28px;color:#16201C}
 #forParents details p{margin:10px 0 2px;color:#4D5C54}
 #forParents .parents-demo h2{margin-top:0;font-size:20px}
-.parents-example{background:#FFFFFF;color:#16201C;border:1px solid #E3DFD6;border-radius:22px;padding:18px 20px 22px;margin-top:10px;overflow:hidden;box-shadow:0 18px 42px -16px rgba(22,32,28,.16)}
-.parents-example-photo{display:block;height:auto;max-height:280px;width:calc(100% + 40px);max-width:none;margin:-18px -20px 18px;aspect-ratio:16/10;object-fit:cover;object-position:center 42%}
-.parents-example b{display:block;font-size:24px;font-weight:800;line-height:1.15;letter-spacing:-.02em;margin-bottom:4px;color:#16201C}
-.parents-example p{color:#53625A;margin:4px 0;font-size:15.5px}
-.parents-preview-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:14px;padding:10px 20px;background:#245B45;color:#FFFFFF;font-weight:700;font-size:15.5px;border:0;border-radius:12px;cursor:pointer;box-shadow:0 8px 18px -6px rgba(36,91,69,.45);transition:background .15s,transform .12s}
+.parents-example{background:#20262C;color:#F6F4EF;border:1px solid #303942;border-radius:22px;padding:0;margin-top:10px;overflow:hidden;box-shadow:0 24px 56px -18px rgba(15,23,20,.38)}
+.parents-example-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#161B20;border-bottom:1px solid rgba(255,255,255,.08)}
+.parents-example-dots{display:inline-flex;gap:5px;flex:none}
+.parents-example-dots i{width:9px;height:9px;border-radius:999px;background:rgba(255,255,255,.22);display:block}
+.parents-example-url{flex:1;min-width:0;text-align:center;font-size:12px;font-weight:600;color:#B8C2CC;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.parents-example-hero{position:relative;overflow:hidden;background:#20262C}
+.parents-example-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center 46%}
+.parents-example-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(32,38,44,.04) 0%,rgba(32,38,44,.12) 48%,rgba(32,38,44,.86) 84%,#20262C 100%);pointer-events:none}
+.parents-example-body{position:relative;margin-top:-44px;padding:0 22px 20px}
+.parents-example b#parentsExampleName{display:block;font-size:clamp(28px,3.2vw,36px);font-weight:800;line-height:1.05;letter-spacing:-.028em;margin:0 0 10px;color:#FFFFFF;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+.parents-example .parents-example-tag{margin:0 0 16px;padding-left:12px;border-left:3.5px solid #D94B3D;font-size:15px;font-weight:500;line-height:1.35;color:#E2E6EA}
+.parents-example-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:#D94B3D;color:#FFFFFF;font-family:Barlow,system-ui,sans-serif;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 10px 24px -8px rgba(217,75,61,.6);transition:filter .15s,transform .12s}
+.parents-example-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.parents-example-pills{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px}
+.parents-example-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#2C3640;border:1px solid rgba(255,255,255,.11);font-size:12.5px;font-weight:600;color:#E8ECEF}
+.parents-example-pill::before{content:"";width:6px;height:6px;border-radius:999px;background:#D94B3D;flex:none}
+.parents-example-rates-head{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9BA7B4;margin:0 0 8px}
+.parents-example-rates{display:grid;gap:8px;margin:0}
+.parents-example-rate{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:12px;background:#2C3640;border:1px solid rgba(255,255,255,.1)}
+.parents-example-rate span{font-size:14.5px;font-weight:700;color:#F6F4EF}
+.parents-example-rate strong{font-size:18px;font-weight:800;color:#FF7B6E;font-variant-numeric:tabular-nums;white-space:nowrap}
+.parents-demo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:14px}
+.parents-preview-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;background:#245B45;color:#FFFFFF;font-weight:700;font-size:15.5px;border:0;border-radius:12px;cursor:pointer;box-shadow:0 8px 18px -6px rgba(36,91,69,.45);transition:background .15s,transform .12s}
 .parents-preview-link:hover{background:#1D4A38;transform:translateY(-1px)}
+.parents-demo-live{font-weight:700;font-size:15px;color:#245B45;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.parents-demo-live:hover{color:#163B2C}
 #parentsKid{margin-top:20px;background:#FFFFFF;color:#16201C;border:1.5px solid #D5D0C5;box-shadow:0 4px 12px -4px rgba(22,32,28,.08)}
 #parentsKid:hover{background:#F0EDE6}
 html.parents-only .shell,html.parents-only header.top,html.parents-only .nav,html.parents-only #boss,html.parents-only #flyers,html.parents-only #intro,html.parents-only #offlineNote,html.parents-only #kidBar,html.parents-only #editingBar{display:none !important}
@@ -1057,13 +1077,33 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
     </ol>
     </div>
 </div><div class="parents-demo">    <h2>A website they can make their own</h2>
-    <article class="parents-example"><img class="parents-example-photo" src="/assets/refresh/prep.webp" alt="Rake and leaf bag ready for a neighborhood yard cleanup" width="1280" height="720">
-      <b id="parentsExampleName">Taylor's Yard Cleanup</b>
-      <p id="parentsExampleTown">Elkhorn</p>
-      <p data-example-line>Yard cleanup, small · $15</p>
-      <p data-example-line>Leaf raking · $15</p>
-      <button type="button" class="parents-preview-link" onclick="hbCloseParents(false)">Make a website like this</button>
+    <article class="parents-example" aria-label="Example neighbor website preview">
+      <div class="parents-example-bar" aria-hidden="true">
+        <span class="parents-example-dots"><i></i><i></i><i></i></span>
+        <span class="parents-example-url" id="parentsExampleUrl">hustlebuilder.org/taylor</span>
+      </div>
+      <div class="parents-example-hero">
+        <img class="parents-example-photo" src="/assets/refresh/prep.webp" alt="Rake and leaf bag ready for a neighborhood yard cleanup" width="1280" height="720">
+      </div>
+      <div class="parents-example-body">
+        <b id="parentsExampleName">Taylor's Yard Cleanup</b>
+        <p class="parents-example-tag" id="parentsExampleTag">Leaves raked. Dead plants cleared.</p>
+        <button type="button" class="parents-example-cta" onclick="hbCloseParents(false)">Request a job</button>
+        <div class="parents-example-pills">
+          <span class="parents-example-pill" id="parentsExampleTown">Elkhorn</span>
+          <span class="parents-example-pill">Parent-backed. Every job confirmed.</span>
+        </div>
+        <p class="parents-example-rates-head">Rates</p>
+        <div class="parents-example-rates">
+          <div class="parents-example-rate" data-example-pair><span>Yard cleanup, small</span><strong>$15</strong></div>
+          <div class="parents-example-rate" data-example-pair><span>Leaf raking</span><strong>$15</strong></div>
+        </div>
+      </div>
     </article>
+    <div class="parents-demo-actions">
+      <button type="button" class="parents-preview-link" onclick="hbCloseParents(false)">Make a website like this</button>
+      <a class="parents-demo-live" href="/taylor-demo">Try the live demo →</a>
+    </div>
 </div></div>
     <h2>Kept small on purpose</h2>
     <ul>
@@ -9012,6 +9052,8 @@ function applySeasonCopy(){
   view.rates.forEach(rate=>EXAMPLE_RATES.push({n:rate.n,p:rate.p}));
   const name=$("#parentsExampleName"); if(name)name.textContent=view.parentsBiz;
   const town=$("#parentsExampleTown"); if(town)town.textContent=view.parentsTown;
+  const pTag=$("#parentsExampleTag"); if(pTag&&view.tagline)pTag.textContent=view.tagline;
+  const pUrl=$("#parentsExampleUrl"); if(pUrl)pUrl.textContent="hustlebuilder.org/"+(String(view.parentsBiz||"taylor").toLowerCase().split(/[^a-z0-9]+/)[0]||"taylor");
   const pPhoto=document.querySelector(".parents-example-photo");
   if(pPhoto){
     if(view.sampleType==="snow"){pPhoto.src="/assets/scenes/dusk-snow.jpg";pPhoto.alt="Snow shovel ready on a snowy neighborhood driveway at sunset";}
@@ -9054,6 +9096,12 @@ function paintExampleRates(){
   });
   document.querySelectorAll("[data-example-line]").forEach((line,i)=>{
     const rate=EXAMPLE_RATES[i]; if(rate)line.textContent=rate.n+" · $"+rate.p;
+  });
+  document.querySelectorAll("[data-example-pair]").forEach((row,i)=>{
+    const rate=EXAMPLE_RATES[i]; if(!rate)return;
+    const nm=row.querySelector("span"), pr=row.querySelector("strong");
+    if(nm)nm.textContent=rate.n;
+    if(pr)pr.textContent="$"+rate.p;
   });
 }
 /* Examples stay local and never change the child's draft or contact Venmo. */
