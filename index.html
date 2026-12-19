@@ -7882,26 +7882,26 @@ async function showAccount(message){
        flyers, and jobs, from any device the parent is signed in on. */
     const kidActions=document.createElement("div"); kidActions.className="mbtns kid-actions";
     const kidBtn=(label,fn,primary)=>{const b=document.createElement("button");b.type="button";b.className=primary?"btn":"btn ghost";b.textContent=label;b.onclick=async()=>{b.disabled=true;try{await fn();}finally{b.disabled=false;}};return b;};
-    if(site.buildCode){
-      kidActions.appendChild(kidBtn("Edit website",()=>openKidBuild(site.buildCode,"build"),true));
-      kidActions.appendChild(kidBtn("Flyers",()=>openKidBuild(site.buildCode,"flyers")));
+    const canEditSite=site.status!=="down";
+    if(canEditSite){
+      kidActions.appendChild(kidBtn("Edit website",()=>openSiteBuild(site,"build"),true));
+      kidActions.appendChild(kidBtn("Flyers",()=>openSiteBuild(site,"flyers")));
     }
     kidActions.appendChild(kidBtn("Jobs",()=>showKidJobs(site.slug)));
     const st=document.createElement("p"); st.className="acct-meta"; st.textContent=statusWord(site.status)+" · "+accountWords(site); card.appendChild(st);
     if(site.url){const a=document.createElement("a"); a.className="link acct-url"; a.href=site.url; a.target="_blank"; a.rel="noopener"; a.textContent=site.url; card.appendChild(a);}
     card.appendChild(kidActions);
-    if(site.buildCode){
+    if(canEditSite){
       const quickEdit=document.createElement("div"); quickEdit.className="kid-quick-edit"; quickEdit.setAttribute("role","group"); quickEdit.setAttribute("aria-label","Quick edit "+(site.kid||site.business||site.slug));
       const qLbl=document.createElement("span"); qLbl.className="kid-quick-lbl"; qLbl.textContent="Quick edit:";
       quickEdit.appendChild(qLbl);
       [["Prices",2],["Schedule",3],["Services",0],["Photo",6],["Name",1],["Style",5]].forEach(([label,targetStep])=>{
         const qb=document.createElement("button"); qb.type="button"; qb.className="kid-quick-btn"; qb.textContent=label;
-        qb.onclick=async()=>{qb.disabled=true;try{await openKidBuild(site.buildCode,"build",targetStep);}finally{qb.disabled=false;}};
+        qb.onclick=async()=>{qb.disabled=true;try{await openSiteBuild(site,"build",targetStep);}finally{qb.disabled=false;}};
         quickEdit.appendChild(qb);
       });
       card.appendChild(quickEdit);
     }
-    if(!site.buildCode){const note=document.createElement("p");note.className="small2";note.textContent="To edit this website or print its flyers here, publish it once more from the device it was built on. After that it opens from any device.";card.appendChild(note);}
     if(site.receipts&&site.receipts.length){
       const r=document.createElement("p"); r.className="acct-subhead"; r.textContent="Receipts"; card.appendChild(r);
       site.receipts.forEach(item=>{
@@ -8961,6 +8961,31 @@ async function startNewPage(){
   go(0);
   toast("New blank page started.");
 }
+async function openSiteBuild(site,mode,targetStep){
+  if(!site)return;
+  if(site.buildCode){await openKidBuild(site.buildCode,mode,targetStep);return;}
+  const msg=$("#accountMsg");
+  if(msg)msg.textContent="Opening editable copy of this page…";
+  try{
+    const res=await pubApi("/api/account/recover-build",{body:{slug:site.slug}});
+    if(!res||!res.ok||!res.code){
+      const err=(res&&res.message)||"Could not open this page for editing right now. Try again.";
+      if(msg)msg.textContent=err;
+      if(typeof toast==="function")toast(err);
+      return;
+    }
+    site.buildCode=res.code;
+    if(typeof familyBuilds!=="undefined"&&Array.isArray(familyBuilds)&&!familyBuilds.some(b=>b&&b.code===res.code)){
+      familyBuilds.unshift({code:res.code,first:site.kid||"",business:site.business||"",slug:site.slug,updatedAt:res.updatedAt||new Date().toISOString()});
+    }
+    if(typeof toast==="function"&&res.recovered)toast("Loaded from your saved page — ready to edit!");
+    await openKidBuild(res.code,mode,targetStep);
+  }catch(_){
+    const err="Could not reach the server. Check your connection and try again.";
+    if(msg)msg.textContent=err;
+    if(typeof toast==="function")toast(err);
+  }
+}
 async function openKidBuild(code,mode,targetStep){
   const switched=code!==currentDraftCode();
   if(switched){
@@ -9027,6 +9052,7 @@ async function openBuild(code){
   noteCurrentBuild();
   if(typeof pointPublishFieldsAtThisBuild==="function")pointPublishFieldsAtThisBuild([]);
   await initPublish();
+  if(!draftDirty&&typeof liveBaseSig!=="undefined"){liveBaseSig=livePayloadSig();liveBaseCode=code;}
   const acctScreen=$("#accountScreen");
   if(acctScreen&&!acctScreen.hidden)showAccount();
   if(document.body.classList.contains("flyers-on")){syncLiveUrlFields();renderFlyerChips();refreshFlyers();}
@@ -9698,13 +9724,13 @@ async function handleEditSlugEntry(slug, initDone){
     if(Array.isArray(data.sites))data.sites.forEach(s=>{if(s&&s.slug)familySiteStatuses[String(s.slug).trim().toLowerCase()]=s.status||"live";});
   }
   const site=(data.sites||[]).find(s=>String(s&&s.slug||"").trim().toLowerCase()===slug);
-  if(site&&site.buildCode){
+  if(site&&site.status!=="down"){
     try{history.replaceState({},"",location.pathname+"?build=1");}catch(_){}
-    await openKidBuild(site.buildCode,"build",0);
+    await openSiteBuild(site,"build",0);
     return;
   }
   try{history.replaceState({},"",location.pathname+"?account=1");}catch(_){}
-  await showAccount(site?"To edit this page from any device, publish it once more from the device it was built on.":"Could not find that page on this account.");
+  await showAccount(site?"This page cannot be edited right now.":"Could not find that page on this account.");
 }
 async function promptOwnerPauseAction(action, slug){
   try{history.replaceState({},"",location.pathname+"?account=1");}catch(_){}

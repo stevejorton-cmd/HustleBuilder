@@ -16,6 +16,7 @@ import {recurrenceHint,recurrencePlan} from "./recurrence.mjs";
 import {agreedPrice,quoteAccepted,quoteStatus,parseQuote,parseMessage,operationId,quoteMarkup,threadMarkup,money} from "./neighbor.mjs";
 import {getGear,updateGearPreferences,recordGearCompletion,renameGearBusiness,deleteGearAccount,syncGearBusiness} from "./gear.mjs";
 import {coachingBucket,buildTrialCoachingMail} from "./trial-coaching.mjs";
+import {reconstructDraftFromPage} from "./recover-draft.mjs";
 
 export const PLANS = {
   season: { id: "season", amount: 999, label: "$9.99" },
@@ -4791,6 +4792,60 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     }
     await writeJson("pages/" + slug + ".json", meta);
     return withCors(json(200, { ok: true, slug, status: meta.status }), req.headers && req.headers.origin);
+  }
+
+  if (method === "POST" && route === "account/recover-build") {
+    const account = await me();
+    if (!account) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    const slug = String(body.slug || "").trim().toLowerCase();
+    if (!slug || !slugsOf(account).includes(slug)) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    const meta = await readJson("pages/" + slug + ".json");
+    if (!meta || meta.accountId !== account.id) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    if (meta.status === "down") return withCors(json(403, { ok: false, error: "down", message: "This page was taken down and cannot be reopened." }), req.headers && req.headers.origin);
+    const builds = await familyBuilds(account);
+    const existingCode = String(meta.draftCode || "").trim().toLowerCase();
+    if (/^[a-z0-9]{8}$/.test(existingCode)) {
+      const existingRec = await readJson("drafts/" + existingCode + ".json");
+      if (existingRec && draftOwnedBy(existingRec, account, existingCode)) {
+        return withCors(json(200, { ok: true, code: existingCode, slug, recovered: false, updatedAt: existingRec.updatedAt || "" }), req.headers && req.headers.origin);
+      }
+    }
+    const linked = builds.list.find((b) => b && b.slug === slug && /^[a-z0-9]{8}$/.test(String(b.code || "")));
+    if (linked) {
+      const linkedRec = await readJson("drafts/" + linked.code + ".json");
+      if (linkedRec && draftOwnedBy(linkedRec, account, linked.code)) {
+        return withCors(json(200, { ok: true, code: linked.code, slug, recovered: false, updatedAt: linkedRec.updatedAt || "" }), req.headers && req.headers.origin);
+      }
+    }
+    const rawHtml = (await (await store()).get("pages/" + slug + ".html")) || "";
+    const rebuilt = reconstructDraftFromPage(rawHtml, meta, slug, origin, account.venmo || "");
+    let packed = clipDraft(rebuilt);
+    if (packed && packed.error) {
+      packed = clipDraft({ ...rebuilt, proof: [] });
+    }
+    if (!packed || packed.error) {
+      return withCors(json(500, { ok: false, error: "draft", message: "Could not rebuild an editable copy of this page." }), req.headers && req.headers.origin);
+    }
+    const code = draftCode();
+    const now = new Date().toISOString();
+    const rec = {
+      createdAt: now,
+      updatedAt: now,
+      accountId: account.id,
+      pageSlug: slug,
+      recoveredFromPage: true,
+      draft: packed.draft,
+    };
+    meta.draftCode = code;
+    account.draftCode = code;
+    noteBuild(account, code, packed.draft, { slug, at: now });
+    await saveAccount(account);
+    await writeJson("pages/" + slug + ".json", meta);
+    await ownerIndexSince();
+    await (await store()).put("draftby/" + account.id + "/" + code, String(Date.now()));
+    await (await store()).put("draftacct/" + account.id, code);
+    await writeJson("drafts/" + code + ".json", rec);
+    return withCors(json(200, { ok: true, code, slug, recovered: true, updatedAt: now }), req.headers && req.headers.origin);
   }
 
   const receiptGet = route.match(/^receipt\/([a-z0-9-]{6,80})$/i);
