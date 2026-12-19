@@ -163,7 +163,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --focus:#6FB0FF; --danger:#FF948A; --stage:#1B2127;
   --shadow:0 14px 36px -14px rgba(0,0,0,.52); --shadow-sm:0 4px 14px -4px rgba(0,0,0,.32);
 }
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:calc(84px + env(safe-area-inset-top,0px))}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 body.modal-open{overflow:hidden}
@@ -389,7 +389,7 @@ img.scene{object-fit:cover;object-position:60% 45%;display:block}
   .stage,.shell.sheet .stage{display:flex;position:sticky;inset:auto;top:62px;height:calc(100vh - 62px);flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:1;border-left:1px solid var(--line);
     background:radial-gradient(ellipse at 50% 24%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 62%),var(--stage)}
   .stage .bar{display:none}
-  .phone{flex:none;width:372px;height:min(748px,calc(100vh - 172px));border:10px solid #13171C;border-radius:44px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 36px 80px -16px rgba(0,0,0,.58)}
+  .phone{flex:none;width:372px;height:min(748px,calc(100vh - 138px));border:10px solid #13171C;border-radius:44px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 36px 80px -16px rgba(0,0,0,.58)}
   .caption{display:inline-flex;align-items:center;margin:0;padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--muted)}
 }
 
@@ -577,7 +577,7 @@ a.link{display:inline;padding:0;min-height:0;font:inherit;font-weight:700}
 .rankup{text-align:center;padding:14px 0 calc(20px + env(safe-area-inset-bottom,0px))}
 .rankup .nm{font-family:var(--display);font-style:normal;font-weight:800;font-size:clamp(34px,11vw,54px);line-height:1;margin:6px 0 10px;overflow-wrap:anywhere}
 .rankup p{color:var(--muted);margin:0 0 20px}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 22px;border-radius:999px;font-weight:700;font-size:14.5px;z-index:95;box-shadow:0 12px 32px rgba(0,0,0,.35);transition:opacity .25s,transform .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 22px;border-radius:999px;font-weight:700;font-size:14.5px;z-index:95;box-shadow:0 12px 32px rgba(0,0,0,.35);transition:opacity .25s,transform .25s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .mock{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px;font-size:14px;line-height:1.45}
 .mock-h{font-weight:700;margin:0 0 6px}
@@ -932,6 +932,7 @@ html.parents-only .shell,html.parents-only header.top,html.parents-only .nav,htm
 @media(max-width:760px){.parents-hero{grid-template-columns:1fr;gap:24px}.parents-demo .parents-example-photo{aspect-ratio:16/9}}
 
 @media(max-width:699px){
+  html{scroll-padding-top:calc(132px + env(safe-area-inset-top,0px))}
   .top .brand .word{font-size:18px}.top .modes button{font-size:13.5px;padding-left:10px;padding-right:10px}
   .step h2{font-size:clamp(28px,8.5vw,38px)}.step-tools{gap:8px}.step-jump select{max-width:195px;font-size:13px}
   .intro{padding:10px;align-items:stretch}
@@ -960,6 +961,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .step-tools{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:0 0 20px}
 .step-tools .plabel{margin:0;white-space:nowrap}
+.step-jump{display:block;flex:none;width:auto;margin:0}
 .step-jump select{max-width:220px;min-height:44px;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font:600 14px Barlow,system-ui}
 .save-state{padding:12px 14px;background:var(--surface);border:1.5px solid var(--danger);border-radius:12px;color:var(--danger);font-weight:600}
 .builder-tools{margin-top:24px}.price-level .lvl{margin-top:14px;margin-bottom:0}
@@ -967,6 +969,8 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
 .launch-price p{font-size:14.5px;line-height:1.5;margin:8px 0 0;color:var(--muted)}
 .booking-inbox{margin:20px 20px 0}.booking-inbox .h3{margin-top:0}
 .scene{object-position:50% 40%}
+.tile .pthero-set{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--pet-n,2),minmax(0,1fr));gap:3px;background:#162228;overflow:hidden}
+.tile .pthero-set img{width:100%;height:100%;object-fit:cover;display:block}
 #boss .mbtns .btn{font-size:15px;line-height:1.2;padding:10px 16px;min-height:46px}
 
 @media(max-width:640px){
@@ -1261,10 +1265,8 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         <div>Booking requests go to the email your parent verifies at Go live. Phone and payment details below are optional.</div>
       </div>
       <label class="field"><span>Parent or guardian first name (optional)</span><input type="text" data-k="parentName" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Jordan"></label>
-      <div class="two">
-        <label class="field"><span>Parent’s phone (optional)</span><input type="tel" data-k="phone" autocomplete="off" inputmode="tel" placeholder="402-555-0123"></label>
-        <input type="hidden" data-k="email">
-      </div>
+      <label class="field"><span>Parent’s phone (optional)</span><input type="tel" data-k="phone" id="parentPhone" autocomplete="off" inputmode="tel" placeholder="402-555-0123" aria-describedby="phoneWarn"><small class="svc-warn" id="phoneWarn" role="status" hidden></small></label>
+      <input type="hidden" data-k="email">
       <p class="small2">Your parent’s first name may appear on the website. Their email and phone stay private unless you choose to share the phone on a flyer.</p>
       <input type="checkbox" id="showPhone" hidden>
       <details class="lg" style="margin:4px 0 16px"><summary>Backup parent or guardian (optional)</summary>
@@ -1274,7 +1276,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
           <p class="small2">Booking emails go to the parent who publishes. This backup contact does not receive automatic alerts.</p>
         </div>
       </details>
-      <label class="field" for="venmo"><span>Parent’s Venmo username (optional)</span><input type="text" data-k="venmo" id="venmo" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="parent-business"><small id="venmoHelp">Neighbors will see this Venmo name. They use it to pay after the job. A parent needs an account that can take payments for a job. Venmo Teen Accounts cannot. Cash still works. <a class="link" href="https://help.venmo.com/cs/articles/can-i-use-venmo-to-buy-or-sell-merchandise-goods-or-services-vhel227" target="_blank" rel="noopener">Venmo’s payment rules</a></small></label>
+      <label class="field" for="venmo"><span>Parent’s Venmo username (optional)</span><input type="text" data-k="venmo" id="venmo" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="parent-business" aria-describedby="venmoHelp venmoWarn"><small class="svc-warn" id="venmoWarn" role="status" hidden></small><small id="venmoHelp">Neighbors will see this Venmo name. They use it to pay after the job. A parent needs an account that can take payments for a job. Venmo Teen Accounts cannot. Cash still works. <a class="link" href="https://help.venmo.com/cs/articles/can-i-use-venmo-to-buy-or-sell-merchandise-goods-or-services-vhel227" target="_blank" rel="noopener">Venmo’s payment rules</a></small></label>
       <label class="field"><span>My promise to customers</span><input type="text" data-k="promise" maxlength="120" autocomplete="off"><small>Customers trust a promise. Keep it short, and only promise what you can really do.</small></label>
     </section>
 
@@ -2486,9 +2488,9 @@ input,select,textarea{border-radius:4px;background:#FFF9EA}
 :root{--bg:#FBF8F2;--bg2:#EDF1E8;--card:#FFFFFF;--line:#DCE2D7;--bone:#203B30;--mute:#4F6358;--ink:#203B30;--on:${onInk}}
 .hero{min-height:0;background:var(--bg)}
 .hero img.scene{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center;-webkit-mask-image:none;mask-image:none;z-index:0}
-.hero::after{display:none}.hero-in{position:relative;margin:0 auto;padding:28px 22px 32px;width:100%}
-.hero h1{color:var(--bone);text-shadow:none;font-size:clamp(32px,8vw,64px);line-height:1.06}
-.hero .tag,.hero .meta{color:var(--mute);text-shadow:none}.hero .tag{margin:14px 0 22px}
+.hero::after{display:none}.hero-in{position:relative;margin:0 auto;padding:20px 22px 24px;width:100%}
+.hero h1{color:var(--bone);text-shadow:none;font-size:clamp(30px,7.6vw,56px);line-height:1.04}
+.hero .tag,.hero .meta{color:var(--mute);text-shadow:none}.hero .tag{margin:10px 0 18px}
 .hero.pethead,.hero.pethead .hero-in,.petbar{background:var(--bg)}
 .hero.pethead h1,.hero.pethead .tag,.petbar .meta{color:var(--bone)}
 .btn,.venmo{color:${onInk}}.btn.alt{color:var(--bg)}
@@ -2523,14 +2525,23 @@ const PET_ART={
   small:{file:"pet-small.webp",alt:"A hamster"}
 };
 function petSrc(file, publicUrl){
+  const v5Pet={
+    "pet-hero.webp":"/assets/v5/pet.jpg",
+    "pet-hero-cat.webp":"/assets/v5/pet-cat.jpg",
+    "pet-hero-fish.webp":"/assets/v5/pet-fish.jpg",
+    "pet-hero-bird.webp":"/assets/v5/pet-bird.jpg",
+    "pet-hero-small.webp":"/assets/v5/pet-small.jpg",
+    "pet-hero-both.webp":"/assets/v5/pet-both.jpg"
+  };
+  const mapped=v5Pet[file];
   if(publicUrl){
     try{
       const host=new URL(publicUrl).hostname;
       const origin=/(^|\.)hustlebuilder\.org$/i.test(host)?"https://hustlebuilder.org":new URL(publicUrl).origin;
-      return origin+(file==="pet-hero.webp"?"/assets/v5/pet.jpg":"/assets/pets/"+file);
+      return origin+(mapped||("/assets/pets/"+file));
     }catch(e){}
   }
-  return file==="pet-hero.webp"?"/assets/v5/pet.jpg":"assets/pets/"+file;
+  return mapped||("assets/pets/"+file);
 }
 function petFace(kind, label, opt){
   opt=opt||{};
@@ -3436,7 +3447,8 @@ function pickType(id){
 function tileHtml(t){
   const tick='<span class="tick" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0B0C0D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>';
   const scene=t.id==="prep"&&!t.img?sceneArt("both",artStyle()).replace(/<circle class="flake"[^>]*\/>/g,"").replace("xMidYMax","xMidYMid"):t.img?`<img class="scene" src="${t.id==="prep"?"assets/refresh/prep.webp":t.img}" alt="" width="1280" height="720">`:t.emoji?`<span class="emo" style="background:${t.color}">${t.emoji}</span>`:sceneArt(t.id,artStyle()).replace(/<circle class="flake"[^>]*\/>/g,"").replace("xMidYMax","xMidYMid");
-  const art=t.id==="pet"?`<img class="scene pthero" src="assets/v5/pet.jpg" alt="" width="1280" height="720">`:`<img class="scene" src="assets/v5/${t.id}.jpg" alt="" width="1280" height="720">`;
+  const petArtHtml=t.id==="pet"?petHero("",typeof petSelection==="function"?petSelection():S.pets):"";
+  const art=t.id==="pet"?petArtHtml:`<img class="scene" src="assets/v5/${t.id}.jpg" alt="" width="1280" height="720">`;
   const fit=String(t.name||"").length>10?" fit":"";
   return (brandArt(t.id,S.theme,"")||art)+`<span class="cap"><strong class="${fit.trim()}">${t.name}</strong><span>${t.blurb}</span></span>`+tick;
 }
@@ -3564,6 +3576,7 @@ function togglePetChoice(kind, group){
   if(!result.changed){if(status)status.textContent=result.note;return;}
   S.pets=result.pets;
   S.petsTouched=true;
+  renderTiles();
   renderPetChoices(kind, group);
   queue();
 }
@@ -3612,13 +3625,16 @@ function renderSeasonMode(){
 }
 
 function go(n){
+  if(document.body&&document.body.classList&&document.body.classList.contains("modal-open")&&typeof closeModal==="function")closeModal();
+  const tEl=$("#toast");if(tEl&&tEl.classList)tEl.classList.remove("show");
   step=Math.max(0,Math.min(STEPS-1,n));
   document.querySelectorAll(".step").forEach(s=>s.classList.toggle("on",Number(s.dataset.step)===step));
   seg.querySelectorAll("span").forEach((s,i)=>s.classList.toggle("on",i<=step));
   seg.setAttribute("aria-valuenow",String(step+1));
   $("#plabel").textContent="Step "+(step+1)+" of "+STEPS;
   $("#stepJump").value=String(step);
-  $("#next").textContent="Next: "+["Your work","Name","Prices","Schedule","Parent & payment","Style","Photos","Go live"][Math.min(step+1,STEPS-1)];
+  const narrow=window.innerWidth<=520;
+  $("#next").textContent="Next: "+["Your work","Name","Prices","Schedule",narrow?"Parent":"Parent & payment","Style","Photos","Go live"][Math.min(step+1,STEPS-1)];
   S.builderStep=step;
   // Moving through an empty shell is navigation, not a replacement draft.
   // In particular, opening Go live after sign-out must allow owner recovery.
@@ -3636,7 +3652,32 @@ $("#stepJump").onchange=()=>{if(typeof leaveAccountView==="function")leaveAccoun
 const acctVenmo=$("#acctVenmo");
 if(acctVenmo)acctVenmo.addEventListener("change",()=>saveFamilyVenmo(acctVenmo.value));
 const venmoField=$("#venmo");
-if(venmoField)venmoField.addEventListener("change",()=>{if(pubToken()||(pubSession()&&pubSession().email))saveFamilyVenmo(venmoField.value);});
+function checkVenmoField(){
+  const w=$("#venmoWarn"); if(!venmoField||!w)return;
+  let val=String(venmoField.value||"").trim();
+  if(val.startsWith("@")){val=val.replace(/^@+/,"");venmoField.value=val;S.venmo=val;}
+  const bad=val&&!/^[A-Za-z0-9_-]{1,30}$/.test(val);
+  w.hidden=!bad;
+  w.textContent=bad?"Venmo usernames only use letters, numbers, dashes, and underscores.":"";
+}
+if(venmoField){
+  venmoField.addEventListener("input",checkVenmoField);
+  venmoField.addEventListener("blur",checkVenmoField);
+  venmoField.addEventListener("change",()=>{checkVenmoField();if(pubToken()||(pubSession()&&pubSession().email))saveFamilyVenmo(venmoField.value);});
+}
+const parentPhoneField=$("#parentPhone");
+function checkParentPhoneField(){
+  const w=$("#phoneWarn"); if(!parentPhoneField||!w)return;
+  const raw=String(parentPhoneField.value||"").trim();
+  const digits=raw.replace(/\D/g,"");
+  const bad=raw&&(/[A-Za-z]/.test(raw)||digits.length<7);
+  w.hidden=!bad;
+  w.textContent=bad?"Enter a phone number with at least 7 digits (or leave it blank).":"";
+}
+if(parentPhoneField){
+  parentPhoneField.addEventListener("blur",checkParentPhoneField);
+  parentPhoneField.addEventListener("input",()=>{const w=$("#phoneWarn");if(w&&!w.hidden)checkParentPhoneField();});
+}
 $("#next").onclick=()=>{
   if(step===3&&!S.sched.some(x=>x.on)){
     const hint=$("#daysHint");
@@ -3922,6 +3963,11 @@ function renderServices(f){
     ?"Use the arrows to change the order. Flyers print the first "+FLYER_JOB_CAP+" flyer names. Every job, and any longer description, stays on your website."
     :"Use the arrows to change the order. Your website uses this order and can show a longer job description. Flyers print the short flyer name.";
   const chev=d=>'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(d==="up"?"M4 11.5L9 6.5l5 5":"M4 6.5l5 5 5-5")+'"/></svg>';
+  if(!S.services.length){
+    const empty=document.createElement("div"); empty.className="callout"; empty.id="svcEmptyHint";
+    empty.innerHTML='<div><b>No services listed yet.</b><br>Tap <b>Add more jobs</b> or <b>Add your own</b> below to add at least one service before publishing.</div>';
+    list.appendChild(empty);
+  }
   S.services.forEach((s,i)=>{
     const row=document.createElement("div"); row.className="svcrow"+(S.type==="pet"?" pet-service":""); row.dataset.i=i;
     const copy=document.createElement("div"); copy.className="svc-copy";
@@ -3956,7 +4002,7 @@ function renderServices(f){
     let previousPrice=s.p;
     p.onfocus=()=>{previousPrice=s.p;p.select();};
     p.oninput=()=>{s.p=p.value;s.t=1;S.svcEdited=true;renderEarnEst();queue();};
-    p.onblur=async()=>{const v=priceNum(p.value);if(v!==null&&v<0){s.p=previousPrice;p.value=s.p;S.svcEdited=true;renderEarnEst();toast("Enter a price of $0 or more. Your previous price was kept.");}else if(priceTooHigh(v)){s.p=previousPrice;p.value=s.p;S.svcEdited=true;renderEarnEst();toast("That price is over $999, so it was not kept.");}else if(priceNeedsConfirm(v)){const yes=await confirmModal('<h3>That price is over $200</h3><p class="small2">'+esc(s.n||"This job")+' would be listed at $'+v+'. Use that price?</p>',"Use this price");if(!yes){s.p=previousPrice;p.value=s.p;renderEarnEst();}queue();}else{renderEarnEst();queue();}};
+    p.onblur=async()=>{const raw=String(p.value||"").trim();const v=priceNum(raw);if(raw&&v===null){s.p=previousPrice;p.value=s.p;S.svcEdited=true;renderEarnEst();toast("Enter a dollar amount like 15. Your previous price was kept.");queue();}else if(v!==null&&v<=0){s.p=previousPrice;p.value=s.p;S.svcEdited=true;renderEarnEst();toast("Enter a price above $0. Your previous price was kept.");queue();}else if(priceTooHigh(v)){s.p=previousPrice;p.value=s.p;S.svcEdited=true;renderEarnEst();toast("That price is over $999, so it was not kept.");queue();}else if(priceNeedsConfirm(v)){const yes=await confirmModal('<h3>That price is over $200</h3><p class="small2">'+esc(s.n||"This job")+' would be listed at $'+v+'. Use that price?</p>',"Use this price");if(!yes){s.p=previousPrice;p.value=s.p;renderEarnEst();}queue();}else{renderEarnEst();queue();}};
     up.onclick=()=>move(-1); dn.onclick=()=>move(1);
     x.onclick=()=>{S.services.splice(i,1);S.svcEdited=true;renderServices();queue();};
     const actions=document.createElement("div"); actions.className="svc-actions";
@@ -7223,7 +7269,7 @@ async function initPublish(){
      this device is shown only when it belongs to that parent. */
   let me=null;
   publishIdentityChecks++;
-  try{ me=await pubApi("/api/me", {method:"GET"}); }catch(e){if(epoch===privateViewEpoch)restoreOwnedDraft();return;}
+  try{ me=await pubApi("/api/me", {method:"GET", headers:{"X-HB-Optional-Auth":"1"}}); }catch(e){if(epoch===privateViewEpoch)restoreOwnedDraft();return;}
   finally{publishIdentityChecks--;}
   if(epoch!==privateViewEpoch)return;
   if(!me.ok){

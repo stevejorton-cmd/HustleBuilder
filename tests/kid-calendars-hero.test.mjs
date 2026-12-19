@@ -26,11 +26,11 @@ test("the page and the server choose the same hero for each pet mix", () => {
 
 test("a cat-only page uses the cat hero and a dog-and-cat page shows both", () => {
   const cat = genSite(demoCfg({ type: "pet", pets: ["cat"], first: "Becca", biz: "Becca's Pet Care" }));
-  assert.match(cat, /assets\/pets\/pet-hero-cat\.webp/);
-  assert.equal(cat.includes("pet-hero-both.webp"), false);
+  assert.match(cat, /assets\/v5\/pet-cat\.jpg/);
+  assert.equal(cat.includes("pet-both.jpg"), false);
   assert.equal(cat.includes("assets/v5/pet.jpg"), false);
   const both = genSite(demoCfg({ type: "pet", pets: ["dog", "cat"], first: "Becca", biz: "Becca's Pet Care" }));
-  assert.match(both, /assets\/pets\/pet-hero-both\.webp/);
+  assert.match(both, /assets\/v5\/pet-both\.jpg/);
   const dog = genSite(demoCfg({ type: "pet", pets: ["dog"], first: "Nathanael", biz: "Nathanael's Animal Care" }));
   assert.match(dog, /assets\/v5\/pet\.jpg/);
   const mix = genSite(demoCfg({ type: "pet", pets: ["bird", "small"], first: "Casey", biz: "Casey Pets" }));

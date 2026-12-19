@@ -3304,7 +3304,10 @@ async function routeRequest(req) {
 
   if (method === "GET" && route === "me") {
     const account = await me();
-    if (!account) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    if (!account) {
+      const optAuth = String(req.headers?.["x-hb-optional-auth"] || req.headers?.["X-HB-Optional-Auth"] || "") === "1";
+      return withCors(json(optAuth ? 200 : 401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    }
     await ensureCalToken(account);
     const base = origin || "";
     const calendars = await calendarList(account, base);

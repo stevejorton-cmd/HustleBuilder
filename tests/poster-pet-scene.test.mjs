@@ -30,11 +30,11 @@ vm.runInContext(
 );
 
 test("a skyline cine scene for one pet uses that animal, not a lawn photo", () => {
-  assert.match(context.studioSceneFile("pet", "cine-dusk", ["cat"]), /pet-hero-cat\.webp/);
-  assert.match(context.studioSceneFile("pet", "cine-day", ["fish"]), /pet-hero-fish\.webp/);
-  assert.match(context.studioSceneFile("pet", "cine-dusk", ["bird"]), /pet-hero-bird\.webp/);
-  assert.match(context.studioSceneFile("pet", "cine-dusk", ["small"]), /pet-hero-small\.webp/);
-  assert.match(context.studioSceneFile("pet", "cine-dusk", ["dog", "cat"]), /pet-hero-both\.webp/);
+  assert.match(context.studioSceneFile("pet", "cine-dusk", ["cat"]), /\/assets\/v5\/pet-cat\.jpg/);
+  assert.match(context.studioSceneFile("pet", "cine-day", ["fish"]), /\/assets\/v5\/pet-fish\.jpg/);
+  assert.match(context.studioSceneFile("pet", "cine-dusk", ["bird"]), /\/assets\/v5\/pet-bird\.jpg/);
+  assert.match(context.studioSceneFile("pet", "cine-dusk", ["small"]), /\/assets\/v5\/pet-small\.jpg/);
+  assert.match(context.studioSceneFile("pet", "cine-dusk", ["dog", "cat"]), /\/assets\/v5\/pet-both\.jpg/);
   assert.match(context.studioSceneFile("pet", "cine-dusk", ["dog"]), /\/assets\/v5\/pet\.jpg/);
   assert.match(context.studioSceneFile("lawn", "cine-dusk", []), /scenes\/dusk-lawn\.jpg/);
   assert.equal(context.studioSceneFile("pet", "cine-dusk", ["fish", "bird"]), context.cineUrl("pet", "dusk"));
