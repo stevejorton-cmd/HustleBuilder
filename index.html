@@ -491,6 +491,9 @@ body:not(.account-view) .acct-head-row{display:none}
 .parents-link:hover{border-color:var(--accent);background:var(--raised)}
 .header-signin{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap;transition:background .15s}
 .header-signin:hover{background:var(--accent);color:var(--on-accent)}
+.header-signout{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:700 13.5px/1 Barlow,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+.header-signout:hover{border-color:var(--accent);color:var(--ink);background:var(--surface)}
+.header-signout[hidden]{display:none}
 .modes{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
 .modes button{border:0;border-radius:999px;background:transparent;color:var(--muted);font-family:"Barlow",system-ui,sans-serif;font-style:normal;font-weight:700;font-size:14.5px;text-transform:none;padding:0 15px;min-height:44px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 .modes button:hover:not([aria-pressed="true"]){color:var(--ink)}
@@ -532,7 +535,7 @@ body:not(.account-view) .acct-head-row{display:none}
   .top{flex-wrap:wrap;padding:8px 12px;gap:8px}
   .top .brand{width:100%;gap:6px;flex-wrap:wrap}
   .top .brand .word{display:block;margin-right:auto;font-size:17px}
-  .parents-link,.header-signin{margin-left:0;padding:0 10px;font-size:12.5px}
+  .parents-link,.header-signin,.header-signout{margin-left:0;padding:0 10px;font-size:12.5px}
   .top .modes{width:100%}.top .modes button{flex:1;min-height:44px;padding:0 8px;font-size:13.5px}
   .edit :where(button,a,input,textarea,select,label,summary){scroll-margin-top:116px}
 }
@@ -1215,7 +1218,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
   </div>
 </section>
 <header class="top">
-  <div class="brand"><span class="slash" aria-hidden="true"></span><span class="word">Hustle Builder</span><a class="parents-link" href="/parents" id="parentsLink">For parents</a><a class="header-signin" href="/?account=1" id="headerSignIn">Parent sign in</a></div>
+  <div class="brand"><span class="slash" aria-hidden="true"></span><span class="word">Hustle Builder</span><a class="parents-link" href="/parents" id="parentsLink">For parents</a><a class="header-signin" href="/?account=1" id="headerSignIn">Parent sign in</a><button type="button" class="header-signout" id="headerSignOut" hidden>Sign out</button></div>
   <div class="modes" role="group" aria-label="Mode">
     <button type="button" id="mBuild" aria-pressed="true">Website</button>
     <button type="button" id="mFlyers" aria-pressed="false">Flyers</button>
@@ -6879,6 +6882,8 @@ function refreshParentLink(){
   link.setAttribute("href",signedIn?"/?account=1":"/parents");
   const signInBtn=document.getElementById("headerSignIn");
   if(signInBtn)signInBtn.hidden=signedIn;
+  const signOutBtn=document.getElementById("headerSignOut");
+  if(signOutBtn)signOutBtn.hidden=!signedIn;
 }
 var pendingDraftCode="";
 var acctVerifying=false;
@@ -8306,6 +8311,14 @@ if(acctOutAllBtn)acctOutAllBtn.onclick=async()=>{
   await showAccount("Signed out on all devices. Your saved work will restore when this parent signs back in.");
   if(typeof renderKidBar==="function")renderKidBar();
 };
+const headerSignOutEl=$("#headerSignOut");
+if(headerSignOutEl)headerSignOutEl.addEventListener("click",async()=>{
+  if(headerSignOutEl.disabled)return;
+  const out=$("#acctSignOut");
+  if(!out||!out.onclick)return;
+  headerSignOutEl.disabled=true;
+  try{await out.onclick();}finally{headerSignOutEl.disabled=false;}
+});
 const acctOutBtn=$("#acctSignOut");
 if(acctOutBtn)acctOutBtn.onclick=async()=>{
   if(acctOutBtn.disabled)return;
