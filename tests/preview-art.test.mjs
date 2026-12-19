@@ -44,6 +44,6 @@ test('an older artwork response cannot replace a newer website preview',async()=
 
 test('refreshed welcome and pet images also embed in protected previews',async()=>{
   let calls=0;const {context}=setup(async()=>{calls++;return {ok:true,headers:{get:()=> 'image/webp'},blob:async()=>({})};});
-  for(const src of ['/assets/refresh/prep.webp','/assets/refresh/pet.webp'])assert.match(await context.previewArtData(src),/^data:image/);
-  assert.equal(calls,2);
+  for(const src of ['/assets/refresh/prep.webp','/assets/refresh/pet.webp','/assets/v5/snow.jpg','/assets/v5/lawn.jpg'])assert.match(await context.previewArtData(src),/^data:image/);
+  assert.equal(calls,4);
 });
