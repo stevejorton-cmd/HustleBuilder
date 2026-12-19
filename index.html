@@ -403,7 +403,24 @@ body.account-view .stage,
 body.account-view .nav,
 body.account-view #openAccount,
 body.account-view [data-step="7"] > h2,
-body.account-view [data-step="7"] > .lead{display:none!important}
+body.account-view [data-step="7"] > .lead,
+body.account-view #launchTrack,
+body.kid-edit-mode #launchTrack{display:none!important}
+.launch-track{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.launch-step{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.launch-step b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;font-size:12px;background:var(--raised);color:var(--muted);border:1px solid var(--line)}
+.launch-step.is-now{color:var(--ink)}
+.launch-step.is-now b{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.launch-step.is-done{color:#4ade80}
+.launch-step.is-done b{background:rgba(16,185,129,.18);color:#6ee7b7;border-color:rgba(110,231,183,.35)}
+:root[data-business-style="neighbor"] .launch-step.is-done,:root[data-theme="light"] .launch-step.is-done{color:#1b6e3f}
+:root[data-business-style="neighbor"] .launch-step.is-done b,:root[data-theme="light"] .launch-step.is-done b{background:#e7f6ec;color:#1b6e3f;border-color:#bce3cb}
+.launch-sep{color:var(--line);font-weight:700;user-select:none}
+.acct-share-row{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.acct-share-row .btn{min-height:38px;padding:0 13px;font-size:13.5px}
+@media (max-width:680px){.acct-share-row .btn{min-height:44px;flex:1 1 0}}
+.acct-launch-tips{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.acct-launch-tips li{margin:2px 0}
 body.account-view .shell{display:block!important}
 body.account-view .edit{max-width:1040px;margin:0 auto;padding:36px 24px 96px}
 #saveState{scroll-margin-top:96px}
@@ -1411,6 +1428,13 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
     <section class="step" data-step="7">
       <h2>Ready to share?</h2>
       <p class="lead">Show your page to a parent. Once they approve it, your link goes live and neighbors can book you.</p>
+      <div class="launch-track" id="launchTrack" role="list" aria-label="Publish progress">
+        <span class="launch-step is-now" id="ltDraft" role="listitem"><b>1</b><span>Draft ready</span></span>
+        <span class="launch-sep" aria-hidden="true">→</span>
+        <span class="launch-step" id="ltApprove" role="listitem"><b>2</b><span>Parent approves</span></span>
+        <span class="launch-sep" aria-hidden="true">→</span>
+        <span class="launch-step" id="ltShare" role="listitem"><b>3</b><span>Share link</span></span>
+      </div>
       <button type="button" class="btn ghost" id="openAccount">Parent account &amp; saved pages</button>
       <section id="accountScreen" hidden>
         <div class="acct-head-row"><button type="button" class="btn acct-back-btn" id="acctBackBuilder">← Build a kid's page</button><button type="button" class="btn ghost acct-add-btn" id="acctAddKid" hidden>+ Add another kid's page</button></div>
@@ -3824,6 +3848,7 @@ function go(n){
   $("#next").hidden=(typeof kidEditActive==="function"&&kidEditActive())?step>=STEPS-2:step===STEPS-1;
   if(step===STEPS-1){
     updateLaunch();
+    if(typeof syncLaunchTrack==="function")syncLaunchTrack();
     const slugEl=$("#pubSlug");
     if(slugEl&&!slugEl.readOnly&&!String(slugEl.value||"").trim())suggestSlug();
   }
@@ -7252,7 +7277,17 @@ async function suggestSlug(){
   }
   if(first.length>=3&&!(el.value||"").trim()&&!el.readOnly&&!takenHere(first)){el.value=first;slugStatus(first);}
 }
+function syncLaunchTrack(){
+  const d=$("#ltDraft"),a=$("#ltApprove"),s=$("#ltShare");
+  if(!d||!a||!s)return;
+  const ready=typeof missing==="function"?!missing().length:true;
+  const live=!!(typeof ownSlug==="function"&&ownSlug()&&((typeof pubSession==="function"&&pubSession()&&pubSession().email)||(Array.isArray(familySlugs)&&familySlugs.includes(ownSlug()))));
+  d.className="launch-step "+(ready?"is-done":"is-now");
+  a.className="launch-step "+(live?"is-done":(ready?"is-now":""));
+  s.className="launch-step "+(live?"is-now":"");
+}
 function showPublished(url){
+  if(typeof syncLaunchTrack==="function")syncLaunchTrack();
   const wrap=$("#pubUrlWrap"), a=$("#pubUrl");
   const owned=flyerUrlForDraft(url, currentDraftCode(), siteDraftsLoad(), legacySiteDraft(), (pubSession()&&pubSession().slug)||"");
   if(owned&&wrap&&a){wrap.hidden=false; a.href=owned; a.textContent=owned;}
@@ -7997,7 +8032,26 @@ async function showAccount(message){
     }
     kidActions.appendChild(kidBtn("Jobs",()=>showKidJobs(site.slug)));
     const st=document.createElement("p"); st.className="acct-meta"; st.textContent=statusWord(site.status)+" · "+accountWords(site); card.appendChild(st);
-    if(site.url){const a=document.createElement("a"); a.className="link acct-url"; a.href=site.url; a.target="_blank"; a.rel="noopener"; a.textContent=site.url; card.appendChild(a);}
+    if(site.url){
+      const a=document.createElement("a"); a.className="link acct-url"; a.href=site.url; a.target="_blank"; a.rel="noopener"; a.textContent=site.url; card.appendChild(a);
+      if(site.status==="live"){
+        const sRow=document.createElement("div"); sRow.className="acct-share-row";
+        const copyB=document.createElement("button"); copyB.type="button"; copyB.className="btn ghost"; copyB.textContent="Copy link";
+        copyB.onclick=async()=>{
+          try{await navigator.clipboard.writeText(site.url);copyB.textContent="Copied!";if(typeof toast==="function")toast("Live link copied!");setTimeout(()=>{if(copyB.isConnected)copyB.textContent="Copy link";},2000);}
+          catch(_){prompt("Copy this link:",site.url);}
+        };
+        const shareB=document.createElement("button"); shareB.type="button"; shareB.className="btn outline"; shareB.textContent="Share";
+        shareB.onclick=async()=>{
+          const biz=site.business||((site.kid||"My kid")+"’s business");
+          const shareText="Check out "+biz+" — book a day online: "+site.url;
+          if(navigator.share){try{await navigator.share({title:biz,text:shareText,url:site.url});return;}catch(e){if(e&&e.name==="AbortError")return;}}
+          location.href="sms:?&body="+encodeURIComponent(shareText);
+        };
+        sRow.appendChild(copyB); sRow.appendChild(shareB);
+        card.appendChild(sRow);
+      }
+    }
     card.appendChild(kidActions);
     if(canEditSite){
       const quickEdit=document.createElement("div"); quickEdit.className="kid-quick-edit"; quickEdit.setAttribute("role","group"); quickEdit.setAttribute("aria-label","Quick edit "+(site.kid||site.business||site.slug));
@@ -8055,7 +8109,14 @@ async function showAccount(message){
       });
     }
     const reqs=document.createElement("div"); reqs.className="acct-reqs";
-    if(!site.requests||!site.requests.length){const p=document.createElement("p"); p.className="small2"; p.textContent="No booking requests yet."; reqs.appendChild(p);}
+    if(!site.requests||!site.requests.length){
+      const p=document.createElement("p"); p.className="small2"; p.textContent=site.status==="live"?"No booking requests yet — here’s how to get your first job:":"No booking requests yet."; reqs.appendChild(p);
+      if(site.status==="live"){
+        const ol=document.createElement("ol"); ol.className="acct-launch-tips";
+        ["Print & drop 10 flyers on nearby doors.","Post the link above in a neighborhood group or text 5 neighbors.","Tap Confirm when your first booking email arrives."].forEach(txt=>{const li=document.createElement("li");li.textContent=txt;ol.appendChild(li);});
+        reqs.appendChild(ol);
+      }
+    }
     else site.requests.forEach(job=>{
       const row=document.createElement("p"); row.className="acct-req-row";
       row.textContent=(job.service||"A job")+" · "+(job.when||"")+" · "+(job.firstName||"Neighbor")+" · "+jobLabel(job.status);
@@ -8518,7 +8579,7 @@ function renderFilteredJobs(){
       }
       return '<div class="kidjob">'+(owner?'<span class="job-owner">'+esc(owner)+'</span>':'')+'<b>'+esc(j.service)+'</b><span>'+esc(j.when||"")+'</span><span>'+esc(j.firstName)+' · '+esc(j.place)+'</span><span class="jobst">'+esc(jobLabel(j.status))+'</span>'+quote+details+series+cancelNote+proposed+repeating+acts+cancelSeries+ask+pay+bridge+'</div>';
     }).join("");
-  const empty=$("#jobEmpty");if(empty){const authed=!!((typeof sessionEmail!=="undefined"&&sessionEmail)||(typeof pubSession==="function"&&pubSession()&&pubSession().email)||(typeof kidJobsCode==="function"&&kidJobsCode())||jobsFilterRows.length||jobsFilterChoices.length);empty.hidden=visible.length>0;empty.textContent=!authed?"Sign in with the parent account to see booking requests. Your local job log is below.":(jobsKidFilter?"No booking requests for "+label+" yet.":"No booking requests yet. Share your published website link so neighbors can request a job.");}
+  const empty=$("#jobEmpty");if(empty){const authed=!!((typeof sessionEmail!=="undefined"&&sessionEmail)||(typeof pubSession==="function"&&pubSession()&&pubSession().email)||(typeof kidJobsCode==="function"&&kidJobsCode())||jobsFilterRows.length||jobsFilterChoices.length);empty.hidden=visible.length>0;empty.textContent=!authed?"Sign in with the parent account to see booking requests. Your local job log is below.":(jobsKidFilter?"No booking requests for "+label+" yet. Share their live link or drop 10 flyers — new requests land right here.":"No booking requests yet. Share your link in a neighborhood group or drop 10 flyers — your first request lands right here.");}
   const inquiries=visible.filter(j=>j.inquiry).length,bookings=visible.length-inquiries;
   const summary=$("#jobFilterSummary");if(summary)summary.textContent="Showing "+bookings+" booking"+(bookings===1?"":"s")+(inquiries?" and "+inquiries+" question"+(inquiries===1?"":"s"):"")+" · "+label;
 }
