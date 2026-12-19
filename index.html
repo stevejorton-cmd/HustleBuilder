@@ -164,7 +164,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --focus:#6FB0FF; --danger:#FF948A; --stage:#1B2127;
   --shadow:0 14px 36px -14px rgba(0,0,0,.52); --shadow-sm:0 4px 14px -4px rgba(0,0,0,.32);
 }
-html{scroll-padding-top:calc(84px + env(safe-area-inset-top,0px))}
+html{scroll-padding-top:calc(var(--top-h,72px) + var(--eb-h,0px) + 12px + env(safe-area-inset-top,0px))}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 body.modal-open{overflow:hidden}
@@ -449,6 +449,12 @@ body:not(.account-view) .acct-head-row{display:none}
 .acct a.btn{text-decoration:none}
 .kid-actions{margin:10px 0 12px}
 .kid-actions .btn{flex:1 1 30%;min-width:0;min-height:44px;padding:9px 10px;font-size:14.5px}
+.kid-quick-edit{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 12px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--bg) 55%,var(--surface));border:1px solid var(--line)}
+.kid-quick-lbl{width:100%;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;white-space:nowrap}
+.kid-quick-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 12.5px/1.1 Barlow,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.kid-quick-btn:hover{border-color:var(--accent);background:var(--raised)}
+.kid-quick-btn:disabled{opacity:.6;cursor:wait}
+@media (max-width:680px){.kid-quick-btn{min-height:44px;padding:0 12px;font-size:13.5px}}
 .acct-sec-actions .btn{min-height:44px;padding:9px 12px;font-size:14px;flex:1 1 130px}
 .acct-new-card{border-style:dashed;border-width:1.5px;background:color-mix(in srgb,var(--surface) 72%,var(--bg))}
 .build-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 0;border-top:1px solid var(--line);margin:0!important}
@@ -470,13 +476,36 @@ body:not(.account-view) .acct-head-row{display:none}
 .modes button[aria-pressed="true"] .nav-badge{background:rgba(255,255,255,.24);color:var(--on-accent)}
 .edit{padding-top:22px;overflow-x:clip}
 .top>*{min-width:0}
-.editing-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 20px;background:color-mix(in srgb,var(--surface) 80%,var(--bg));border-bottom:1px solid var(--line);font-size:13.5px}
+.editing-bar{position:sticky;top:var(--top-h,68px);z-index:25;display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:8px 20px;background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);font-size:13.5px;box-shadow:0 4px 16px -12px rgba(0,0,0,.55)}
 .editing-bar[hidden]{display:none}
-.editing-pill{display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
-.editing-pill b{color:var(--ink)}
+.editing-bar.has-dirty{border-bottom-color:color-mix(in srgb,#f59e0b 65%,var(--line));background:color-mix(in srgb,#f59e0b 10%,var(--surface))}
+.editing-left{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;min-width:0}
+.editing-pill{display:inline-flex;align-items:center;gap:7px;color:var(--muted);min-width:0}
+.editing-pill b{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
 .editing-dot{width:8px;height:8px;border-radius:999px;background:var(--accent);flex:none}
-.editing-switch{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13px/1.2 Barlow,system-ui,sans-serif;cursor:pointer}
+.editing-dot.live{background:#22c55e}
+.editing-dot.dirty{background:#f59e0b;box-shadow:0 0 0 3px color-mix(in srgb,#f59e0b 25%,transparent)}
+.editing-state{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.editing-bar.has-dirty .editing-state{color:#fbbf24}
+.editing-bar.is-ok .editing-state{color:#4ade80}
+.editing-bar.is-err .editing-state{color:#fca5a5}
+:root[data-business-style="neighbor"] .editing-bar.has-dirty .editing-state,:root[data-theme="light"] .editing-bar.has-dirty .editing-state{color:#92400e}
+:root[data-business-style="neighbor"] .editing-bar.is-ok .editing-state,:root[data-theme="light"] .editing-bar.is-ok .editing-state{color:#1b6e3f}
+:root[data-business-style="neighbor"] .editing-bar.is-err .editing-state,:root[data-theme="light"] .editing-bar.is-err .editing-state{color:#991b1b}
+.editing-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.editing-save{min-height:40px;padding:0 15px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font:800 13.5px/1.2 Barlow,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:filter .15s,opacity .15s}
+.editing-save:hover{filter:brightness(1.08)}
+.editing-save:disabled{opacity:.65;cursor:wait}
+.editing-save[hidden]{display:none}
+.editing-switch{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13px/1.2 Barlow,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .editing-switch:hover{border-color:var(--accent)}
+@media (max-width:680px){
+  .editing-bar{padding:8px 12px;gap:6px 8px}
+  .editing-pill b{max-width:190px}
+  .editing-actions{width:100%;margin-left:0}
+  .editing-save{flex:1 1 auto;min-height:44px;font-size:14px;text-align:center}
+  .editing-switch{flex:0 0 auto;min-height:44px;padding:0 12px;font-size:12.5px}
+}
 @media (max-width:680px){
   .top{flex-wrap:wrap;padding:8px 12px;gap:8px}
   .top .brand{width:100%;gap:6px;flex-wrap:wrap}
@@ -942,7 +971,7 @@ html.parents-only .shell,html.parents-only header.top,html.parents-only .nav,htm
 @media(max-width:760px){.parents-hero{grid-template-columns:1fr;gap:24px}.parents-demo .parents-example-photo{aspect-ratio:16/9}}
 
 @media(max-width:699px){
-  html{scroll-padding-top:calc(132px + env(safe-area-inset-top,0px))}
+  html{scroll-padding-top:calc(var(--top-h,120px) + var(--eb-h,0px) + 12px + env(safe-area-inset-top,0px))}
   .top .brand .word{font-size:18px}.top .modes button{font-size:13.5px;padding-left:10px;padding-right:10px}
   .step h2{font-size:clamp(28px,8.5vw,38px)}.step-tools{gap:8px}.step-jump select{max-width:195px;font-size:13px}
   .intro{padding:10px;align-items:stretch}
@@ -3435,6 +3464,7 @@ function save(){
     if(typeof sessionEmail!=="undefined"&&sessionEmail){localStorage.setItem("hb-draft-owner", sessionEmail);localStorage.removeItem("hb-anonymous-draft");draftOwner=sessionEmail;anonymousDraft=false;}
     else if(localStorage.removeItem){localStorage.removeItem("hb-draft-owner");localStorage.setItem("hb-anonymous-draft","1");draftOwner="";anonymousDraft=true;}
     if(status){status.hidden=true;status.textContent="";}
+    if(typeof renderEditingBar==="function")renderEditingBar();
     return true;
   }
   catch(e){if(status){status.hidden=false;status.textContent="This device could not save your changes. Keep this page open and use Back up or load my business before leaving.";}return false;}
@@ -3738,6 +3768,7 @@ function go(n){
     const slugEl=$("#pubSlug");
     if(slugEl&&!slugEl.readOnly&&!String(slugEl.value||"").trim())suggestSlug();
   }
+  if(typeof renderEditingBar==="function")renderEditingBar();
   window.scrollTo(0,0);
 }
 $("#stepJump").onchange=()=>{if(typeof leaveAccountView==="function")leaveAccountView();go(Number($("#stepJump").value));};
@@ -6770,6 +6801,10 @@ function privateViewKey(){
 function clearPrivateViews(){
   privateViewEpoch++;accountLoadId++;
   if(typeof familyBuilds!=="undefined")familyBuilds=[];
+  if(typeof familySlugs!=="undefined")familySlugs=[];
+  if(typeof familySiteStatuses!=="undefined")familySiteStatuses={};
+  if(typeof editingSaveFeedback!=="undefined")editingSaveFeedback=null;
+  if(typeof liveBaseSig!=="undefined"){liveBaseSig="";liveBaseCode="";}
   gearOpenId++;
   if(gearHandle){gearHandle.close();gearHandle=null;}
   if(typeof jobsLoadPending!=="undefined"){jobsLoadPending=false;jobsLoadKey="";}
@@ -7406,7 +7441,9 @@ async function initPublish(){
   if(!restoreArchivedDraft())return;
   if(draftDirty)save();
   else restoreOwnedDraft();
-  if(Array.isArray(me.builds)&&typeof familyBuilds!=="undefined"){familyBuilds=me.builds;if(typeof renderKidBar==="function")renderKidBar();}
+  if(Array.isArray(me.builds)&&typeof familyBuilds!=="undefined"){familyBuilds=me.builds;}
+  if(typeof familySlugs!=="undefined")familySlugs=ownedSlugs(me);
+  if(typeof renderKidBar==="function")renderKidBar();
   showHosting(me);
   pubSaveSession({email:me.email||"", slug:me.slug||""});
   if($("#pubEmail"))$("#pubEmail").value=me.email||"";
@@ -7668,6 +7705,10 @@ async function pubPush(){
     const slugNote=$("#slugStatus"); if(slugNote)slugNote.textContent="";
     showPublished(data.url);
     $("#pubOk").textContent=data.added?"Published. This page is covered by your family plan.":data.updated?"Updated. The link stayed the same.":"Published. Send this link to neighbors.";
+    if(typeof familySlugs!=="undefined"&&!familySlugs.includes(data.slug))familySlugs.push(data.slug);
+    if(typeof familySiteStatuses!=="undefined"&&familySiteStatuses[data.slug]!=="paused")familySiteStatuses[data.slug]="live";
+    if(typeof liveBaseSig!=="undefined"){liveBaseSig=livePayloadSig();liveBaseCode=currentDraftCode();}
+    if(typeof renderEditingBar==="function")renderEditingBar();
     const publishedKey=privateViewKey();
     try{const now=await pubApi("/api/me",{method:"GET"}); if(epoch===privateViewEpoch&&publishedKey===privateViewKey()&&currentDraftCode()===draftCode&&ownsResponse(now)){showHosting(now); settleGoLive(now); showCalendar(now);}}catch(e){}
   }catch(e){if(sameParent())pubErr("Could not publish. Try again.");}
@@ -7760,6 +7801,11 @@ async function showAccount(message){
   }
   if(msg)msg.textContent=typeof message==="string"?message:"";
   familyBuilds=Array.isArray(data.builds)?data.builds:[];
+  if(typeof familySlugs!=="undefined")familySlugs=Array.isArray(data.sites)?data.sites.map(s=>String(s&&s.slug||"").trim().toLowerCase()).filter(Boolean):[];
+  if(typeof familySiteStatuses!=="undefined"){
+    familySiteStatuses={};
+    if(Array.isArray(data.sites))data.sites.forEach(s=>{if(s&&s.slug)familySiteStatuses[String(s.slug).trim().toLowerCase()]=s.status||"live";});
+  }
   renderBuildsBox();
   showAccountSignIn(false);
   const allRow=$("#acctSignOutAllRow");if(allRow)allRow.hidden=false;
@@ -7844,6 +7890,17 @@ async function showAccount(message){
     const st=document.createElement("p"); st.className="acct-meta"; st.textContent=statusWord(site.status)+" · "+accountWords(site); card.appendChild(st);
     if(site.url){const a=document.createElement("a"); a.className="link acct-url"; a.href=site.url; a.target="_blank"; a.rel="noopener"; a.textContent=site.url; card.appendChild(a);}
     card.appendChild(kidActions);
+    if(site.buildCode){
+      const quickEdit=document.createElement("div"); quickEdit.className="kid-quick-edit"; quickEdit.setAttribute("role","group"); quickEdit.setAttribute("aria-label","Quick edit "+(site.kid||site.business||site.slug));
+      const qLbl=document.createElement("span"); qLbl.className="kid-quick-lbl"; qLbl.textContent="Quick edit:";
+      quickEdit.appendChild(qLbl);
+      [["Prices",2],["Schedule",3],["Services",0],["Photo",6],["Name",1],["Style",5]].forEach(([label,targetStep])=>{
+        const qb=document.createElement("button"); qb.type="button"; qb.className="kid-quick-btn"; qb.textContent=label;
+        qb.onclick=async()=>{qb.disabled=true;try{await openKidBuild(site.buildCode,"build",targetStep);}finally{qb.disabled=false;}};
+        quickEdit.appendChild(qb);
+      });
+      card.appendChild(quickEdit);
+    }
     if(!site.buildCode){const note=document.createElement("p");note.className="small2";note.textContent="To edit this website or print its flyers here, publish it once more from the device it was built on. After that it opens from any device.";card.appendChild(note);}
     if(site.receipts&&site.receipts.length){
       const r=document.createElement("p"); r.className="acct-subhead"; r.textContent="Receipts"; card.appendChild(r);
@@ -8904,7 +8961,7 @@ async function startNewPage(){
   go(0);
   toast("New blank page started.");
 }
-async function openKidBuild(code,mode){
+async function openKidBuild(code,mode,targetStep){
   const switched=code!==currentDraftCode();
   if(switched){
     await openBuild(code);
@@ -8913,8 +8970,13 @@ async function openKidBuild(code,mode){
   const wasDirty=draftDirty;
   leaveAccountView();
   setMode(mode==="flyers"?"flyers":"build");
-  if(mode!=="flyers")go(0);
+  if(mode!=="flyers"){
+    const dest=(typeof targetStep==="number"&&isFinite(targetStep))?targetStep:0;
+    go(dest);
+  }
   if(switched&&!wasDirty){savedRaw=JSON.parse(JSON.stringify(S));draftDirty=false;}
+  if(typeof liveBaseCode!=="undefined"&&liveBaseCode!==currentDraftCode()&&!wasDirty){liveBaseSig=livePayloadSig();liveBaseCode=currentDraftCode();}
+  if(typeof renderEditingBar==="function")renderEditingBar();
 }
 var pendingKidFilter="";
 function showKidJobs(slug){
@@ -8961,6 +9023,7 @@ async function openBuild(code){
   restoreBoss(code);
   savedRaw=JSON.parse(JSON.stringify(S));savedBoss=JSON.parse(JSON.stringify(B));
   draftDirty=false;clearTimeout(timer);clearTimeout(draftTimer);
+  if(typeof liveBaseSig!=="undefined"){liveBaseSig=livePayloadSig();liveBaseCode=code;editingSaveFeedback=null;}
   noteCurrentBuild();
   if(typeof pointPublishFieldsAtThisBuild==="function")pointPublishFieldsAtThisBuild([]);
   await initPublish();
@@ -9114,17 +9177,142 @@ function renderBuildsBox(){
   box.appendChild(card);
   renderKidBar();
 }
+var familySlugs=[];
+var familySiteStatuses={};
+var liveBaseSig="";
+var liveBaseCode="";
+var editingSaveFeedback=null;
+var editingFeedbackTimer=0;
+var quickSaveBusy=false;
+function livePayloadSig(){
+  try{
+    const d=typeof draftPayload==="function"?draftPayload():JSON.parse(JSON.stringify(S));
+    if(d&&typeof d==="object")delete d.builderStep;
+    return JSON.stringify(d);
+  }catch(e){return "";}
+}
+function syncStickyOffsets(){
+  try{
+    const root=document.documentElement;
+    const hdr=document.querySelector("header.top");
+    const eb=$("#editingBar");
+    if(hdr){
+      const hh=Math.ceil(hdr.getBoundingClientRect().height);
+      if(hh>0)root.style.setProperty("--top-h",hh+"px");
+    }
+    if(eb&&!eb.hidden){
+      const eh=Math.ceil(eb.getBoundingClientRect().height);
+      root.style.setProperty("--eb-h",(eh>0?eh:0)+"px");
+    }else{
+      root.style.setProperty("--eb-h","0px");
+    }
+  }catch(e){}
+}
+function editingSaveContext(){
+  const signedIn=!!(pubSession()&&pubSession().email);
+  if(!signedIn)return {showSave:false,slug:"",status:"",dirty:false};
+  const slug=typeof ownSlug==="function"?ownSlug():"";
+  if(!slug)return {showSave:false,slug:"",status:"",dirty:false};
+  const cur=typeof currentDraftCode==="function"?currentDraftCode():"";
+  const primary=(pubSession()&&pubSession().slug)||"";
+  const owned=(Array.isArray(familySlugs)&&familySlugs.length)?familySlugs:ownedSlugs(pubSession());
+  const matchesBuild=Array.isArray(familyBuilds)&&familyBuilds.some(b=>b&&b.code===cur&&String(b.slug||"").trim().toLowerCase()===slug);
+  const ownerHit=(typeof siteOwnerOf==="function"&&typeof siteDraftsLoad==="function")?(siteOwnerOf(siteDraftsLoad(),slug,typeof legacySiteDraft==="function"?legacySiteDraft():"",primary)===cur):false;
+  const isPublished=owned.includes(slug)||matchesBuild||ownerHit;
+  const status=(familySiteStatuses&&familySiteStatuses[slug])||"live";
+  const inBuildMode=!(document.body.classList.contains("flyers-on")||document.body.classList.contains("boss-on")||accountViewOn());
+  const curSig=livePayloadSig();
+  if(liveBaseCode!==cur&&curSig){liveBaseSig=curSig;liveBaseCode=cur;}
+  const dirty=!!(isPublished&&liveBaseSig&&curSig&&curSig!==liveBaseSig);
+  const showSave=!!(isPublished&&status!=="offline"&&inBuildMode&&typeof step==="number"&&step<STEPS-1);
+  return {showSave,isPublished,slug,status,dirty};
+}
+async function quickSaveLive(){
+  if(quickSaveBusy)return;
+  const ctx=editingSaveContext();
+  if(!ctx.slug)return;
+  if(typeof missing==="function"&&missing().length){
+    go(7);updateLaunch();
+    pubErr("Add the items still needed above, then tap Update my website.");
+    const box=$("#missing");if(box)box.scrollIntoView({block:"center"});
+    if(typeof toast==="function")toast("Finish the missing item shown here before updating.");
+    return;
+  }
+  const steep=(S.services||[]).some(s=>priceTooHigh(priceNum(s.p)))||(S.seasonOn&&priceTooHigh(priceNum(S.seasonPrice)));
+  if(steep){
+    editingSaveFeedback={kind:"err",text:"A price is over $999."};
+    renderEditingBar();
+    if(typeof toast==="function")toast("A price is over $999. Lower it, then save again.");
+    return;
+  }
+  const owned=(Array.isArray(familySlugs)&&familySlugs.length)?familySlugs:ownedSlugs(pubSession());
+  if($("#pubSlug")&&($("#pubSlug").value||"").trim().toLowerCase()!==ctx.slug){
+    if(typeof pointPublishFieldsAtThisBuild==="function")pointPublishFieldsAtThisBuild(owned.includes(ctx.slug)?owned:owned.concat([ctx.slug]));
+  }
+  quickSaveBusy=true;editingSaveFeedback={kind:"busy",text:"Updating…"};renderEditingBar();
+  try{
+    await pubPush();
+    const errText=($("#pubErr")&&$("#pubErr").textContent||"").trim();
+    if(errText){
+      editingSaveFeedback={kind:"err",text:errText};
+      if(typeof toast==="function")toast(errText);
+    }else{
+      liveBaseSig=livePayloadSig();liveBaseCode=currentDraftCode();
+      editingSaveFeedback={kind:"ok",text:ctx.status==="paused"?"Saved!":"Live page updated!"};
+      if(typeof toast==="function")toast(ctx.status==="paused"?"Changes saved to this page.":"Live page updated!");
+      clearTimeout(editingFeedbackTimer);
+      editingFeedbackTimer=setTimeout(()=>{editingSaveFeedback=null;renderEditingBar();},3500);
+    }
+  }catch(e){
+    editingSaveFeedback={kind:"err",text:"Could not update. Try again."};
+    if(typeof toast==="function")toast("Could not update. Try again.");
+  }finally{
+    quickSaveBusy=false;renderEditingBar();
+  }
+}
 function renderEditingBar(){
   const eb=$("#editingBar"); if(!eb)return;
   const signedIn=!!(pubSession()&&pubSession().email);
   const hasName=!!(String(S.first||"").trim()||String(S.bizName||"").trim());
-  if(!signedIn||!hasName||accountViewOn()){eb.hidden=true;eb.innerHTML="";return;}
+  if(!signedIn||!hasName||accountViewOn()){eb.hidden=true;syncStickyOffsets();return;}
+  if(!eb.querySelector("#editingSaveLive")){
+    eb.innerHTML='<div class="editing-left"><span class="editing-pill"><span class="editing-dot" aria-hidden="true"></span>Editing: <b id="editingWho"></b></span><span class="editing-state" id="editingState" role="status" aria-live="polite" hidden></span></div><div class="editing-actions"><button type="button" class="editing-save" id="editingSaveLive" hidden>Save &amp; update live page</button><button type="button" class="editing-switch" id="editingToAccount">All kids &amp; account</button></div>';
+    const accBtn=eb.querySelector("#editingToAccount");
+    if(accBtn)accBtn.onclick=()=>{try{history.replaceState({},"","/?account=1");}catch(_){}openAccountView();showAccount();window.scrollTo(0,0);};
+    const saveBtn=eb.querySelector("#editingSaveLive");
+    if(saveBtn)saveBtn.onclick=quickSaveLive;
+  }
   const who=[String(S.first||"").trim(),String(S.bizName||"").trim()].filter(Boolean).join(" · ");
+  const ctx=editingSaveContext();
+  const whoEl=eb.querySelector("#editingWho"); if(whoEl)whoEl.textContent=who;
+  const dot=eb.querySelector(".editing-dot");
+  if(dot){dot.classList.toggle("dirty",ctx.dirty);dot.classList.toggle("live",!ctx.dirty&&!!ctx.isPublished&&ctx.status!=="paused"&&ctx.status!=="offline");}
+  const stateEl=eb.querySelector("#editingState");
+  let stateText="", stateCls="";
+  if(editingSaveFeedback&&editingSaveFeedback.text){
+    stateText=editingSaveFeedback.text;
+    stateCls=editingSaveFeedback.kind==="ok"?"is-ok":editingSaveFeedback.kind==="err"?"is-err":"";
+  }else if(ctx.dirty){
+    stateText="Unsaved changes";
+  }else if(ctx.isPublished&&ctx.status==="paused"){
+    stateText="Paused";
+  }else if(ctx.isPublished&&ctx.status!=="offline"){
+    stateText="Live";
+  }
+  if(stateEl){stateEl.textContent=stateText;stateEl.hidden=!stateText;}
+  eb.classList.toggle("has-dirty",!!(ctx.dirty&&(!editingSaveFeedback||editingSaveFeedback.kind!=="ok")));
+  eb.classList.toggle("is-ok",stateCls==="is-ok");
+  eb.classList.toggle("is-err",stateCls==="is-err");
+  const saveBtn=eb.querySelector("#editingSaveLive");
+  if(saveBtn){
+    saveBtn.hidden=!ctx.showSave;
+    saveBtn.disabled=quickSaveBusy;
+    saveBtn.textContent=quickSaveBusy?"Updating…":(ctx.status==="paused"?"Save changes":"Save & update live page");
+  }
   eb.hidden=false;
-  eb.innerHTML='<span class="editing-pill"><span class="editing-dot" aria-hidden="true"></span>Editing: <b>'+esc(who)+'</b></span><button type="button" class="editing-switch" id="editingToAccount">All kids &amp; account</button>';
-  const btn=eb.querySelector("#editingToAccount");
-  if(btn)btn.onclick=()=>{try{history.replaceState({},"","/?account=1");}catch(_){}openAccountView();showAccount();window.scrollTo(0,0);};
+  syncStickyOffsets();
 }
+if(typeof window!=="undefined"&&window.addEventListener)window.addEventListener("resize",syncStickyOffsets);
 function renderKidBar(){
   const bar=$("#kidBar"); if(!bar)return;
   const list=allBuilds(), cur=currentDraftCode();
