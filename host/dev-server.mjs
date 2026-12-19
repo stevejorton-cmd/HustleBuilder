@@ -89,16 +89,6 @@ const server = createServer(async (req, res) => {
       } catch { /* fall through */ }
     }
   }
-  if (req.method === "GET" && url.pathname.startsWith("/assets/grit/")) {
-    const name = path.basename(url.pathname);
-    if (/^[a-z0-9-]+\.(jpg|webp)$/.test(name)) {
-      try {
-        const file = await readFile(new URL("assets/grit/" + name, rootDir));
-        res.writeHead(200, { "content-type": name.endsWith(".jpg") ? "image/jpeg" : "image/webp", "cache-control": "public, max-age=86400" });
-        res.end(file); return;
-      } catch { /* fall through */ }
-    }
-  }
   if (req.method === "GET" && url.pathname.startsWith("/assets/v5/")) {
     const name = path.basename(url.pathname);
     if (/^[a-z0-9-]+\.(jpg|webp)$/.test(name)) {

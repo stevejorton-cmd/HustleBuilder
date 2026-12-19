@@ -153,19 +153,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
 }
-:root[data-business-style="grit"]{
-  --bg:#0B0D0F; --surface:#12161B; --raised:#1B2027; --ink:#F4F2EC; --muted:#9AA4AE; --line:rgba(255,255,255,.14);
-  --accent:#FF3B1F; --on-accent:#FFFFFF; --focus:#FF6B52; --danger:#FF8A75; --stage:#08090B;
-  --shadow:0 16px 40px -12px rgba(0,0,0,.7); --shadow-sm:0 4px 14px -4px rgba(0,0,0,.5);
-}
-:root[data-business-style="grit"] h1,
-:root[data-business-style="grit"] h2,
-:root[data-business-style="grit"] h3{font-style:italic;text-transform:uppercase;letter-spacing:-.025em}
-:root[data-business-style="grit"] .nav .btn,
-:root[data-business-style="grit"] .btn:not(.ghost):not(.outline){border-radius:4px;text-transform:uppercase;letter-spacing:.05em;font-weight:900;box-shadow:0 4px 16px rgba(255,59,31,.28)}
-:root[data-business-style="grit"] .tile{border-radius:6px;border-top:3px solid #FF3B1F}
-:root[data-business-style="grit"] .themecard{border-radius:6px}
-:root[data-business-style="grit"] .themecard[aria-pressed="true"]{border-color:#FF3B1F;box-shadow:0 0 0 1px #FF3B1F}
 :root[data-business-style="neighbor"],:root[data-theme="light"]{
   --bg:#FBF8F2; --surface:#FFFFFF; --raised:#F1F4EC; --ink:#203B30; --muted:#4F6358; --line:#DCE2D7;
   --focus:#1E6FD9; --danger:#B3261E; --stage:#F2F0E8;
@@ -2191,8 +2178,7 @@ const NOISE="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/sv
 /* Energy keeps the saved "hustle" id. Explicit older designs remain usable;
    drafts without a design now receive the same Energy style the picker shows. */
 const SITE_THEMES={
-  hustle:{name:"Energy",blurb:"Charcoal, mower red, and real neighborhood photos.",dark:true},
-  grit:{name:"Grit",blurb:"Asphalt black, crimson, and stadium-poster artwork.",dark:true},
+  hustle:{name:"Energy",blurb:"Mower red, charcoal, and a get-it-done attitude.",dark:true},
   neighbor:{name:"Neighbor",blurb:"Warm cream, forest green, and a welcoming feel.",dark:false},
   bold:{name:"Bold Block",blurb:"The original. Big, blocky, slashed lines.",dark:true},
   clean:{name:"Clean",blurb:"Light and calm, with room to breathe.",dark:false},
@@ -2204,7 +2190,6 @@ const SITE_THEMES={
 };
 const THEME_PREVIEWS={
   hustle:{bg:"#20262C",bar:"#F4F1EB",line:"#4B5863",rad:"0px",btnRad:"0px"},
-  grit:{bg:"#0B0D0F",bar:"#F4F2EC",line:"#FF3B1F",rad:"2px",btnRad:"2px"},
   neighbor:{bg:"#FBF8F2",bar:"#203B30",line:"#D7DED3",rad:"12px",btnRad:"999px"},
   bold:{bg:"#14171A",bar:"#F1EFEA",line:"#39424C",rad:"0px",btnRad:"0px"},
   clean:{bg:"#FFFFFF",bar:"#191C1E",line:"#DFDFD8",rad:"8px",btnRad:"8px"},
@@ -2490,17 +2475,6 @@ input,select,textarea{border-radius:4px;background:#FFF9EA}
 .sent{border-radius:4px}`
   };
   const onInk = typeof accentInkFor === "function" ? accentInkFor(acc) : "#FFFFFF";
-  if(id==="grit")return "\n/* hb-theme:grit */"+`
-:root{--bg:#0B0D0F;--bg2:#121519;--card:#14181D;--line:rgba(255,255,255,.14);--bone:#F4F2EC;--mute:#9AA4AE;--accent:#FF3B1F;--on:#FFFFFF}
-h1,h2,h3{font-style:italic;text-transform:uppercase;letter-spacing:-.025em;font-weight:900}
-.hero{background:#0B0D0F;border-bottom:3px solid #FF3B1F}
-.hero::after{background:linear-gradient(180deg,rgba(11,13,15,.15) 0%,rgba(11,13,15,.08) 38%,rgba(11,13,15,.72) 72%,#0B0D0F 100%)}
-.hero h1{font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:-.035em}
-.btn,.venmo{border-radius:4px;font-weight:900;text-transform:uppercase;letter-spacing:.05em}
-.panel,.rev,.promise,.season{border-radius:6px;border-top:3px solid #FF3B1F}
-.hazard{height:3px;background:#FF3B1F}
-.dock{background:rgba(11,13,15,.96)}
-`;
   if(id==="hustle")return "\n/* hb-theme:hustle */"+`
 :root{--bg:#20262C;--bg2:#273038;--card:#2F3A44;--line:rgba(255,255,255,.12);--bone:#F6F4EF;--mute:#B8C2CC;--on:${onInk}}
 .hero{background:var(--bg)}
@@ -2630,23 +2604,9 @@ function jobHero(type, publicUrl){
   return `<img class="scene" src="${esc(jobSrc(h[0], publicUrl))}" alt="${h[1]}" width="1280" height="720" decoding="async">`;
 }
 function brandArt(type,mode,publicUrl){
-  if(mode&&mode!=="hustle"&&mode!=="grit"&&mode!=="neighbor")return "";
+  if(mode&&mode!=="hustle"&&mode!=="neighbor")return "";
   let root="";
   if(publicUrl){try{const u=new URL(publicUrl);root=/(^|\.)hustlebuilder\.org$/i.test(u.hostname)?"https://hustlebuilder.org":u.origin;}catch(e){root="";}}
-  const isGrit=mode==="grit";
-  const gritAlts={
-    lawn:"Athletic poster illustration of a teenager pushing a lawn mower with crimson rim lighting",
-    snow:"Athletic poster illustration of a teenager shoveling snow with crimson motion slash",
-    both:"Athletic poster illustration of a teenager holding a snow shovel and mower in a dark garage",
-    prep:"Athletic poster illustration of a teenager raking autumn leaves with crimson lighting",
-    pet:"Athletic poster illustration of a teenager walking a golden retriever on a dark street",
-    wash:"Athletic poster illustration of a teenager spraying water on a car in a driveway",
-    help:"Athletic poster illustration of a teenager carrying grocery bags up porch steps",
-    tutor:"Athletic poster illustration of an open book and notebook under an angular spotlight",
-    sit:"Athletic poster illustration of wooden blocks, soccer ball, and board books on a dark rug",
-    odd:"Athletic poster illustration of an open metal toolbox and work gloves on a workbench",
-    other:"Athletic poster illustration of a canvas utility tote with gloves and neighborhood tools"
-  };
   const v5Alts={
     lawn:"A push mower parked beside a freshly mowed neighborhood lawn",
     snow:"A snow shovel leaning against brick steps beside a freshly shoveled driveway",
@@ -2659,9 +2619,6 @@ function brandArt(type,mode,publicUrl){
     odd:"An open scuffed red metal toolbox, hammer, wrench, and work gloves on a garage workbench",
     other:"An olive canvas utility tote with work gloves, brush, and hand tools on a backyard bench"
   };
-  if(isGrit&&gritAlts[type]){
-    return `<img class="scene" src="${esc(root+"/assets/grit/"+type+".jpg")}" alt="${gritAlts[type]}" width="1280" height="720" decoding="async">`;
-  }
   if(v5Alts[type]){
     return `<img class="scene" src="${esc(root+"/assets/v5/"+type+".jpg")}" alt="${v5Alts[type]}" width="1280" height="720" decoding="async">`;
   }
@@ -3731,7 +3688,7 @@ const previewArtCache=new Map();
 let previewRevision=0;
 function previewArtData(src){
   const url=new URL(src,location.href);
-  if(url.origin!==location.origin||!/^\/assets\/(v5|grit|hustle|refresh|scenes|jobs|pets)\/[a-z0-9.-]+\.(webp|jpg|png)$/.test(url.pathname))return Promise.resolve(src);
+  if(url.origin!==location.origin||!/^\/assets\/(v5|hustle|refresh|scenes|jobs|pets)\/[a-z0-9.-]+\.(webp|jpg|png)$/.test(url.pathname))return Promise.resolve(src);
   if(!previewArtCache.has(url.href))previewArtCache.set(url.href,
     fetch(url.href,{credentials:"same-origin"}).then(r=>{
       if(!r.ok||!/^image\//.test(r.headers.get("content-type")||""))throw new Error("image unavailable");
@@ -4200,22 +4157,21 @@ function renderHours(){
 function paintThemeCards(w,help){
   if(!w)return; w.innerHTML="";
   const compact=w.id==="themes";
-  ["hustle","grit"].forEach(k=>{
+  ["hustle","neighbor"].forEach(k=>{
     const t=SITE_THEMES[k], p=THEME_PREVIEWS[k];
     const b=document.createElement("button"); b.type="button"; b.className="themecard";
     b.dataset.brandStyle=k;
     b.setAttribute("aria-pressed",String(siteTheme(S.theme)===k));
-    b.setAttribute("aria-label",t.name+" — "+(k==="grit"?"asphalt black and crimson stadium poster":"charcoal, red, and real photos"));
-    b.innerHTML=`<span class="tp" aria-hidden="true" style="background:${p.bg}"><span class="tp-h" style="background:${p.bar};border-radius:${p.rad}"></span><span class="tp-l" style="background:${p.line}"></span><span class="tp-l short" style="background:${p.line}"></span><span class="tp-b" style="background:${k==="grit"?"#FF3B1F":"#D94B3D"};border-radius:${p.btnRad}"></span></span><span class="tn">${t.name}</span><span class="tb">${compact?(k==="grit"?"Stadium poster + crimson":"Real photos + charcoal"):t.blurb}</span>`;
+    b.setAttribute("aria-label",t.name+" — "+(k==="neighbor"?"cream and forest green":"red and charcoal"));
+    b.innerHTML=`<span class="tp" aria-hidden="true" style="background:${p.bg}"><span class="tp-h" style="background:${p.bar};border-radius:${p.rad}"></span><span class="tp-l" style="background:${p.line}"></span><span class="tp-l short" style="background:${p.line}"></span><span class="tp-b" style="background:${k==="neighbor"?"#245B45":"#D94B3D"};border-radius:${p.btnRad}"></span></span><span class="tn">${t.name}</span><span class="tb">${compact?(k==="neighbor"?"Cream + forest green":"Red + charcoal"):t.blurb}</span>`;
     b.onclick=()=>{chooseBrandStyle(k);renderRigs();renderTiles();queue();if(!compact)paintThemeCards(w,help);w.querySelector('[data-brand-style="'+k+'"]').focus({preventScroll:true});};
     w.appendChild(b);
   });
-  if(help)help.textContent="Switch anytime — updates every job card, your website, and flyers.";
+  if(help)help.textContent="Applies to every type of work, your website, and color flyers.";
 }
 function chooseBrandStyle(k){
-  if(k!=="hustle"&&k!=="grit"&&k!=="neighbor")return;
+  if(k!=="hustle"&&k!=="neighbor")return;
   const neighbor=k==="neighbor";
-  const grit=k==="grit";
   Object.assign(S,{theme:k,look:neighbor?"day":"night",palette:neighbor?"forest":"mower",paletteTouched:true,sky:neighbor?"sunny":"dusk",art:neighbor?"cine-day":"cine-dusk",siteFont:neighbor?"fredoka":"",flyerStyle:"bold"});
   if(S.studio)Object.assign(S.studio,{rig:S.palette,bg:neighbor?"light":"dark",font:S.siteFont,nameStyle:neighbor?"plain":"heavy",trim:neighbor?"bar":"stripes",sky:neighbor?"sunny":"dusk",art:"brand-"+k});
   LOOK.mode="auto";saveLook();applyLook();
@@ -4226,7 +4182,7 @@ function renderThemes(){
 
 function renderRigs(){
   applyBrandShell();
-  const coordinated=["hustle","grit","neighbor"].includes(siteTheme(S.theme));
+  const coordinated=["hustle","neighbor"].includes(siteTheme(S.theme));
   const lookControls=$("#lookControls"),artControls=$("#artControls"),artHelp=$("#brandArtHelp");
   if(lookControls)lookControls.hidden=coordinated;
   if(artControls)artControls.hidden=coordinated;
@@ -6188,7 +6144,7 @@ function studioSceneFile(kind, id, pets){
   if(String(id||"").indexOf("cine-")===0)return cineUrl(kind, String(id).slice(5));
   return "";
 }
-function pSceneImg(kind,id){const petKey=kind==="pet"&&typeof petList==="function"?petList().join(","):"";const key=kind+":"+id+":"+petKey;let im=pSceneImgs[key];if(!im){im=new Image();im.onload=()=>{im._ok=true;if(stOpen){drawStudio();if(stTab===0)renderPanel();}};if(id&&id.indexOf("brand-")===0){const asset=({snow:"snow",lawn:"lawn",both:"both",prep:"prep",pet:"pet",wash:"wash",help:"help",tutor:"tutor",sit:"sit",odd:"odd",other:"other"})[kind];const dir=id==="brand-grit"?"grit":"v5";let src=asset?"/assets/"+dir+"/"+asset+".jpg":"";if(!src&&kind!=="pet")src=cineUrl(kind,"dusk");if(!src)return null;im.src=src;pSceneImgs[key]=im;return im._ok?im:null;}if(id&&id.indexOf("cine-")===0){im.src=studioSceneFile(kind,id,typeof petList==="function"?petList():[]);pSceneImgs[key]=im;return im._ok?im:null;}const svg=sceneArt(kind,id).replace('<svg class="scene"','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460"').replace(/class="flake"/g,'fill="#fff" opacity=".9"');im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);pSceneImgs[key]=im;}return im._ok?im:null;}
+function pSceneImg(kind,id){const petKey=kind==="pet"&&typeof petList==="function"?petList().join(","):"";const key=kind+":"+id+":"+petKey;let im=pSceneImgs[key];if(!im){im=new Image();im.onload=()=>{im._ok=true;if(stOpen){drawStudio();if(stTab===0)renderPanel();}};if(id&&id.indexOf("brand-")===0){const asset=({snow:"snow",lawn:"lawn",both:"both",prep:"prep",pet:"pet",wash:"wash",help:"help",tutor:"tutor",sit:"sit",odd:"odd",other:"other"})[kind];let src=asset?"/assets/v5/"+asset+".jpg":"";if(!src&&kind!=="pet")src=cineUrl(kind,"dusk");if(!src)return null;im.src=src;pSceneImgs[key]=im;return im._ok?im:null;}if(id&&id.indexOf("cine-")===0){im.src=studioSceneFile(kind,id,typeof petList==="function"?petList():[]);pSceneImgs[key]=im;return im._ok?im:null;}const svg=sceneArt(kind,id).replace('<svg class="scene"','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460"').replace(/class="flake"/g,'fill="#fff" opacity=".9"');im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);pSceneImgs[key]=im;}return im._ok?im:null;}
 function pHasPhoto(){return S.proof.some(x=>x.a||x.b);}
 function pkgInfo(svcs,names){const seen={};const picked=[];(names||[]).forEach(function(nm){if(!nm||seen[nm])return;seen[nm]=1;const s=(svcs||[]).find(function(x){return x.n===nm;});if(s)picked.push(s);});if(!picked.length)return null;let total=0;picked.forEach(function(s){total+=num(s.p);});return {names:picked.map(function(s){return s.n;}),label:picked.map(function(s){return s.n;}).join(" + "),total:total};}
 function rateRowsFor(p){if(!p.rates)return [];const rows=p.services.slice(0,4).map(function(s){return {n:s.n,p:fmtPrice(s.p)};});if(p.pkg)rows.push({n:p.pkg.label,p:money(p.pkg.total)});return rows;}
@@ -6495,9 +6451,9 @@ function accentInkFor(hex){
   return lum>0.34?"#11181F":"#FFFFFF";
 }
 function applyBrandShell(){
-  const root=document.documentElement,st=siteTheme(S.theme),neighbor=st==="neighbor",grit=st==="grit";
-  const accent=grit?"#FF3B1F":(RIGS[S.palette]||(neighbor?RIGS.forest:RIGS.mower)).c;
-  root.dataset.businessStyle=grit?"grit":neighbor?"neighbor":"hustle";
+  const root=document.documentElement,neighbor=siteTheme(S.theme)==="neighbor";
+  const accent=(RIGS[S.palette]||(neighbor?RIGS.forest:RIGS.mower)).c;
+  root.dataset.businessStyle=neighbor?"neighbor":"hustle";
   root.style.setProperty("--accent",accent);
   root.style.setProperty("--on-accent",accentInkFor(accent));
 }
