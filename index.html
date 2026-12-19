@@ -7826,10 +7826,8 @@ async function showAccount(message){
     });
     box.appendChild(jump);
   }
-  const viewCards=[];
   data.sites.forEach((site, siteIndex)=>{
     const card=document.createElement("div"); card.className="acct"; card.id="acct-"+site.slug;
-    viewCards.push({slug:site.slug, card});
     const headRow=document.createElement("div"); headRow.className="acct-card-head";
     const h=document.createElement("h3"); h.textContent=[site.kid,site.business].filter(Boolean).join(" · ")||site.slug; headRow.appendChild(h);
     const badge=document.createElement("span"); badge.className="acct-badge acct-badge-"+(site.status||"offline"); badge.textContent=statusWord(site.status); headRow.appendChild(badge);
@@ -7916,24 +7914,6 @@ async function showAccount(message){
     card.appendChild(actions);
     box.appendChild(card);
   });
-  // Page views: one quiet line on each published card, above the buttons.
-  // If the count cannot load, the card just stays as it was — no error.
-  try{
-    const v=await pubApi("/api/views",{method:"GET"});
-    if(loadId!==accountLoadId||epoch!==privateViewEpoch)return;
-    if(v&&v.ok){
-      const bySlug=(v.bySlug&&typeof v.bySlug==="object")?v.bySlug:{};
-      viewCards.forEach(hit=>{
-        const rec=bySlug[hit.slug]||(hit.slug===v.slug?{total:v.total,last7:v.last7}:null);
-        if(!rec)return;
-        const p=document.createElement("p");
-        p.textContent=rec.total>0
-          ? "👁 "+rec.total+(rec.total===1?" view":" views")+" · "+rec.last7+" this week"
-          : "👁 No views yet — share your link to get your first views!";
-        hit.card.insertBefore(p, hit.card.querySelector(".mbtns:not(.kid-actions)"));
-      });
-    }
-  }catch(e){}
 }
 /* Gear uses the selected business returned by the parent API. It never loads
    that child's draft into the builder or borrows the most recent sibling.
