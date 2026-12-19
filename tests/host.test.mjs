@@ -3404,7 +3404,7 @@ test("yard cleanup and winter prep is a bookable job with parent-approved tools"
     ]
   }));
   assert.match(html, /Yard cleanup, small/);
-  assert.match(html, /assets\/hustle\/prep\.webp/);
+  assert.match(html, /assets\/v5\/prep\.jpg/);
   assert.match(html, /content="Yard cleanup/);
   assert.match(html, />\$15</);
   assert.match(html, />\$25</);

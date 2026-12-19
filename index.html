@@ -1083,7 +1083,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         <span class="parents-example-url" id="parentsExampleUrl">hustlebuilder.org/taylor</span>
       </div>
       <div class="parents-example-hero">
-        <img class="parents-example-photo" src="/assets/refresh/prep.webp" alt="Rake and leaf bag ready for a neighborhood yard cleanup" width="1280" height="720">
+        <img class="parents-example-photo" src="/assets/v5/prep.jpg" alt="Yard cleanup bags, leaf rake, and work gloves in a neighborhood yard" width="1280" height="720">
       </div>
       <div class="parents-example-body">
         <b id="parentsExampleName">Taylor's Yard Cleanup</b>
@@ -2606,15 +2606,22 @@ function brandArt(type,mode,publicUrl){
   if(mode&&mode!=="hustle"&&mode!=="neighbor")return "";
   let root="";
   if(publicUrl){try{const u=new URL(publicUrl);root=/(^|\.)hustlebuilder\.org$/i.test(u.hostname)?"https://hustlebuilder.org":u.origin;}catch(e){root="";}}
-  if(type==="lawn"&&(mode==="hustle"||mode==="neighbor"))return `<img class="scene" src="${esc(root+"/assets/v5/lawn.jpg")}" alt="A push mower parked beside a freshly mowed neighborhood lawn" width="1280" height="720" decoding="async">`;
-  const key=({snow:"snow",both:"both",prep:"prep",wash:"wash",help:"help",tutor:"tutor",sit:"sit",odd:"other",other:"other"})[type];
-  if(!key)return "";
-  if(key==="snow"||key==="both"){
-    const v5Alt=key==="snow"?"A snow shovel leaning against brick steps beside a freshly shoveled driveway":"A push lawn mower, worn work gloves, and a snow shovel ready in an open garage doorway";
-    return `<img class="scene" src="${esc(root+"/assets/v5/"+key+".jpg")}" alt="${v5Alt}" width="1280" height="720" decoding="async">`;
+  const v5Alts={
+    lawn:"A push mower parked beside a freshly mowed neighborhood lawn",
+    snow:"A snow shovel leaning against brick steps beside a freshly shoveled driveway",
+    both:"A push lawn mower, worn work gloves, and a snow shovel ready in an open garage doorway",
+    prep:"Brown paper lawn bags, a metal leaf rake, and work gloves in a neighborhood yard",
+    wash:"A clean charcoal hatchback parked on a damp driveway beside a soapy bucket and hose",
+    help:"Brown paper grocery bags and a canvas tote on a neighborhood front porch step",
+    tutor:"An open book, spiral notebook, and pencils on an oak table beside a sunlit window",
+    sit:"Natural wooden toy blocks, board books, and a knit bear on a living room rug",
+    odd:"An open scuffed red metal toolbox, hammer, wrench, and work gloves on a garage workbench",
+    other:"An olive canvas utility tote with work gloves, brush, and hand tools on a backyard bench"
+  };
+  if(v5Alts[type]){
+    return `<img class="scene" src="${esc(root+"/assets/v5/"+type+".jpg")}" alt="${v5Alts[type]}" width="1280" height="720" decoding="async">`;
   }
-  const alt=({snow:"A manual snow shovel beside a hand-cleared driveway",both:"A push lawn mower and manual snow shovel for lawn care and snow removal",prep:"A leaf rake, work gloves and gathered autumn leaves",wash:"Car washing bucket, sponge and hose",help:"Grocery bags and practical neighborhood supplies",tutor:"School books, a notebook and pencils",sit:"A stuffed bunny, picture book, and wooden blocks in warm evening light",other:"A work bag, gloves and hand tools for neighborhood jobs"})[key];
-  return `<img class="scene" src="${esc(root+"/assets/hustle/"+key+".webp")}" alt="${alt}" width="1280" height="720" decoding="async">`;
+  return "";
 }
 function bannerArt(type, art, pets, publicUrl, mode){
   const branded=brandArt(type,mode,publicUrl);if(branded)return branded;
@@ -3401,12 +3408,12 @@ function seasonPicker(){
 }
 const TYPES=seasonPicker();
 const MORE_TYPES=[
-  {id:"odd",name:"Odd jobs",blurb:"Yard help",emoji:"🧰",img:"assets/jobs/odd.webp",color:"#8A5A12"},
-  {id:"wash",name:"Cars",blurb:"Wash and dry",emoji:"🚗",img:"assets/refresh/wash.webp",color:"#1D4E89"},
-  {id:"help",name:"Helper",blurb:"A parent is home",emoji:"🤝",img:"assets/refresh/help.webp",color:"#8E3A56"},
-  {id:"tutor",name:"Reading",blurb:"Read together",emoji:"📚",img:"assets/refresh/tutor.webp",color:"#4C3A8A"},
-  {id:"sit",name:"Babysitting",blurb:"A parent is home",emoji:"🧸",img:"assets/refresh/sit.webp",color:"#C46A3A"},
-  {id:"other",name:"Something else",blurb:"You name it",emoji:"✨",img:"assets/refresh/other.webp",color:"#3D6B16"}
+  {id:"odd",name:"Odd jobs",blurb:"Yard help",emoji:"🧰",img:"assets/v5/odd.jpg",color:"#8A5A12"},
+  {id:"wash",name:"Cars",blurb:"Wash and dry",emoji:"🚗",img:"assets/v5/wash.jpg",color:"#1D4E89"},
+  {id:"help",name:"Helper",blurb:"A parent is home",emoji:"🤝",img:"assets/v5/help.jpg",color:"#8E3A56"},
+  {id:"tutor",name:"Reading",blurb:"Read together",emoji:"📚",img:"assets/v5/tutor.jpg",color:"#4C3A8A"},
+  {id:"sit",name:"Babysitting",blurb:"A parent is home",emoji:"🧸",img:"assets/v5/sit.jpg",color:"#C46A3A"},
+  {id:"other",name:"Something else",blurb:"You name it",emoji:"✨",img:"assets/v5/other.jpg",color:"#3D6B16"}
 ];
 function skyMood(){return (S.sky==="sunny"||S.sky==="dusk")?S.sky:(S.look==="day"?"sunny":"dusk");}
 function presetServices(id){
@@ -3428,7 +3435,7 @@ function pickType(id){
 function tileHtml(t){
   const tick='<span class="tick" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0B0C0D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>';
   const scene=t.id==="prep"&&!t.img?sceneArt("both",artStyle()).replace(/<circle class="flake"[^>]*\/>/g,"").replace("xMidYMax","xMidYMid"):t.img?`<img class="scene" src="${t.id==="prep"?"assets/refresh/prep.webp":t.img}" alt="" width="1280" height="720">`:t.emoji?`<span class="emo" style="background:${t.color}">${t.emoji}</span>`:sceneArt(t.id,artStyle()).replace(/<circle class="flake"[^>]*\/>/g,"").replace("xMidYMax","xMidYMid");
-  const art=t.id==="pet"?`<img class="scene pthero" src="assets/refresh/pet.webp" alt="" width="1280" height="720">`:(t.id==="snow"||t.id==="lawn"||t.id==="both")?`<img class="scene" src="assets/v5/${t.id}.jpg" alt="" width="1280" height="720">`:scene;
+  const art=t.id==="pet"?`<img class="scene pthero" src="assets/v5/pet.jpg" alt="" width="1280" height="720">`:`<img class="scene" src="assets/v5/${t.id}.jpg" alt="" width="1280" height="720">`;
   const fit=String(t.name||"").length>10?" fit":"";
   return (brandArt(t.id,S.theme,"")||art)+`<span class="cap"><strong class="${fit.trim()}">${t.name}</strong><span>${t.blurb}</span></span>`+tick;
 }
@@ -9062,7 +9069,7 @@ function applySeasonCopy(){
   if(pPhoto){
     if(view.sampleType==="snow"){pPhoto.src="/assets/v5/snow.jpg";pPhoto.alt="Snow shovel leaning against brick steps beside a freshly shoveled neighborhood driveway";}
     else if(view.sampleType==="lawn"){pPhoto.src="/assets/v5/lawn.jpg";pPhoto.alt="Push lawn mower parked beside a freshly mowed neighborhood yard";}
-    else{pPhoto.src="/assets/refresh/prep.webp";pPhoto.alt="Rake and leaf bag ready for a neighborhood yard cleanup";}
+    else{pPhoto.src="/assets/v5/prep.jpg";pPhoto.alt="Brown paper lawn bags, a metal leaf rake, and work gloves in a neighborhood yard";}
   }
   const kicker=$("#exampleKicker"); if(kicker)kicker.textContent=view.kicker;
   const biz=$("#exampleBiz"); if(biz)biz.innerHTML=view.bizHtml;
