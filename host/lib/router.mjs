@@ -3908,6 +3908,27 @@ async function routeRequest(req) {
     return withCors(json(200, { ok: true, code, link, updatedAt: rec.updatedAt }), req.headers && req.headers.origin);
   }
 
+  if (method === "POST" && route === "draft/rename") {
+    const account = await me();
+    if (!account) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    const code = String(body.code || "").trim().toLowerCase();
+    if (!/^[a-z0-9]{8}$/.test(code)) return withCors(json(400, { ok: false, error: "code" }), req.headers && req.headers.origin);
+    const rec = await readJson("drafts/" + code + ".json");
+    if (!rec || !draftOwnedBy(rec, account, code)) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    const bizName = clipField(body.bizName, 80);
+    const hasFirst = body.first !== undefined;
+    const first = hasFirst ? clipField(body.first, 40) : undefined;
+    if (!bizName && !first) return withCors(json(400, { ok: false, error: "name", message: "Enter a name for this draft." }), req.headers && req.headers.origin);
+    rec.draft = rec.draft && typeof rec.draft === "object" ? { ...rec.draft } : {};
+    if (bizName) rec.draft.bizName = bizName;
+    if (hasFirst) rec.draft.first = first;
+    rec.updatedAt = new Date().toISOString();
+    noteBuild(account, code, rec.draft, { at: rec.updatedAt, ...(rec.pageSlug ? { slug: rec.pageSlug } : {}) });
+    await saveAccount(account);
+    await writeJson("drafts/" + code + ".json", rec);
+    return withCors(json(200, { ok: true, code, bizName: rec.draft.bizName || "", first: rec.draft.first || "", updatedAt: rec.updatedAt }), req.headers && req.headers.origin);
+  }
+
   const customerPost=route.match(/^(booking|cancel)\/([a-f0-9]{20,80})$/i);
   if(method==="POST"&&customerPost){
     const customerKind=customerPost[1].toLowerCase(),token=customerPost[2],hit=await customerBooking(token);
