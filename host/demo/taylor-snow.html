@@ -171,7 +171,7 @@ section{padding-left:16px;padding-right:16px}section h2{font-size:30px}
   <div class="std">
     <div><h3>Show up.</h3><p>When I say Tuesday, I mean Tuesday.</p></div>
     <div><h3>Do it right.</h3><p>Cleared edge to edge. No shortcuts.</p></div>
-    <div><h3>Leave it better.</h3><p>I leave the work area tidy when I finish.</p></div>
+    <div><h3>Leave it better.</h3><p>Walkways swept, gates shut, zero mess left behind.</p></div>
   </div>
 </section>
 
@@ -225,7 +225,7 @@ section{padding-left:16px;padding-right:16px}section h2{font-size:30px}
       <div class="hp" aria-hidden="true"><label>Company<input id="hp" name="company" tabindex="-1" autocomplete="off"></label></div>
       
       <div class="q"><b>3</b><span>Send it</span></div>
-      <p class="demo-note">Try the example details below. Nothing is saved or sent.</p><button type="button" class="btn" id="demoRequest">Try a sample request</button><p id="demoRequestResult" class="demo-result" role="status" aria-live="polite" hidden></p>
+      <p class="demo-note">No payment today — you pay only after the job is done. Try the example details below (nothing is saved or sent).</p><button type="button" class="btn" id="demoRequest">Try a sample request</button><p id="demoRequestResult" class="demo-result" role="status" aria-live="polite" hidden></p>
       <p class="err" id="err" role="alert"></p>
       <div id="sentBox" class="sent" hidden role="status"></div>
       <button type="button" id="copyBook" hidden>Copy job</button>
@@ -548,4 +548,4 @@ section{padding-left:16px;padding-right:16px}section h2{font-size:30px}
   window.addEventListener("beforeprint",fitHero);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHero);
 })();</script>
-<script>(function(){var name=document.getElementById('nm'),address=document.getElementById('addr');if(name)name.value='Example Neighbor';if(address)address.value='100 Example Lane';var button=document.getElementById('demoRequest'),result=document.getElementById('demoRequestResult');if(button&&result)button.onclick=function(){var picked=document.getElementById('picked'),service=document.getElementById('svc');result.hidden=false;if(!picked||!/^Selected: /.test(picked.textContent.trim())){result.textContent='Pick a day above to try this sample request.';return;}result.textContent='Example request: '+(service?service.value:'a job')+' — '+picked.textContent.trim()+'. On a real booking, the parent would receive it and confirm with you. This demo has not sent or saved anything.';};})();</script></body></html>
+<script>(function(){var name=document.getElementById('nm'),address=document.getElementById('addr');if(name)name.value='Example Neighbor';if(address)address.value='100 Example Lane';var button=document.getElementById('demoRequest'),result=document.getElementById('demoRequestResult');if(button&&result)button.onclick=function(){var picked=document.getElementById('picked'),service=document.getElementById('svc');result.hidden=false;if(!picked||!/^Selected: /.test(picked.textContent.trim())){result.textContent='Pick a day above to try this sample request.';return;}result.textContent='Example request: '+(service?service.value:'a job')+' — '+picked.textContent.trim().replace(/^Selected:\s*/,'').replace(/\.+$/,'')+'. On a real booking, the parent would receive it and confirm with you. This demo has not sent or saved anything.';};})();</script></body></html>

@@ -5,7 +5,7 @@
 // so it is stored once under "/" — never once per link — and private links
 // never end up as cache keys. Only good same-origin responses are stored, so
 // an error page can never replace the working offline copy.
-const CACHE = "hustle-shell-6";
+const CACHE = "hustle-shell-7";
 const SHELL = ["/", "/config/season.js", "/manifest.webmanifest", "/assets/barlow.css", "/assets/print-libs.js", "/assets/gear-studio.css", "/assets/gear-studio.mjs", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-192.png", "/icons/maskable-512.png"];
 
 // Only bundled public artwork is cached. Uploaded photos and all API data stay out.
@@ -56,7 +56,23 @@ const ARTWORK = [
   "/assets/scenes/day-snow.jpg",
   "/assets/scenes/dusk-both.jpg",
   "/assets/scenes/dusk-lawn.jpg",
-  "/assets/scenes/dusk-snow.jpg"
+  "/assets/scenes/dusk-snow.jpg",
+  "/assets/v5/both.jpg",
+  "/assets/v5/help.jpg",
+  "/assets/v5/lawn.jpg",
+  "/assets/v5/odd.jpg",
+  "/assets/v5/other.jpg",
+  "/assets/v5/pet-bird.jpg",
+  "/assets/v5/pet-both.jpg",
+  "/assets/v5/pet-cat.jpg",
+  "/assets/v5/pet-fish.jpg",
+  "/assets/v5/pet-small.jpg",
+  "/assets/v5/pet.jpg",
+  "/assets/v5/prep.jpg",
+  "/assets/v5/sit.jpg",
+  "/assets/v5/snow.jpg",
+  "/assets/v5/tutor.jpg",
+  "/assets/v5/wash.jpg"
 ];
 const imagePaths = new Set(ARTWORK);
 function usableImage(res) {

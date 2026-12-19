@@ -36,6 +36,6 @@ test("a skyline cine scene for one pet uses that animal, not a lawn photo", () =
   assert.match(context.studioSceneFile("pet", "cine-dusk", ["small"]), /\/assets\/v5\/pet-small\.jpg/);
   assert.match(context.studioSceneFile("pet", "cine-dusk", ["dog", "cat"]), /\/assets\/v5\/pet-both\.jpg/);
   assert.match(context.studioSceneFile("pet", "cine-dusk", ["dog"]), /\/assets\/v5\/pet\.jpg/);
-  assert.match(context.studioSceneFile("lawn", "cine-dusk", []), /scenes\/dusk-lawn\.jpg/);
+  assert.match(context.studioSceneFile("lawn", "cine-dusk", []), /assets\/v5\/lawn\.jpg/);
   assert.equal(context.studioSceneFile("pet", "cine-dusk", ["fish", "bird"]), context.cineUrl("pet", "dusk"));
 });
