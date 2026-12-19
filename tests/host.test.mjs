@@ -308,7 +308,7 @@ test("one-tap calendar buttons stay off the parent's contact, and confirming cle
   const subscribePath = parentMail.html.match(/\/calendar\/subscribe\/[a-f0-9]+/)[0];
   const subscribePage = await call("GET", subscribePath);
   assert.equal(subscribePage.status, 200);
-  assert.match(subscribePage.body, /Open on iPhone/);
+  assert.match(subscribePage.body, /Subscribe in Apple Calendar/);
   assert.match(subscribePage.body, /webcal:\/\//);
   assert.match(subscribePage.body, /Subscribe in Google Calendar/);
   assert.equal((await call("GET", "/calendar/subscribe/" + "ab".repeat(16))).status, 404);

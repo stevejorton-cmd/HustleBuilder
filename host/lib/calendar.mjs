@@ -330,6 +330,8 @@ export function jobsToIcs(jobs, now = Date.now(), tz = TZID, name = "Hustle Jobs
     "METHOD:PUBLISH",
     "X-WR-CALNAME:" + icsEscape(title),
     "NAME:" + icsEscape(title),
+    "X-PUBLISHED-TTL:PT1H",
+    "REFRESH-INTERVAL;VALUE=DURATION:PT1H",
     ...(local ? VTIMEZONE : ["X-WR-TIMEZONE:" + tz]),
     ...events,
     "END:VCALENDAR"

@@ -3092,12 +3092,14 @@ async function routeRequest(req) {
       : "Subscribe once. New and confirmed bookings for this kid show up on their own. Each kid has a separate link.";
     return shell(200, "Add " + calName, `<h1>Add ${mailEscape(calName)}</h1>
 <p>${mailEscape(intro)}</p>
-<p><a class="hb-btn" style="display:block;text-align:center" href="${mailEscape(links.calWebcal)}">Open on iPhone</a></p>
+<p><a class="hb-btn" style="display:block;text-align:center" href="${mailEscape(links.calWebcal)}">Subscribe in Apple Calendar</a></p>
 <p><a class="hb-btn" style="display:block;text-align:center" href="${mailEscape(links.calGoogle)}">Subscribe in Google Calendar</a></p>
-<h2>iPhone</h2>
-<ol><li>Tap Open on iPhone.</li><li>Tap Subscribe.</li></ol>
-<h2>Google Calendar</h2>
-<ol><li>Tap Subscribe in Google Calendar.</li><li>A new booking can take a few hours to show up.</li></ol>`);
+<h2>Apple Calendar (iPhone, iPad, or Mac)</h2>
+<ol><li>Tap <b>Subscribe in Apple Calendar</b>.</li><li>Tap <b>Subscribe</b>.</li></ol>
+<h2>Google Calendar &amp; Android</h2>
+<ol><li>Tap <b>Subscribe in Google Calendar</b>.</li><li><b>On Android?</b> If the Google Calendar app doesn’t ask to add it, open this page in Chrome with <b>Desktop site</b> turned on — or copy the calendar feed link below and add it under <b>Other calendars → From URL</b> on a computer.</li><li>Once subscribed, new bookings appear on both web and Android (Google can take a few hours to refresh).</li></ol>
+<p style="margin-top:14px"><label style="font-weight:700;display:block">Calendar feed link (.ics)<input type="text" readonly value="${mailEscape(links.calUrl)}" aria-label="Calendar feed link"></label></p>
+<p style="font-size:14px;color:#53625A">Tap the box above to select and copy the link.</p>`);
   }
   const eventFile = route.match(/^event\/([a-f0-9]{32,80})\.ics$/i);
   if (method === "GET" && eventFile) {
@@ -3122,7 +3124,7 @@ async function routeRequest(req) {
   const cardHit = route.match(/^card\/([a-z0-9][a-z0-9-]{1,40})\.png$/);
   if (method === "GET" && cardHit) {
     const meta = await readJson("pages/" + cardHit[1] + ".json");
-    const card = (meta && meta.card) || { title: cardHit[1], line: "Book a day", accent: "#FF5B14" };
+    const card = (meta && meta.card) || { title: cardHit[1], line: "Book a day", accent: "#D94B3D" };
     return pngResponse(cardPng(card));
   }
 
@@ -3683,7 +3685,7 @@ async function routeRequest(req) {
     const titleMatch = htmlIn.match(/<title>([^<]*)<\/title>/i);
     const cardTitle = clipField(body.cardTitle || (titleMatch && titleMatch[1]) || slug, 60);
     const cardLine = clipField(body.cardLine || "Book a day", 80);
-    const accent = /^#[0-9a-fA-F]{6}$/.test(String(body.accent || "")) ? String(body.accent) : "#FF5B14";
+    const accent = /^#[0-9a-fA-F]{6}$/.test(String(body.accent || "")) ? String(body.accent) : "#D94B3D";
     const petIds = new Set(["dog", "cat", "fish", "bird", "small"]);
     const pets = Array.isArray(body.pets) ? [...new Set(body.pets.map((v) => String(v)))].filter((v) => petIds.has(v)).slice(0, 5) : [];
     const indexable = body.indexable === true;

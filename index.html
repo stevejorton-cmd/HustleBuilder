@@ -5952,7 +5952,7 @@ function flyerCfg(){
     if(url){qrText=url;urlText=url.replace(/^https?:\/\//i,"").replace(/\/$/,"");ok=true;}
     else why=S.siteUrl.trim()?"That link doesn’t look right. It should look like hustlebuilder.org/sam.":"Publish your website at step 8, or choose “Text my parent” to make a free flyer now.";
   }
-  return {fmt:S.flyerFmt,style:S.flyerStyle,theme:S.theme,font:S.siteFont||"",qrMode:S.flyerQr,type:c.type,pets:c.pets||[],biz:c.biz,tagline:c.tagline,town:S.town.trim(),first:c.first,services:c.services.slice(),accent:(RIGS[S.palette]||RIGS.ember).c,qrText,urlText,ok,why,showPhone:!!(S.flyerPhone&&S.phone.trim()),phone:S.phone.trim(),parentName:c.parentName};
+  return {fmt:S.flyerFmt,style:S.flyerStyle,theme:S.theme,font:S.siteFont||"",qrMode:S.flyerQr,type:c.type,pets:c.pets||[],biz:c.biz,tagline:c.tagline,town:S.town.trim(),first:c.first,services:c.services.slice(),accent:(RIGS[S.palette]||RIGS.mower).c,qrText,urlText,ok,why,showPhone:!!(S.flyerPhone&&S.phone.trim()),phone:S.phone.trim(),parentName:c.parentName};
 }
 function renderFlyer(scale){const d=pageDims(S.flyerFmt),cv=document.createElement("canvas");cv.width=Math.round(d.w*scale);cv.height=Math.round(d.h*scale);const ctx=cv.getContext("2d");ctx.scale(scale,scale);drawFlyer(ctx,flyerCfg());return cv;}
 function ensureFonts(){try{return Promise.all(['italic 900 40px "Barlow Condensed"','italic 800 40px "Barlow Condensed"','400 24px Barlow','600 24px Barlow','700 24px Barlow'].map(f=>document.fonts.load(f))).catch(()=>{});}catch(e){return Promise.resolve();}}
@@ -6361,13 +6361,13 @@ const BADGES=[["none","No sticker"],["owned","Kid-owned"],["quote","Free quotes"
 const BG_OPTS=[["ink","Ink saver"],["dark","Dark"],["light","Light"],["concrete","Concrete"],["accent","Color"]];
 const NS_OPTS=[["heavy","Heavy"],["bold","Bold"],["plain","Plain"]];
 const SKY_OPTS=[["dusk","Dusk"],["sunny","Sunny"],["night","Night"],["dawn","Dawn"]];
-function studioDefaults(){return {layout:0,rig:RIGS[S.palette]?S.palette:"ember",bg:"ink",head:0,custom:"",nameStyle:"heavy",badge:0,sky:"dusk",flip:false,rates:true,tag:true,phone:false,photo:false,pkg:[],kind:null,name:"",tagText:"",trim:"stripes",font:"",art:""};}
+function studioDefaults(){return {layout:0,rig:RIGS[S.palette]?S.palette:"mower",bg:"ink",head:0,custom:"",nameStyle:"heavy",badge:0,sky:"dusk",flip:false,rates:true,tag:true,phone:false,photo:false,pkg:[],kind:null,name:"",tagText:"",trim:"stripes",font:"",art:""};}
 var studioReady=false;
 let stHist=[],stTab=0,stOpen=false,thumbTimer=0,stNamePg=0,stTagPg=0;
 function ensureStudio(clearHistory){
   if(!studioReady)return null;
   S.studio=Object.assign(studioDefaults(),(S&&S.studio&&typeof S.studio==="object")?S.studio:{});
-  if(!RIGS[S.studio.rig])S.studio.rig=RIGS[S.palette]?S.palette:"ember";
+  if(!RIGS[S.studio.rig])S.studio.rig=RIGS[S.palette]?S.palette:"mower";
   S.studio.layout=Math.max(0,Math.min(LAYOUT_NAMES.length-1,S.studio.layout|0));
   if(!Array.isArray(S.studio.pkg))S.studio.pkg=[];
   if(clearHistory){stHist=[];const undoBtn=typeof $==="function"?$("#stUndo"):null;if(undoBtn)undoBtn.disabled=true;}
@@ -6395,7 +6395,7 @@ function pHasPhoto(){return S.proof.some(x=>x.a||x.b);}
 function pkgInfo(svcs,names){const seen={};const picked=[];(names||[]).forEach(function(nm){if(!nm||seen[nm])return;seen[nm]=1;const s=(svcs||[]).find(function(x){return x.n===nm;});if(s)picked.push(s);});if(!picked.length)return null;let total=0;picked.forEach(function(s){total+=num(s.p);});return {names:picked.map(function(s){return s.n;}),label:picked.map(function(s){return s.n;}).join(" + "),total:total};}
 function rateRowsFor(p){if(!p.rates)return [];const rows=p.services.slice(0,4).map(function(s){return {n:s.n,p:fmtPrice(s.p)};});if(p.pkg)rows.push({n:p.pkg.label,p:money(p.pkg.total)});return rows;}
 function pcfg(over){
-  const c=flyerCfg(),st=Object.assign({},ensureStudio(false),over||{}),r=RIGS[st.rig]||RIGS.ember;
+  const c=flyerCfg(),st=Object.assign({},ensureStudio(false),over||{}),r=RIGS[st.rig]||RIGS.mower;
   const type=(st.kind==="lawn"||st.kind==="snow"||st.kind==="both")?st.kind:(PRESETS[S.type]?S.type:"lawn"),same=type===S.type,hs=HEADS[type]||HEADS.lawn;
   const biz=(st.name||"").trim()||(same?c.biz:autoBiz(type,c.first));
   const tagline=(st.tagText||"").trim()||(same?c.tagline:TAGS[type]);
@@ -7378,7 +7378,7 @@ function publishExtras(slug){
     draftCode:/^[a-z0-9]{8}$/.test(draftCode)?draftCode:"",
     cardTitle:(S.bizName||"").trim()||autoBiz(S.type,S.first.trim()||"Taylor"),
     cardLine:typeInfo(S.type).label+(S.town.trim()?" in "+S.town.trim():"")+". Book a day.",
-    accent:(RIGS[S.palette]||RIGS.ember).c,
+    accent:(RIGS[S.palette]||RIGS.mower).c,
     theme:S.theme,
     pets:S.type==="pet"?petList():[],
     venmo:(S.venmo||"").trim().replace(/^@+/,""),
@@ -8213,7 +8213,7 @@ async function openDraftGear(returnFocus){
   if(gearHandle){gearHandle.close();gearHandle=null;}
   gearLoading("My Business Gear",request);
   try{
-    const brand=resolve(false),rig=RIGS[brand.palette]||RIGS.ember;
+    const brand=resolve(false),rig=RIGS[brand.palette]||RIGS.mower;
     await launchGearStudio({businessName:brand.biz,firstName:brand.first,accent:rig.c,theme:brand.theme,font:brand.font||"workwear",tagline:brand.tagline,previewOnly:true,operatorUnlocked:false,completedJobs:0,emailOptIn:false,canManagePreference:false,canShop:false,returnFocus},request,epoch);
   }catch(error){gearFailure(error,request,epoch,()=>openDraftGear(returnFocus));}
 }
@@ -10093,7 +10093,7 @@ async function saveKidEdit(updatePage){
       payload.html=genSite(resolve(false,{publish:{slug,book:origin+"/api/book",indexable:false,url:origin+"/"+slug,image:origin+"/api/card/"+slug+".png"}}));
       payload.cardTitle=(S.bizName||"").trim()||autoBiz(S.type,S.first.trim()||"Taylor");
       payload.cardLine=typeInfo(S.type).label+(S.town.trim()?" in "+S.town.trim():"")+". Book a day.";
-      payload.accent=(RIGS[S.palette]||RIGS.ember).c;
+      payload.accent=(RIGS[S.palette]||RIGS.mower).c;
       payload.theme=S.theme;
       payload.pets=S.type==="pet"?petList():[];
     }
