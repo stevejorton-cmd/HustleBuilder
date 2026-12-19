@@ -11,6 +11,7 @@ window.hbCloseParents=function(){
   try{localStorage.setItem("hb-parents-seen","1");}catch(e){}
   document.documentElement.classList.add("hb-skip-parents");
   var box=document.getElementById("forParents");if(box){box.hidden=true;box.inert=false;}
+  try{if(typeof window.hbBootBuilderArt==="function")window.hbBootBuilderArt();}catch(e){}
   try{if(typeof openIntro==="function"&&typeof shouldOpenIntro==="function"&&shouldOpenIntro(new URLSearchParams(location.search)))openIntro();}catch(e){}
 };
 (function(){
@@ -9414,10 +9415,16 @@ syncLiveUrlFields();
 paintExampleRates();
 shell.dataset.type=S.type;
 syncTypeCopy();
-renderPetGallery();
-renderTiles();renderSeasonMode();renderServices();renderDays();renderRigs();renderProof();renderRevs();renderParentChecks();renderKidBar();syncPlaceholders();refresh();
+const isParentsOnly=(location.pathname==="/parents")||(!document.documentElement.classList.contains("hb-skip-parents")&&!["ask","draft","account","hosting","consent","build","jobs","gear"].some(k=>startQ.has(k)));
+window.hbBootBuilderArt=function(){
+  if(window.hbBootBuilderArt._done)return;
+  window.hbBootBuilderArt._done=true;
+  renderPetGallery();renderTiles();refresh();
+};
+if(!isParentsOnly){window.hbBootBuilderArt();}
+renderSeasonMode();renderServices();renderDays();renderRigs();renderProof();renderRevs();renderParentChecks();renderKidBar();syncPlaceholders();
 })();
 </script>
-<script src="/assets/print-libs.js" defer onload="loadAllFonts();if(window.hbPrintLibsReady)window.hbPrintLibsReady()"></script>
+<script>if(location.pathname!=="/parents"){var pl=document.createElement("script");pl.src="/assets/print-libs.js";pl.defer=true;pl.onload=function(){if(typeof loadAllFonts==="function")loadAllFonts();if(window.hbPrintLibsReady)window.hbPrintLibsReady();};document.body.appendChild(pl);}</script>
 </body>
 </html>
