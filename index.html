@@ -8808,7 +8808,7 @@ function allBuilds(){
     if(!b||!/^[a-z0-9]{8}$/.test(String(b.code||""))||seen.has(b.code))continue;
     seen.add(b.code);
     /* Same label as a build made on this device: the business name, else the kid. */
-    out.push({code:b.code,label:b.business||b.kid||b.label||"Untitled page",updatedAt:Date.parse(b.updatedAt||"")||0,remote:true,slug:b.slug||""});
+    out.push({code:b.code,label:b.business||b.kid||b.label||"Untitled page",kid:String(b.kid||"").trim(),updatedAt:Date.parse(b.updatedAt||"")||0,remote:true,slug:b.slug||""});
   }
   return out;
 }
@@ -9018,16 +9018,63 @@ async function removeBuild(entry, btn){
   renderKidBar();
   toast("Draft removed.");
 }
+let kidBarFilter="";
+function kidGroupName(entry, draft){
+  const direct=String((draft&&draft.first)||(entry&&entry.kid)||"").trim();
+  if(direct)return direct;
+  const raw=String((entry&&entry.label)||"").trim();
+  if(!raw||/^untitled/i.test(raw))return "Untitled";
+  const poss=raw.match(/^([A-Za-z][A-Za-z0-9-]{0,24})['’]s\b/);
+  if(poss)return poss[1];
+  const dot=raw.split(/\s*·\s*/)[0].trim();
+  if(dot&&dot.length<=20&&!/\s/.test(dot))return dot;
+  return raw;
+}
+function groupBuildsByKid(list, cur, draftsMap){
+  const groups=[],byKey=new Map();
+  (list||[]).forEach(entry=>{
+    const draft=entry.code===cur?S:((draftsMap&&draftsMap[entry.code])||null);
+    const name=kidGroupName(entry,draft);
+    const key=name.toLowerCase();
+    let g=byKey.get(key);
+    if(!g){g={key,name,entries:[],hasActive:false};byKey.set(key,g);groups.push(g);}
+    if(entry.code===cur)g.hasActive=true;
+    g.entries.push(entry);
+  });
+  return groups;
+}
+function openKidPagesModal(group){
+  if(!group||!group.entries||!group.entries.length)return;
+  const cur=currentDraftCode();
+  const rowsHtml=group.entries.map((e,i)=>{
+    const tag=e.slug?('/'+esc(e.slug)):'draft';
+    const curTag=e.code===cur?' · open now':'';
+    return '<div class="acct" style="margin:8px 0;padding:12px 14px"><p style="margin:0 0 8px"><b>'+esc(e.label)+'</b> <span class="small2">· '+esc(e.code)+' · '+tag+curTag+'</span></p><div class="mbtns">'+(e.code===cur?'':'<button type="button" class="btn outline" data-kp-open="'+i+'">Open</button>')+'<button type="button" class="btn" data-kp-edit="'+i+'">Edit website</button>'+(e.slug?'':'<button type="button" class="btn outline" data-kp-rm="'+i+'">Remove</button>')+'</div></div>';
+  }).join("");
+  openModal('<h3>'+esc(group.name)+'’s pages ('+group.entries.length+')</h3><p class="small2">Pick a page to edit, or remove extra unpublished drafts.</p>'+rowsHtml+'<div class="mfoot"><button type="button" class="btn outline" id="kp-close">Close</button></div>');
+  mbody.querySelectorAll("[data-kp-open]").forEach(btn=>{btn.onclick=()=>{const e=group.entries[Number(btn.dataset.kpOpen)];closeModal();if(e)openBuild(e.code);};});
+  mbody.querySelectorAll("[data-kp-edit]").forEach(btn=>{btn.onclick=()=>{const e=group.entries[Number(btn.dataset.kpEdit)];closeModal();if(e)openKidBuild(e.code,"build");};});
+  mbody.querySelectorAll("[data-kp-rm]").forEach(btn=>{btn.onclick=async()=>{const e=group.entries[Number(btn.dataset.kpRm)];if(!e)return;await removeBuild(e,btn);if(!mbody.querySelector('[data-kp-rm="'+btn.dataset.kpRm+'"]')||btn.disabled){const next=group.entries.filter(x=>x.code!==e.code);if(next.length)openKidPagesModal({...group,entries:next});else closeModal();}};});
+  const close=mbody.querySelector("#kp-close");if(close)close.onclick=closeModal;
+}
 function renderBuildsBox(){
   const box=$("#buildsBox"); if(!box)return;
   noteCurrentBuild();
-  const cur=currentDraftCode(), list=allBuilds();
+  const cur=currentDraftCode(), list=allBuilds(), draftsMap=localDrafts();
   box.innerHTML="";
   if(list.length){
+    const groups=groupBuildsByKid(list,cur,draftsMap);
+    const activeGroup=kidBarFilter?groups.find(g=>g.key===kidBarFilter):null;
+    const shownList=activeGroup?activeGroup.entries:list;
     const wrap=document.createElement("div"); wrap.className="acct";
-    const h2=document.createElement("h3"); h2.textContent=list.some(e=>e.remote)?"All your kids’ builds":"Builds on this device"; wrap.appendChild(h2);
-    if(list.length>1){const tip=document.createElement("p");tip.className="small2";tip.textContent="Open a kid’s build to edit their website or print their flyers. Each kid’s page, jobs, and calendar stay their own.";wrap.appendChild(tip);}
-    list.forEach(entry=>{
+    const h2=document.createElement("h3"); h2.textContent=activeGroup?(activeGroup.name+"’s builds ("+shownList.length+")"):(list.some(e=>e.remote)?"All your kids’ builds":"Builds on this device"); wrap.appendChild(h2);
+    if(activeGroup){
+      const clr=document.createElement("p");clr.className="small2";
+      const allBtn=document.createElement("button");allBtn.type="button";allBtn.className="link";allBtn.textContent="Show all kids ("+list.length+")";
+      allBtn.onclick=()=>{kidBarFilter="";renderBuildsBox();};
+      clr.appendChild(document.createTextNode("Filtered to "+activeGroup.name+". "));clr.appendChild(allBtn);wrap.appendChild(clr);
+    }else if(list.length>1){const tip=document.createElement("p");tip.className="small2";tip.textContent="Open a kid’s build to edit their website or print their flyers. Each kid’s page, jobs, and calendar stay their own.";wrap.appendChild(tip);}
+    shownList.forEach(entry=>{
       const row=document.createElement("p"); row.className="build-row";
       const name=document.createElement("b"); name.textContent=entry.label; row.appendChild(name);
       row.appendChild(document.createTextNode(" · code "+entry.code+(entry.slug?" · /"+entry.slug:" · draft")));
@@ -9085,16 +9132,30 @@ function renderKidBar(){
   if(typeof renderEditingBar==="function")renderEditingBar();
   if(!draftWriteAllowed()||list.length<2){bar.hidden=true;bar.innerHTML="";return;}
   const draftsMap=localDrafts();
+  const groups=groupBuildsByKid(list,cur,draftsMap);
   bar.hidden=false;
   bar.innerHTML="";
   const lbl=document.createElement("span"); lbl.className="kidbar-lbl"; lbl.textContent="Kids:"; bar.appendChild(lbl);
-  list.forEach(entry=>{
+  const inAcct=typeof accountViewOn==="function"&&accountViewOn();
+  groups.forEach(group=>{
     const b=document.createElement("button"); b.type="button";
-    const active=entry.code===cur;
+    const active=inAcct?(kidBarFilter===group.key||(!kidBarFilter&&group.hasActive)):group.hasActive;
     b.setAttribute("aria-pressed",String(active));
-    const draft=active?S:(draftsMap[entry.code]||null);
-    b.textContent=typeof kidSummaryName==="function"?kidSummaryName(draft,entry.label):entry.label;
-    b.onclick=()=>{if(!active)openBuild(entry.code);};
+    b.textContent=group.entries.length>1?(group.name+" ("+group.entries.length+")"):group.name;
+    b.onclick=()=>{
+      if(inAcct){
+        kidBarFilter=kidBarFilter===group.key?"":group.key;
+        renderBuildsBox();
+        const box=$("#buildsBox");if(box)box.scrollIntoView({block:"start",behavior:"smooth"});
+        return;
+      }
+      if(group.entries.length===1){
+        const only=group.entries[0];
+        if(only.code!==cur)openBuild(only.code);
+      }else{
+        openKidPagesModal(group);
+      }
+    };
     bar.appendChild(b);
   });
 }
