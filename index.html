@@ -5984,14 +5984,57 @@ function flyerCfg(){
   }
   return {fmt:S.flyerFmt,style:S.flyerStyle,theme:S.theme,font:S.siteFont||"",qrMode:S.flyerQr,type:c.type,pets:c.pets||[],biz:c.biz,tagline:c.tagline,town:S.town.trim(),first:c.first,services:c.services.slice(),accent:(RIGS[S.palette]||RIGS.mower).c,qrText,urlText,ok,why,showPhone:!!(S.flyerPhone&&S.phone.trim()),phone:S.phone.trim(),parentName:c.parentName};
 }
-function renderFlyer(scale){const d=pageDims(S.flyerFmt),cv=document.createElement("canvas");cv.width=Math.round(d.w*scale);cv.height=Math.round(d.h*scale);const ctx=cv.getContext("2d");ctx.scale(scale,scale);drawFlyer(ctx,flyerCfg());return cv;}
+function draftWatermarkNeeded(){
+  try{
+    if(typeof kidEditActive==="function"&&kidEditActive())return false;
+    const s=typeof pubSession==="function"?pubSession():null;
+    if(s&&s.email)return false;
+    if(typeof pubToken==="function"&&pubToken())return false;
+    let deadline="";try{deadline=localStorage.getItem("hb-export-deadline")||"";}catch(e){}
+    if(deadline)return false;
+    return true;
+  }catch(e){return false;}
+}
+function drawDraftWatermark(ctx,w,h){
+  if(!ctx||!w||!h)return;
+  const label="DRAFT — publish free at hustlebuilder.org";
+  ctx.save();
+  // Soft diagonal stamp across center (readable on both dark and light flyers).
+  ctx.translate(w/2,h*0.44);
+  ctx.rotate(-Math.PI/7.5);
+  const fSize=Math.max(18,Math.round(Math.min(w,h)*0.043));
+  ctx.font="800 "+fSize+"px Barlow,system-ui,-apple-system,sans-serif";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.lineWidth=Math.max(2,Math.round(fSize*0.14));
+  ctx.strokeStyle="rgba(255,255,255,0.28)";
+  ctx.strokeText(label,0,0);
+  ctx.fillStyle="rgba(17,24,31,0.18)";
+  ctx.fillText(label,0,0);
+  ctx.restore();
+  // Crisp bottom margin bar so draft status is unmistakable without covering QR codes.
+  ctx.save();
+  const barH=Math.max(24,Math.round(h*0.032));
+  const barFont=Math.max(11,Math.round(barH*0.52));
+  ctx.fillStyle="rgba(17,24,31,0.78)";
+  ctx.fillRect(0,h-barH,w,barH);
+  ctx.font="700 "+barFont+"px Barlow,system-ui,-apple-system,sans-serif";
+  ctx.fillStyle="#FFFFFF";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText(label,w/2,h-barH/2);
+  ctx.restore();
+}
+function renderFlyer(scale){const d=pageDims(S.flyerFmt),cv=document.createElement("canvas");cv.width=Math.round(d.w*scale);cv.height=Math.round(d.h*scale);const ctx=cv.getContext("2d");ctx.scale(scale,scale);drawFlyer(ctx,flyerCfg());if(draftWatermarkNeeded())drawDraftWatermark(ctx,d.w,d.h);return cv;}
 function ensureFonts(){try{return Promise.all(['italic 900 40px "Barlow Condensed"','italic 800 40px "Barlow Condensed"','400 24px Barlow','600 24px Barlow','700 24px Barlow'].map(f=>document.fonts.load(f))).catch(()=>{});}catch(e){return Promise.resolve();}}
 function drawFlyerPreview(){
   const d=pageDims(S.flyerFmt),cv=$("#fCanvas");cv.width=d.w;cv.height=d.h;
   $("#fPrev").classList.toggle("story",S.flyerFmt==="story");
   const ctx=cv.getContext("2d");const c=flyerCfg();drawFlyer(ctx,c);
+  const wm=draftWatermarkNeeded();
+  if(wm)drawDraftWatermark(ctx,d.w,d.h);
   const problem=typeof flyerCopyProblem==="function"?flyerCopyProblem():"";
-  $("#fHint").textContent=problem||(c.ok?"":c.why);
+  $("#fHint").textContent=problem||(!c.ok?c.why:(wm?"Draft preview includes a light watermark. Publish free for 14 days to remove it.":""));
   const pr=d.print;
   $("#fPdf").hidden=!pr;$("#fPrint").hidden=!pr;$("#fShop").hidden=!pr;
   $("#fPng").className=pr?"btn ghost":"btn block";$("#fPng").textContent=pr?"Save as image":"Save image";
@@ -6055,7 +6098,8 @@ async function saveFlyer(kind){
     else{blob=await canvasBlob(cv,"image/png");file=names[c.fmt]+".png";}
   }catch(e){st.textContent="Couldn’t build the file. Try again.";return;}
   const r=await saveFile(file,blob);
-  if(r.ok){st.textContent=r.how==="browser"?(asPdf?"Saved to your downloads folder. Open it and print.":"Saved to your downloads folder."):(asPdf?"Saved. Open it, then tap Share and Print.":d.print?"Saved. Open it in Photos and print from there.":"Saved. Open it in Photos and post it.");}
+  const wmNote=(typeof draftWatermarkNeeded==="function"&&draftWatermarkNeeded())?" (Includes draft watermark — publish free for 14 days to remove it.)":"";
+  if(r.ok){st.textContent=(r.how==="browser"?(asPdf?"Saved to your downloads folder. Open it and print.":"Saved to your downloads folder."):(asPdf?"Saved. Open it, then tap Share and Print.":d.print?"Saved. Open it in Photos and print from there.":"Saved. Open it in Photos and post it."))+wmNote;}
   else st.textContent=r.declined?"No problem. Tap the button when you’re ready.":"Saving isn’t available in this view. Open Hustle Builder in Safari or Chrome, then try saving again.";
 }
 async function printFlyer(){
@@ -6623,12 +6667,12 @@ function L_clean(ctx,p,t){
 const LAYOUTS=[L_billboard,L_worksite,L_skyline,L_split,L_notice,L_scoreboard,L_sideline,L_blueprint,L_tape,L_clean];
 function drawPoster(ctx,p){setPosterFont(p.font||"workwear");try{drawPoster2(ctx,p);}finally{setPosterFont("workwear");}}
 function drawPoster2(ctx,p){const t=pTheme(p);ctx.save();ctx.textBaseline="alphabetic";ctx.textAlign="left";ctx.fillStyle=t.bg;ctx.fillRect(0,0,PW,PH);if(t.grit)pGrit(ctx);pFlakes(ctx,p,t);LAYOUTS[p.layout](ctx,p,t);ctx.restore();}
-function renderPoster(scale){const cv=document.createElement("canvas");cv.width=Math.round(PW*scale);cv.height=Math.round(PH*scale);const ctx=cv.getContext("2d");ctx.scale(scale,scale);drawPoster(ctx,pcfg());return cv;}
+function renderPoster(scale){const cv=document.createElement("canvas");cv.width=Math.round(PW*scale);cv.height=Math.round(PH*scale);const ctx=cv.getContext("2d");ctx.scale(scale,scale);drawPoster(ctx,pcfg());if(typeof draftWatermarkNeeded==="function"&&draftWatermarkNeeded())drawDraftWatermark(ctx,PW,PH);return cv;}
 
 /* ---- Studio screen ---- */
 function stSnapshot(){return JSON.stringify(ensureStudio(false));}
 function stSet(patch,opt){opt=opt||{};const st=ensureStudio(false);if(!opt.noHist){stHist.push(stSnapshot());if(stHist.length>40)stHist.shift();}Object.assign(st,patch);save();drawStudio();if(opt.panel!==false)renderPanel();$("#stUndo").disabled=!stHist.length;}
-function drawStudio(){const cv=$("#pCanvas");if(!cv)return;const ctx=cv.getContext("2d"),p=pcfg();if(p.font!=="workwear"&&!FONT_OK[p.font]){loadFont(p.font).then(()=>{if(stOpen){drawStudio();if(stTab===0)renderPanel();}});}drawPoster(ctx,p);$("#pHint").textContent=p.ok?"":p.why;["#pPdf","#pPng","#pPrint","#pShop"].forEach(id=>{$(id).disabled=!p.ok;});}
+function drawStudio(){const cv=$("#pCanvas");if(!cv)return;const ctx=cv.getContext("2d"),p=pcfg();if(p.font!=="workwear"&&!FONT_OK[p.font]){loadFont(p.font).then(()=>{if(stOpen){drawStudio();if(stTab===0)renderPanel();}});}drawPoster(ctx,p);const wm=typeof draftWatermarkNeeded==="function"&&draftWatermarkNeeded();if(wm)drawDraftWatermark(ctx,PW,PH);$("#pHint").textContent=!p.ok?p.why:(wm?"Draft preview includes a light watermark. Publish free for 14 days to remove it.":"");["#pPdf","#pPng","#pPrint","#pShop"].forEach(id=>{$(id).disabled=!p.ok;});}
 function stSurprise(){const r=n=>Math.floor(Math.random()*n),keys=Object.keys(RIGS),hs=HEADS[pKind()]||HEADS.lawn,st=ensureStudio(false);stSet({layout:(st.layout+1+r(LAYOUT_NAMES.length-1))%LAYOUT_NAMES.length,rig:keys[r(keys.length)],bg:BG_OPTS[r(BG_OPTS.length)][0],nameStyle:NS_OPTS[r(NS_OPTS.length)][0],trim:["stripes","waves","dots","bar"][r(4)],sky:SKY_OPTS[r(SKY_OPTS.length)][0],head:r(hs.length),custom:"",badge:r(BADGES.length),flip:Math.random()>.5});}
 function renderPanel(){
   const el=$("#stPanel");if(!el)return;el.innerHTML="";const st=ensureStudio(false);
@@ -6699,7 +6743,8 @@ async function saveStudio(kind){
     else{blob=await canvasBlob(cv,"image/png");file=nm+".png";}
   }catch(e){st.textContent="Couldn’t build the file. Try again.";return;}
   const r=await saveFile(file,blob);
-  if(r.ok)st.textContent=r.how==="browser"?(asPdf?"Saved to your downloads folder. Open it and print.":"Saved to your downloads folder."):(asPdf?"Saved. Open it, then tap Share and Print.":"Saved. Open it in Photos and print from there.");
+  const wmNote=(typeof draftWatermarkNeeded==="function"&&draftWatermarkNeeded())?" (Includes draft watermark — publish free for 14 days to remove it.)":"";
+  if(r.ok)st.textContent=(r.how==="browser"?(asPdf?"Saved to your downloads folder. Open it and print.":"Saved to your downloads folder."):(asPdf?"Saved. Open it, then tap Share and Print.":"Saved. Open it in Photos and print from there."))+wmNote;
   else st.textContent=r.declined?"No problem. Tap the button when you’re ready.":"Saving isn’t available in this view. Open Hustle Builder in Safari or Chrome, then try saving again.";
 }
 async function printStudio(){
