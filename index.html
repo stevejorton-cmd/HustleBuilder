@@ -455,6 +455,31 @@ body:not(.account-view) .acct-head-row{display:none}
 .kid-quick-btn:hover{border-color:var(--accent);background:var(--raised)}
 .kid-quick-btn:disabled{opacity:.6;cursor:wait}
 @media (max-width:680px){.kid-quick-btn{min-height:44px;padding:0 12px;font-size:13.5px}}
+.kid-link-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:9px 11px;border-radius:12px;border:1px dashed var(--line);background:color-mix(in srgb,var(--surface) 78%,var(--bg))}
+.kid-link-row .btn{min-height:40px;padding:0 13px;font-size:13.5px}
+.kid-link-status{font-size:12.5px;color:var(--muted);font-weight:600;margin-right:auto}
+@media (max-width:680px){.kid-link-row .btn{min-height:44px;flex:1 1 auto}}
+body.kid-edit-mode #parentsLink,
+body.kid-edit-mode #headerSignIn,
+body.kid-edit-mode #headerSignOut,
+body.kid-edit-mode #kidBar,
+body.kid-edit-mode #openAccount,
+body.kid-edit-mode #pubBox,
+body.kid-edit-mode #jobSignIn,
+body.kid-edit-mode #jobCal,
+body.kid-edit-mode #jobKidFilter,
+body.kid-edit-mode #familyJobsCode,
+body.kid-edit-mode #myBusinessGear,
+body.kid-edit-mode .builder-tools,
+body.kid-edit-mode #stepJump option[value="7"],
+body.kid-edit-mode [data-step="4"] .two,
+body.kid-edit-mode [data-step="4"] label[for="venmo"],
+body.kid-edit-mode [data-step="4"] #parentPhone,
+body.kid-edit-mode [data-step="4"] details.lg,
+body.kid-edit-mode [data-step="4"] input[data-k="parentName"]{display:none!important}
+body.kid-edit-mode [data-step="4"] .kid-locked-note{display:block!important}
+body.kid-edit-mode [data-step="4"] label:has(#parentPhone),
+body.kid-edit-mode [data-step="4"] label:has(input[data-k="parentName"]){display:none!important}
 .acct-sec-actions .btn{min-height:44px;padding:9px 12px;font-size:14px;flex:1 1 130px}
 .acct-new-card{border-style:dashed;border-width:1.5px;background:color-mix(in srgb,var(--surface) 72%,var(--bg))}
 .build-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 0;border-top:1px solid var(--line);margin:0!important}
@@ -1337,6 +1362,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
         <div>Booking requests go to the email your parent verifies at Go live. Phone and payment details below are optional.</div>
       </div>
+      <p class="small2 kid-locked-note" hidden>Parent email, phone, and Venmo are managed by your parent. You can update your promise to customers below.</p>
       <label class="field"><span>Parent or guardian first name (optional)</span><input type="text" data-k="parentName" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Jordan"></label>
       <label class="field"><span>Parent’s phone (optional)</span><input type="tel" data-k="phone" id="parentPhone" autocomplete="off" inputmode="tel" placeholder="402-555-0123" aria-describedby="phoneWarn"><small class="svc-warn" id="phoneWarn" role="status" hidden></small></label>
       <input type="hidden" data-k="email">
@@ -3480,6 +3506,7 @@ function draftRecoveryNotice(){
   }
 }
 function save(){
+  if(typeof kidEditActive==="function"&&kidEditActive()){draftDirty=true;if(typeof renderEditingBar==="function")renderEditingBar();return true;}
   if(typeof draftWriteAllowed==="function"&&!draftWriteAllowed()){draftRecoveryNotice();return false;}
   if(typeof preserveUnknownDraft==="function"&&!preserveUnknownDraft())return false;
   const status=document.getElementById("saveState");
@@ -3774,7 +3801,8 @@ function renderSeasonMode(){
 function go(n){
   if(document.body&&document.body.classList&&document.body.classList.contains("modal-open")&&typeof closeModal==="function")closeModal();
   const tEl=$("#toast");if(tEl&&tEl.classList)tEl.classList.remove("show");
-  step=Math.max(0,Math.min(STEPS-1,n));
+  const maxStep=(typeof kidEditActive==="function"&&kidEditActive())?STEPS-2:STEPS-1;
+  step=Math.max(0,Math.min(maxStep,n));
   document.querySelectorAll(".step").forEach(s=>s.classList.toggle("on",Number(s.dataset.step)===step));
   seg.querySelectorAll("span").forEach((s,i)=>s.classList.toggle("on",i<=step));
   seg.setAttribute("aria-valuenow",String(step+1));
@@ -3787,7 +3815,7 @@ function go(n){
   // In particular, opening Go live after sign-out must allow owner recovery.
   if(draftDirty||savedRaw||draftOwner||anonymousDraft)save();
   $("#back").disabled=step===0;
-  $("#next").hidden=step===STEPS-1;
+  $("#next").hidden=(typeof kidEditActive==="function"&&kidEditActive())?step>=STEPS-2:step===STEPS-1;
   if(step===STEPS-1){
     updateLaunch();
     const slugEl=$("#pubSlug");
@@ -7969,6 +7997,41 @@ async function showAccount(message){
         quickEdit.appendChild(qb);
       });
       card.appendChild(quickEdit);
+      const linkRow=document.createElement("div"); linkRow.className="kid-link-row";
+      const kidLabel=String(site.kid||"").trim()||"your kid";
+      const sendBtn=document.createElement("button"); sendBtn.type="button"; sendBtn.className="btn ghost"; sendBtn.textContent=site.kid?"Send edit link to "+site.kid:"Send edit link";
+      sendBtn.onclick=async()=>{
+        sendBtn.disabled=true;
+        try{
+          const res=await pubApi("/api/account/kid-edit-link",{body:{slug:site.slug}});
+          if(!res||!res.ok||!res.url){if(msg)msg.textContent=(res&&res.message)||"Could not make an edit link. Try again.";return;}
+          site.kidEditActive=true;site.kidEditHint=res.hint||"";
+          openKidEditLinkModal(kidLabel,res.url,site.slug,res.hint||"");
+          showAccount("Edit link ready for "+kidLabel+".");
+        }catch(_){if(msg)msg.textContent="Could not reach the server. Try again.";}
+        finally{sendBtn.disabled=false;}
+      };
+      if(site.kidEditActive){
+        const stLbl=document.createElement("span"); stLbl.className="kid-link-status"; stLbl.textContent="Edit link active"+(site.kidEditHint?" · …"+site.kidEditHint:"");
+        linkRow.appendChild(stLbl);
+      }
+      linkRow.appendChild(sendBtn);
+      if(site.kidEditActive){
+        const revBtn=document.createElement("button"); revBtn.type="button"; revBtn.className="btn outline"; revBtn.textContent="Revoke link";
+        let revTimer=0;
+        revBtn.onclick=async()=>{
+          if(revBtn.dataset.arm!=="1"){revBtn.dataset.arm="1";revBtn.textContent="Tap again to revoke";clearTimeout(revTimer);revTimer=setTimeout(()=>{revBtn.dataset.arm="";revBtn.textContent="Revoke link";},4000);return;}
+          clearTimeout(revTimer);revBtn.dataset.arm="";revBtn.disabled=true;
+          try{
+            const res=await pubApi("/api/account/kid-edit-revoke",{body:{slug:site.slug}});
+            if(!res||!res.ok){if(msg)msg.textContent="Could not revoke the link. Try again.";return;}
+            await showAccount("Edit link revoked for "+kidLabel+". The old link no longer works.");
+          }catch(_){if(msg)msg.textContent="Could not reach the server. Try again.";}
+          finally{revBtn.disabled=false;}
+        };
+        linkRow.appendChild(revBtn);
+      }
+      card.appendChild(linkRow);
     }
     if(site.receipts&&site.receipts.length){
       const r=document.createElement("p"); r.className="acct-subhead"; r.textContent="Receipts"; card.appendChild(r);
@@ -8450,6 +8513,7 @@ function renderFilteredJobs(){
 
 async function loadMyJobs(options){
   options=options||{};
+  if(typeof kidEditActive==="function"&&kidEditActive()){await loadKidScopedJobs(options);return;}
   const kidCode=kidJobsCode();
   // Startup may open My jobs before the server has verified the parent.
   // Keep drafts locked without cancelling that still-pending identity check.
@@ -8746,7 +8810,7 @@ function draftPayload(){
   return d;
 }
 let draftTimer=0;
-function scheduleDraft(){if(!publishOrigin()||!consentOn()||!draftDirty)return;clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,1200);}
+function scheduleDraft(){if(typeof kidEditActive==="function"&&kidEditActive()){if(!publishOrigin()||!draftDirty)return;clearTimeout(draftTimer);draftTimer=setTimeout(()=>saveKidEdit(false),1200);return;}if(!publishOrigin()||!consentOn()||!draftDirty)return;clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,1200);}
 function showOffline(on){const note=$("#offlineNote"); if(note)note.hidden=!on;}
 window.addEventListener("offline", ()=>showOffline(true));
 window.addEventListener("online", ()=>{showOffline(false); scheduleDraft();});
@@ -9487,6 +9551,13 @@ function syncStickyOffsets(){
   }catch(e){}
 }
 function editingSaveContext(){
+  if(typeof kidEditActive==="function"&&kidEditActive()){
+    const curSig=livePayloadSig();
+    const dirty=!!(liveBaseSig&&curSig&&curSig!==liveBaseSig);
+    const inBuildMode=!(document.body.classList.contains("flyers-on")||document.body.classList.contains("boss-on"));
+    const status=(kidEditState&&kidEditState.status)||"live";
+    return {showSave:inBuildMode,isPublished:true,slug:(kidEditState&&kidEditState.slug)||"",status,dirty,kidMode:true};
+  }
   const signedIn=!!(pubSession()&&pubSession().email);
   if(!signedIn)return {showSave:false,slug:"",status:"",dirty:false};
   const slug=typeof ownSlug==="function"?ownSlug():"";
@@ -9506,6 +9577,7 @@ function editingSaveContext(){
   return {showSave,isPublished,slug,status,dirty};
 }
 async function quickSaveLive(){
+  if(typeof kidEditActive==="function"&&kidEditActive()){await saveKidEdit(true);return;}
   if(quickSaveBusy)return;
   const ctx=editingSaveContext();
   if(!ctx.slug)return;
@@ -9550,17 +9622,21 @@ async function quickSaveLive(){
 }
 function renderEditingBar(){
   const eb=$("#editingBar"); if(!eb)return;
+  const isKid=typeof kidEditActive==="function"&&kidEditActive();
   const signedIn=!!(pubSession()&&pubSession().email);
   const hasName=!!(String(S.first||"").trim()||String(S.bizName||"").trim());
-  if(!signedIn||!hasName||accountViewOn()){eb.hidden=true;syncStickyOffsets();return;}
+  if(!isKid&&(!signedIn||!hasName||accountViewOn())){eb.hidden=true;syncStickyOffsets();return;}
   if(!eb.querySelector("#editingSaveLive")){
     eb.innerHTML='<div class="editing-left"><span class="editing-pill"><span class="editing-dot" aria-hidden="true"></span>Editing: <b id="editingWho"></b></span><span class="editing-state" id="editingState" role="status" aria-live="polite" hidden></span></div><div class="editing-actions"><button type="button" class="editing-save" id="editingSaveLive" hidden>Save &amp; update live page</button><button type="button" class="editing-switch" id="editingToAccount">All kids &amp; account</button></div>';
-    const accBtn=eb.querySelector("#editingToAccount");
-    if(accBtn)accBtn.onclick=()=>{try{history.replaceState({},"","/?account=1");}catch(_){}openAccountView();showAccount();window.scrollTo(0,0);};
     const saveBtn=eb.querySelector("#editingSaveLive");
     if(saveBtn)saveBtn.onclick=quickSaveLive;
   }
-  const who=[String(S.first||"").trim(),String(S.bizName||"").trim()].filter(Boolean).join(" · ");
+  const accBtn=eb.querySelector("#editingToAccount");
+  if(accBtn){
+    if(isKid){accBtn.textContent="Exit kid mode";accBtn.onclick=exitKidEditMode;}
+    else{accBtn.textContent="All kids & account";accBtn.onclick=()=>{try{history.replaceState({},"","/?account=1");}catch(_){}openAccountView();showAccount();window.scrollTo(0,0);};}
+  }
+  const who=isKid?([String(S.first||"").trim(),String(S.bizName||"").trim()].filter(Boolean).join(" · ")||(kidEditState&&kidEditState.biz)||"My page"):[String(S.first||"").trim(),String(S.bizName||"").trim()].filter(Boolean).join(" · ");
   const ctx=editingSaveContext();
   const whoEl=eb.querySelector("#editingWho"); if(whoEl)whoEl.textContent=who;
   const dot=eb.querySelector(".editing-dot");
@@ -9937,10 +10013,135 @@ document.addEventListener("keydown",e=>{
 });
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-intro]"))openIntro();});
 const entryParams=new URLSearchParams(location.search);
+const KID_EDIT_KEY="hb-kid-edit-token";
+var kidEditState=null;
+function kidEditToken(){try{return String(sessionStorage.getItem(KID_EDIT_KEY)||"").trim().toLowerCase();}catch(_){return "";}}
+function kidEditActive(){return !!(kidEditState&&kidEditState.token&&/^[a-f0-9]{32}$/.test(kidEditState.token));}
+async function kidApi(p,opt){
+  opt=opt||{};
+  const headers={"X-HB-Kid-Edit":kidEditToken(),...(opt.body!==undefined?{"content-type":"application/json"}:{})};
+  const res=await fetch((publishOrigin()||"")+p,{method:opt.method||(opt.body!==undefined?"POST":"GET"),headers,body:opt.body!==undefined?JSON.stringify(opt.body):undefined});
+  const data=await res.json().catch(()=>({ok:false}));
+  return {httpStatus:res.status,...data};
+}
+function openKidEditLinkModal(kidLabel,url,slug,hint){
+  const sms="sms:?&body="+encodeURIComponent("Here is your Hustle Builder link to edit "+kidLabel+"’s page, flyers, and jobs: "+url);
+  openModal('<h3>Edit link for '+esc(kidLabel)+'</h3><p class="small2">Send this private link to '+esc(kidLabel)+'. It works on any phone or Chromebook without signing in as you.</p><p class="small2" style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);overflow-wrap:anywhere"><b>'+esc(url)+'</b></p><div class="mbtns"><button type="button" class="btn" id="keCopy">Copy link</button><a class="btn ghost" style="text-decoration:none" href="'+esc(sms)+'" id="keText">Text link</a></div><p class="small2" style="margin-top:12px"><b>Can edit:</b> services, prices, schedule, flyers, photos, and their own job updates.<br><b>Parent-only (blocked):</b> billing, Venmo, parent sign-in, siblings’ pages, pausing, unpublishing, and deleting.</p><p class="small2" style="margin-bottom:14px">Anyone with this link can edit this one page. Tap <b>Revoke link</b> anytime to turn it off immediately.</p><div class="mfoot"><button type="button" class="btn outline" id="keDone">Done</button></div>');
+  const cp=mbody.querySelector("#keCopy");
+  if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);cp.textContent="Copied!";setTimeout(()=>{if(cp.isConnected)cp.textContent="Copy link";},2000);}catch(_){prompt("Copy this link:",url);}};
+  const done=mbody.querySelector("#keDone");if(done)done.onclick=closeModal;
+}
+function exitKidEditMode(){
+  try{sessionStorage.removeItem(KID_EDIT_KEY);}catch(_){}
+  kidEditState=null;
+  document.body.classList.remove("kid-edit-mode");
+  location.href="/";
+}
+function showKidEditInvalid(msgText){
+  try{sessionStorage.removeItem(KID_EDIT_KEY);}catch(_){}
+  kidEditState=null;
+  document.body.classList.add("kid-edit-mode");
+  openModal('<h3>Edit link unavailable</h3><p class="small2">'+esc(msgText||"This edit link is no longer active. Ask your parent to send you a new link.")+'</p><div class="mfoot"><button type="button" class="btn" id="keExitHome">Go home</button></div>');
+  const goH=mbody.querySelector("#keExitHome");if(goH)goH.onclick=()=>{location.href="/";};
+}
+async function bootKidEditMode(tok){
+  try{sessionStorage.setItem(KID_EDIT_KEY,tok);}catch(_){}
+  try{history.replaceState({},"",location.pathname+"?kid-edit=1");}catch(_){}
+  document.body.classList.add("kid-edit-mode");
+  let data=null;
+  try{data=await kidApi("/api/kid/session",{method:"GET"});}catch(_){}
+  if(!data||!data.ok||!data.draft){showKidEditInvalid(data&&data.message);return;}
+  kidEditState={token:tok,slug:data.slug,kid:data.kid||"",biz:data.biz||"",status:data.status||"live",url:data.url||"",code:data.code||""};
+  applyDraft(data.draft);
+  S.siteUrl=data.url||S.siteUrl||"";
+  syncLiveUrlFields();
+  draftDirty=false;
+  liveBaseSig=livePayloadSig();liveBaseCode=data.code||data.slug;
+  if(typeof window.hbBootBuilderArt==="function")window.hbBootBuilderArt();
+  renderServices();renderDays();renderRigs();renderProof();renderRevs();syncPlaceholders();
+  setMode("build");
+  go(0);
+  renderEditingBar();
+  toast("Editing "+(data.biz||data.kid||"your page")+" (kid mode).");
+}
+async function saveKidEdit(updatePage){
+  if(!kidEditActive())return;
+  if(updatePage&&quickSaveBusy)return;
+  if(updatePage){
+    if(typeof missing==="function"&&missing().length){toast("Add your first name and at least one service first.");return;}
+    const steep=(S.services||[]).some(s=>priceTooHigh(priceNum(s.p)))||(S.seasonOn&&priceTooHigh(priceNum(S.seasonPrice)));
+    if(steep){editingSaveFeedback={kind:"err",text:"A price is over $999."};renderEditingBar();toast("Lower prices above $999 first.");return;}
+    quickSaveBusy=true;editingSaveFeedback={kind:"busy",text:"Updating…"};renderEditingBar();
+  }
+  try{
+    const origin=publishOrigin()||"";
+    const slug=kidEditState.slug;
+    const payload={draft:draftPayload(),updatePage:!!updatePage};
+    if(updatePage){
+      payload.html=genSite(resolve(false,{publish:{slug,book:origin+"/api/book",indexable:false,url:origin+"/"+slug,image:origin+"/api/card/"+slug+".png"}}));
+      payload.cardTitle=(S.bizName||"").trim()||autoBiz(S.type,S.first.trim()||"Taylor");
+      payload.cardLine=typeInfo(S.type).label+(S.town.trim()?" in "+S.town.trim():"")+". Book a day.";
+      payload.accent=(RIGS[S.palette]||RIGS.ember).c;
+      payload.theme=S.theme;
+      payload.pets=S.type==="pet"?petList():[];
+    }
+    const res=await kidApi("/api/kid/save",{body:payload});
+    if(res.httpStatus===401){showKidEditInvalid(res.message);return;}
+    if(!res.ok){
+      const err=res.message||"Could not save changes. Try again.";
+      if(updatePage){editingSaveFeedback={kind:"err",text:err};toast(err);}
+      return;
+    }
+    kidEditState.code=res.code||kidEditState.code;
+    draftDirty=false;
+    if(updatePage){
+      liveBaseSig=livePayloadSig();
+      editingSaveFeedback={kind:"ok",text:kidEditState.status==="paused"?"Saved!":"Live page updated!"};
+      toast(kidEditState.status==="paused"?"Changes saved to this page.":"Live page updated!");
+      clearTimeout(editingFeedbackTimer);
+      editingFeedbackTimer=setTimeout(()=>{editingSaveFeedback=null;renderEditingBar();},3500);
+    }
+  }catch(_){
+    if(updatePage){editingSaveFeedback={kind:"err",text:"Could not reach the server."};toast("Could not reach the server.");}
+  }finally{
+    if(updatePage){quickSaveBusy=false;renderEditingBar();}
+  }
+}
+async function loadKidScopedJobs(options){
+  const status=$("#jobStatus"),list=$("#jobList"),empty=$("#jobEmpty");
+  if(!options||!options.quiet){if(status)status.textContent="Loading jobs…";}
+  try{
+    const data=await kidApi("/api/kid/jobs",{method:"GET"});
+    if(data.httpStatus===401){showKidEditInvalid(data.message);return;}
+    if(!data.ok){if(status)status.textContent="Could not load jobs. Try again.";return;}
+    const rows=Array.isArray(data.jobs)?data.jobs:[];
+    if(status)status.textContent=rows.length?(rows.length+" "+(rows.length===1?"request":"requests")+" for "+(kidEditState.biz||kidEditState.slug)):"";
+    if(empty){empty.hidden=rows.length>0;empty.textContent="No booking requests for this page yet.";}
+    if(list){
+      list.innerHTML="";
+      rows.forEach(job=>{
+        const card=document.createElement("div"); card.className="kidjob";
+        const h=document.createElement("h4"); h.textContent=(job.service||"Job")+" · "+(job.when||"Soon"); card.appendChild(h);
+        const meta=document.createElement("p"); meta.className="small2"; meta.textContent=(job.firstName||"Neighbor")+(job.area?" · "+job.area:"")+" · "+jobLabel(job.status); card.appendChild(meta);
+        if(job.canAskCancel&&job.id){
+          const b=document.createElement("button"); b.type="button"; b.className="btn outline"; b.textContent=job.cancelRequestedAt?"Cancel requested":"Ask parent to cancel"; b.disabled=!!job.cancelRequestedAt;
+          b.onclick=async()=>{
+            if(!(await confirmModal('<h3>Ask your parent to cancel?</h3><p class="small2">This job stays active until your parent confirms cancelling it.</p>',"Ask parent")))return;
+            b.disabled=true;
+            const r=await kidApi("/api/kid/jobs",{body:{action:"ask-cancel",id:job.id}});
+            if(r.ok){b.textContent="Cancel requested";toast(r.message||"Parent notified.");}else{b.disabled=false;toast(r.message||"Could not send request.");}
+          };
+          card.appendChild(b);
+        }
+        list.appendChild(card);
+      });
+    }
+  }catch(_){if(status)status.textContent="Could not load jobs. Check your connection.";}
+}
 applySeasonCopy();
 function shouldOpenIntro(params){
   let parent=false;try{parent=!!(pubSession()&&pubSession().email);}catch(e){}
-  return !parent&&!["ask","draft","account","hosting","consent","build","jobs","gear","edit"].some(k=>params.has(k))&&!introSeen();
+  return !parent&&!["ask","draft","account","hosting","consent","build","jobs","gear","edit","kid","kid-edit"].some(k=>params.has(k))&&!introSeen();
 }
 if(shouldOpenIntro(entryParams)&&document.documentElement.classList.contains("hb-skip-parents"))openIntro();
 window.openIntro=openIntro;window.shouldOpenIntro=shouldOpenIntro;
@@ -9951,6 +10152,8 @@ const draftQ=startQ.get("draft");
 const cleanDraftQ=/^[a-z0-9]{8}$/i.test(String(draftQ||"").trim())?String(draftQ).trim().toLowerCase():"";
 const accountQ=startQ.get("account");
 const gearQ=startQ.get("gear");
+const rawKidQ=String(startQ.get("kid")||"").trim().toLowerCase();
+const cleanKidQ=/^[a-f0-9]{32}$/.test(rawKidQ)?rawKidQ:(startQ.has("kid-edit")?kidEditToken():"");
 const rawEditQ=String(startQ.get("edit")||"").trim().toLowerCase();
 const cleanEditQ=/^[a-z0-9][a-z0-9-]{1,40}$/.test(rawEditQ)?rawEditQ:"";
 const rawJobsQ=String(startQ.get("jobs")||"").trim().toLowerCase();
@@ -10008,10 +10211,12 @@ async function promptOwnerPauseAction(action, slug){
     await showAccount(pausing?"The page is paused. Neighbors see a short note.":"The page is back on.");
   }catch(_){await showAccount("Could not change the page. Check your connection and try again.");}
 }
-const pubInitPromise=(!askQ?initPublish():Promise.resolve());
+const pubInitPromise=(!askQ&&!cleanKidQ?initPublish():Promise.resolve());
 if(gearQ)pendingGearRequest={businessId:startQ.get("business")||""};
 let savedAskToken=""; try{savedAskToken=localStorage.getItem("hb-ask")||"";}catch(e){}
-if(askQ&&publishOrigin()&&hostQ!=="paid")openAsk(askQ);
+if(cleanKidQ&&publishOrigin())bootKidEditMode(cleanKidQ);
+else if(rawKidQ&&!cleanKidQ)showKidEditInvalid("That edit link looks incomplete. Ask your parent to copy and send the full link again.");
+else if(askQ&&publishOrigin()&&hostQ!=="paid")openAsk(askQ);
 else if(cleanDraftQ&&publishOrigin())handleDraftEntry(cleanDraftQ,pubInitPromise);
 else if(draftQ&&String(draftQ).trim()&&!cleanDraftQ){
   const st=document.getElementById("saveState");
@@ -10045,6 +10250,7 @@ async function resumeConsent(kind){
 const consentQ=startQ.get("consent");
 if(consentQ==="paid"||consentQ==="cancel")resumeConsent(consentQ);
 else if(hostQ==="paid"||hostQ==="cancel")resumeHosting(hostQ);
+else if(cleanKidQ){}
 else if(cleanEditQ&&publishOrigin())handleEditSlugEntry(cleanEditQ,pubInitPromise);
 else if(accountQ||gearQ){
   if(accountQ)openAccountView();
@@ -10066,7 +10272,7 @@ syncLiveUrlFields();
 paintExampleRates();
 shell.dataset.type=S.type;
 syncTypeCopy();
-const isParentsOnly=(location.pathname==="/parents")||(!document.documentElement.classList.contains("hb-skip-parents")&&!["ask","draft","account","hosting","consent","build","jobs","gear","edit"].some(k=>startQ.has(k)));
+const isParentsOnly=(location.pathname==="/parents")||(!document.documentElement.classList.contains("hb-skip-parents")&&!["ask","draft","account","hosting","consent","build","jobs","gear","edit","kid","kid-edit"].some(k=>startQ.has(k)));
 window.hbBootBuilderArt=function(){
   if(window.hbBootBuilderArt._done)return;
   window.hbBootBuilderArt._done=true;

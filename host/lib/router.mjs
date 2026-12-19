@@ -391,6 +391,26 @@ async function accountFromRequest(req) {
   if (fromCookie) return fromCookie;
   return accountByToken(headers.authorization || headers.Authorization);
 }
+// Revocable kid-edit link token: strictly scoped to ONE slug on ONE family.
+// Stored hashed (SHA-256) so reading page metadata never reveals a live link,
+// and checked against meta.kidEdit.hash on every request so revoking/rotating
+// kills the link instantaneously. NEVER used by accountFromRequest() / me().
+async function kidEditSessionFromRequest(req) {
+  const headers = (req && req.headers) || {};
+  const raw = String(headers["x-hb-kid-edit"] || headers["X-HB-Kid-Edit"] || "").trim().toLowerCase();
+  if (!/^[a-f0-9]{32}$/.test(raw)) return null;
+  const hash = sha(raw);
+  const rec = await readJson("kidedit/" + hash + ".json");
+  if (!rec || !rec.accountId || !rec.slug) return null;
+  const slug = String(rec.slug).trim().toLowerCase();
+  const meta = await readJson("pages/" + slug + ".json");
+  if (!meta || meta.accountId !== rec.accountId) return null;
+  if (!meta.kidEdit || meta.kidEdit.hash !== hash) return null;
+  if (meta.status === "down") return null;
+  const account = await readJson("accounts/" + rec.accountId + ".json");
+  if (!account || !slugsOf(account).includes(slug)) return null;
+  return { account, meta, slug, tokenHash: hash };
+}
 // A draft code is not a login. The parent who saved it (accountId) may read
 // and update it. An older row with no accountId stays with the account that
 // already points at that code. Anyone else gets a new draft instead of this one.
@@ -1508,7 +1528,7 @@ function withCors(result, reqOrigin) {
   const headers = { ...result.headers };
   if (allow) {
     headers["access-control-allow-origin"] = allow;
-    headers["access-control-allow-headers"] = "content-type, authorization, x-admin-secret";
+    headers["access-control-allow-headers"] = "content-type, authorization, x-admin-secret, x-hb-kid-edit";
     headers["access-control-allow-methods"] = "GET, POST, DELETE, OPTIONS";
     const prevVary = String(headers.vary || headers.Vary || "");
     delete headers.Vary;
@@ -3767,6 +3787,7 @@ async function routeRequest(req) {
     }
     const s = await store();
     if (!meta || meta.accountId === account.id) {
+      if (meta && meta.kidEdit && meta.kidEdit.hash) await s.del("kidedit/" + meta.kidEdit.hash + ".json");
       await s.del("pages/" + slug + ".html");
       await s.del("pages/" + slug + ".json");
     }
@@ -4749,6 +4770,8 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
         buildCode: buildFor(siteSlug, meta),
         url: (origin || "") + "/" + siteSlug,
         status: meta.status || "offline",
+        kidEditActive: !!(meta.kidEdit && meta.kidEdit.hash),
+        kidEditHint: (meta.kidEdit && meta.kidEdit.hint) || "",
         plan: account.plan || "",
         planName: comped(account) ? "Friends & family" : account.planName || (paid(account) ? "Paid plan" : "Free trial"),
         paid: paid(account),
@@ -4793,6 +4816,212 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     if (!slug) return withCors(json(200, { ok: true, slug: "", total: 0, last7: 0, bySlug }), req.headers && req.headers.origin);
     const counts = bySlug[slug] || await viewCounts(slug);
     return withCors(json(200, { ok: true, slug, total: counts.total, last7: counts.last7, bySlug }), req.headers && req.headers.origin);
+  }
+
+  if (method === "POST" && route === "account/kid-edit-link") {
+    const account = await me();
+    if (!account) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    const slug = String(body.slug || "").trim().toLowerCase();
+    if (!slug || !slugsOf(account).includes(slug)) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    const meta = await readJson("pages/" + slug + ".json");
+    if (!meta || meta.accountId !== account.id) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    if (meta.status === "down") return withCors(json(403, { ok: false, error: "down", message: "This page was taken down." }), req.headers && req.headers.origin);
+    const s = await store();
+    if (meta.kidEdit && meta.kidEdit.hash) await s.del("kidedit/" + meta.kidEdit.hash + ".json");
+    const token = randomBytes(16).toString("hex");
+    const hash = sha(token);
+    const createdAt = new Date().toISOString();
+    const hint = token.slice(-4);
+    await writeJson("kidedit/" + hash + ".json", { accountId: account.id, slug, createdAt });
+    meta.kidEdit = { hash, createdAt, hint };
+    await writeJson("pages/" + slug + ".json", meta);
+    const url = (origin || "") + "/?kid=" + token;
+    return withCors(json(200, { ok: true, slug, url, hint, createdAt }), req.headers && req.headers.origin);
+  }
+
+  if (method === "POST" && route === "account/kid-edit-revoke") {
+    const account = await me();
+    if (!account) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    const slug = String(body.slug || "").trim().toLowerCase();
+    if (!slug || !slugsOf(account).includes(slug)) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    const meta = await readJson("pages/" + slug + ".json");
+    if (!meta || meta.accountId !== account.id) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    const s = await store();
+    if (meta.kidEdit && meta.kidEdit.hash) await s.del("kidedit/" + meta.kidEdit.hash + ".json");
+    delete meta.kidEdit;
+    await writeJson("pages/" + slug + ".json", meta);
+    return withCors(json(200, { ok: true, slug, revoked: true }), req.headers && req.headers.origin);
+  }
+
+  if (method === "GET" && route === "kid/session") {
+    const ses = await kidEditSessionFromRequest(req);
+    if (!ses) return withCors(json(401, { ok: false, error: "auth", message: "This edit link is no longer active. Ask your parent for a new link." }), req.headers && req.headers.origin);
+    const { account, meta, slug } = ses;
+    let draft = null, code = String(meta.draftCode || "").trim().toLowerCase(), updatedAt = "";
+    if (/^[a-z0-9]{8}$/.test(code)) {
+      const rec = await readJson("drafts/" + code + ".json");
+      if (rec && draftOwnedBy(rec, account, code)) {
+        draft = rec.draft;
+        updatedAt = rec.updatedAt || "";
+      } else { code = ""; }
+    }
+    if (!draft) {
+      const rawHtml = (await (await store()).get("pages/" + slug + ".html")) || "";
+      draft = reconstructDraftFromPage(rawHtml, meta, slug, origin, "");
+    }
+    // Strip parent-only contact/payment fields before returning to the kid.
+    const safeDraft = draft && typeof draft === "object" ? { ...draft, email: "", phone: "", showPhone: false, venmo: "", siteUrl: (origin || "") + "/" + slug } : null;
+    return withCors(json(200, {
+      ok: true,
+      slug,
+      kid: String((meta.names && meta.names.first) || "").slice(0, 40),
+      biz: String((meta.names && meta.names.biz) || (meta.card && meta.card.title) || slug).slice(0, 80),
+      status: meta.status || "live",
+      url: (origin || "") + "/" + slug,
+      hasVenmo: !!account.venmo,
+      code,
+      updatedAt,
+      draft: safeDraft,
+    }), req.headers && req.headers.origin);
+  }
+
+  if (method === "POST" && route === "kid/save") {
+    const ses = await kidEditSessionFromRequest(req);
+    if (!ses) return withCors(json(401, { ok: false, error: "auth", message: "This edit link is no longer active. Ask your parent for a new link." }), req.headers && req.headers.origin);
+    const { account, meta, slug } = ses;
+    if (!body.draft || typeof body.draft !== "object" || Array.isArray(body.draft)) {
+      return withCors(json(400, { ok: false, error: "draft" }), req.headers && req.headers.origin);
+    }
+    // Force parent-controlled fields to server truth — kids can never change
+    // Venmo, parent phone/email, showPhone, search indexing, or page status.
+    const sanitized = {
+      ...body.draft,
+      venmo: account.venmo || "",
+      email: "",
+      phone: meta.phone ? String(meta.phone) : "",
+      showPhone: !!meta.showPhone,
+      siteUrl: (origin || "") + "/" + slug,
+    };
+    const packed = clipDraft(sanitized);
+    if (!packed) return withCors(json(400, { ok: false, error: "draft" }), req.headers && req.headers.origin);
+    if (packed.error) return withCors(json(413, { ok: false, error: "big", message: "Those photos are too large to save right now. Try smaller photos." }), req.headers && req.headers.origin);
+    let code = String(meta.draftCode || "").trim().toLowerCase();
+    let rec = /^[a-z0-9]{8}$/.test(code) ? await readJson("drafts/" + code + ".json") : null;
+    if (!rec || !draftOwnedBy(rec, account, code)) {
+      code = draftCode();
+      rec = { createdAt: new Date().toISOString(), accountId: account.id, pageSlug: slug };
+    }
+    const now = new Date().toISOString();
+    rec.draft = packed.draft;
+    rec.updatedAt = now;
+    rec.accountId = account.id;
+    rec.pageSlug = slug;
+    meta.draftCode = code;
+    let pageUpdated = false;
+    if (body.updatePage === true && body.html) {
+      if (onBreak(account) || trialOver(account, 0)) {
+        return withCors(json(402, { ok: false, error: "break", message: "Ask your parent to renew the plan before updating the live page." }), req.headers && req.headers.origin);
+      }
+      const htmlIn = String(body.html || "");
+      const shape = pageOk(htmlIn);
+      if (shape) return withCors(json(400, { ok: false, error: "page", message: shape }), req.headers && req.headers.origin);
+      const words = checkPage(htmlIn);
+      if (words) return withCors(json(400, { ok: false, error: "moderation", message: words }), req.headers && req.headers.origin);
+      const steep = pricesOverMax(htmlIn);
+      if (steep.length) return withCors(json(400, { ok: false, error: "price", message: "A job price is over $999 (" + steep[0] + "). Lower it, then save again." }), req.headers && req.headers.origin);
+      const titleMatch = htmlIn.match(/<title>([^<]*)<\/title>/i);
+      const cardTitle = clipField(body.cardTitle || (titleMatch && titleMatch[1]) || slug, 60);
+      const cardLine = clipField(body.cardLine || "Book a day", 80);
+      const accent = /^#[0-9a-fA-F]{6}$/.test(String(body.accent || "")) ? String(body.accent) : ((meta.card && meta.card.accent) || "#D94B3D");
+      const petIds = new Set(["dog", "cat", "fish", "bird", "small"]);
+      const pets = Array.isArray(body.pets) ? [...new Set(body.pets.map((v) => String(v)))].filter((v) => petIds.has(v)).slice(0, 5) : [];
+      const pageUrl = (origin || "") + "/" + slug;
+      const theme = body.theme === "neighbor" ? "neighbor" : body.theme === "hustle" ? "hustle" : ((meta.card && meta.card.theme) || "");
+      const image = pets.length && !theme ? petOgImage(origin, pets) : (origin || "") + "/api/card/" + slug + ".png";
+      let stored = decoratePage(htmlIn, { title: cardTitle, description: cardLine, image, url: pageUrl, indexable: !!meta.indexable });
+      if (!meta.showPhone) stored = hidePhone(stored, meta.phone || "");
+      stored = stripParentContact(stored);
+      const kidFirst = String((packed.draft && packed.draft.first) || (meta.names && meta.names.first) || "").trim().slice(0, 40);
+      stored = familyVenmo(stored, account.venmo || "", kidFirst);
+      await (await store()).put("pages/" + slug + ".html", stored);
+      const pageNames = namesFromHtml(stored);
+      // Preserve meta.status (paused/review/offline stay as parent/admin set them).
+      meta.updatedAt = now;
+      meta.bytes = stored.length;
+      meta.card = { title: cardTitle, line: cardLine, accent, pets, theme };
+      meta.names = { first: pageNames.first, biz: pageNames.biz };
+      meta.legacyInbox = pageNames.legacyInbox;
+      pageUpdated = true;
+    }
+    noteBuild(account, code, packed.draft, { at: now, slug });
+    await saveAccount(account);
+    await writeJson("pages/" + slug + ".json", meta);
+    await ownerIndexSince();
+    await (await store()).put("draftby/" + account.id + "/" + code, String(Date.now()));
+    await writeJson("drafts/" + code + ".json", rec);
+    return withCors(json(200, { ok: true, slug, code, updatedAt: now, pageUpdated, status: meta.status || "live", url: (origin || "") + "/" + slug }), req.headers && req.headers.origin);
+  }
+
+  if (method === "GET" && route === "kid/jobs") {
+    const ses = await kidEditSessionFromRequest(req);
+    if (!ses) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    const { account, slug } = ses;
+    const onlyOne = slugsOf(account).length === 1;
+    const rows = (await loadRequests(account.id))
+      .filter((row) => row.kind !== "inquiry" && (row.slug ? row.slug === slug : onlyOne));
+    const jobs = rows.map((row) => {
+      const job = kidJob(row, account);
+      job.canAskCancel = ["new", "confirmed"].includes(row.status);
+      return job;
+    });
+    const deviceJobs = (await loadJobs(account.id))
+      .filter((j) => j.source === "device" && j.slug === slug);
+    return withCors(json(200, { ok: true, slug, jobs, deviceJobs, fresh: jobs.filter((r) => r.status === "new").length }), req.headers && req.headers.origin);
+  }
+
+  if ((method === "POST" || method === "DELETE") && route === "kid/jobs") {
+    const ses = await kidEditSessionFromRequest(req);
+    if (!ses) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    const { account, slug } = ses;
+    if (method === "POST" && body.action === "ask-cancel") {
+      if (await countKey(counterKey("kidcancel", clientIp(req)), 30)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
+      const onlyOne = slugsOf(account).length === 1;
+      const rows = await loadRequests(account.id);
+      const row = rows.find((r) => r.id === body.id && (r.slug ? r.slug === slug : onlyOne));
+      if (!row) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+      if (!["new", "confirmed"].includes(row.status)) return withCors(json(409, { ok: false, error: "status", message: "This job is already finished or cancelled." }), req.headers && req.headers.origin);
+      if (!row.cancelRequestedAt) {
+        row.cancelRequestedAt = new Date().toISOString();
+        const action = siteOrigin(origin) + "/api/job/" + row.actionToken;
+        const lead = (row.kid || "Your kid") + " asked you to cancel " + row.service + " · " + row.when + ". The booking is still active until you decide.";
+        await sendMail({ to: account.email, ownerId: account.id, replyTo: supportReply(), forParent: true, origin, subject: "Your kid asked to cancel a job", text: lead + "\n\nReview: " + action, html: "<p>" + mailEscape(lead) + '</p><p><a href="' + mailEscape(action) + '">Review cancellation request</a></p>' });
+        await saveRequests(account.id, rows);
+      }
+      return withCors(json(200, { ok: true, status: row.status, message: "Your parent has been asked. The job stays active until your parent cancels it." }), req.headers && req.headers.origin);
+    }
+    if (method === "DELETE") {
+      const id = String(body.id || "");
+      if (!/^[A-Za-z0-9_-]{6,80}$/.test(id)) return withCors(json(400, { ok: false, error: "id" }), req.headers && req.headers.origin);
+      const jobs = await loadJobs(account.id, tzOf(account));
+      const hit = jobs.find((j) => j.id === id);
+      if (!hit) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+      if (hit.source === "book") return withCors(json(409, { ok: false, error: "book" }), req.headers && req.headers.origin);
+      if (hit.slug !== slug) return withCors(json(403, { ok: false, error: "forbidden" }), req.headers && req.headers.origin);
+      await saveJobs(account.id, jobs.filter((j) => j.id !== id), tzOf(account));
+      return withCors(json(200, { ok: true }), req.headers && req.headers.origin);
+    }
+    const job = cleanDeviceJob({ ...body, slug }, [slug]);
+    if (!job) return withCors(json(400, { ok: false, error: "job" }), req.headers && req.headers.origin);
+    job.slug = slug;
+    const jobs = await loadJobs(account.id);
+    const prev = jobs.find((j) => j.id === job.id);
+    if (prev && prev.source === "book") return withCors(json(409, { ok: false, error: "book" }), req.headers && req.headers.origin);
+    if (prev && prev.slug && prev.slug !== slug) return withCors(json(403, { ok: false, error: "forbidden" }), req.headers && req.headers.origin);
+    if (prev && prev.createdAt) job.createdAt = prev.createdAt;
+    const next = jobs.filter((j) => j.id !== job.id);
+    next.push(job);
+    await saveJobs(account.id, next);
+    return withCors(json(200, { ok: true, id: job.id }), req.headers && req.headers.origin);
   }
 
   if (method === "POST" && (route === "account/pause" || route === "account/resume")) {
@@ -5165,7 +5394,7 @@ async function eraseRelated(account) {
   for(const row of await loadRequests(account.id))await removeRequestArtifacts(row,account.id);
   await s.del('requests/'+account.id+'.json');
   await s.del('planacct/'+account.id);
-  for(const slug of [...slugsOf(account),...(account.formerSlugs||[])]){await s.del('pages/'+slug+'.html');await s.del('pages/'+slug+'.json');await s.del('views/'+slug+'.json');}
+  for(const slug of [...slugsOf(account),...(account.formerSlugs||[])]){const m=await readJson('pages/'+slug+'.json');if(m&&m.kidEdit&&m.kidEdit.hash)await s.del('kidedit/'+m.kidEdit.hash+'.json');await s.del('pages/'+slug+'.html');await s.del('pages/'+slug+'.json');await s.del('views/'+slug+'.json');}
   if(account.renewToken)await s.del('renew/'+account.renewToken);
   if(account.jobCode)await s.del('jobcode/'+account.jobCode);
   for(const key of await s.list('bookingids/'+account.id+'/'))await s.del(key);
