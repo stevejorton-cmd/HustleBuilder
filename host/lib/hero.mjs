@@ -40,11 +40,11 @@ const PET_HERO_FILE = {
 };
 const PET_HERO_ALT = {
   dog: "A friendly golden retriever sitting in a fenced backyard beside a walking leash",
-  cat: "An orange tabby kitten sitting beside a water bowl in a garden",
-  fish: "A goldfish in a glass bowl on a wooden windowsill at sunset",
-  bird: "A green parakeet perched on a branch in warm evening light",
-  small: "A hamster sitting in the grass at sunset",
-  both: "A golden retriever and an orange tabby kitten sitting together in a garden"
+  cat: "An orange tabby cat sitting on a knit blanket on a living room armchair by a window",
+  fish: "A goldfish swimming in a bright glass tank near a sunlit window",
+  bird: "A green parakeet perched inside a sunlit home",
+  small: "A hamster exploring a clean habitat in natural daylight",
+  both: "A golden retriever sitting on a living room rug with an orange tabby cat perched on the sofa nearby"
 };
 
 // One wide photo when the choice is a single animal, or dog and cat together.

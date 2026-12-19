@@ -3376,11 +3376,11 @@ test("pilot fixes: small animal has real art like the other pets", async () => {
   assert.equal(PET_ART.small.file, "pet-small.webp");
   const face = petFace("small", "Small animal", {});
   assert.ok(face.startsWith("<img"), "small pet renders an image, not the emoji fallback");
-  assert.ok(face.includes("pet-small.webp"));
+  assert.ok(face.includes("/assets/v5/pet-small.jpg"));
   const art = await readFile(new URL("../assets/pets/pet-small.webp", import.meta.url));
   assert.ok(art.length > 5000, "the hamster tile is a real image file");
   const html = genSite(demoCfg({ type: "pet", pets: ["dog", "cat", "fish", "bird", "small"] }));
-  assert.ok(html.includes("pet-small.webp"), "the published pets row uses the hamster art");
+  assert.ok(html.includes("/assets/v5/pet-small.jpg"), "the published pets row uses the hamster art");
   assert.equal(html.includes("🐹"), false, "no emoji stand-in left on the page");
 });
 

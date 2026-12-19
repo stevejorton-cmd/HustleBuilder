@@ -69,7 +69,7 @@ test("snow leads with shoveling and keeps every other job", () => {
   assert.equal(snow.prepCard.name, "Winter prep");
   assert.equal(snow.prepCard.blurb, "Yard cleanup and snow");
   assert.equal(snow.picker.slice().sort().join(","), "both,lawn,pet,prep,snow");
-  assert.equal(snow.parentsBiz, "Sam's Snow Removal");
+  assert.equal(snow.parentsBiz, "Taylor's Snow Removal");
   assert.equal(snow.rates[0].n, "Shovel the driveway");
   assert.equal(snow.rates[0].p, "10");
   assert.equal(snow.rates[1].p, "12");

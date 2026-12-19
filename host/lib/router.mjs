@@ -4579,7 +4579,10 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
 
   if (method === "GET" && route === "account") {
     const account = await me();
-    if (!account) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    if (!account) {
+      const optAuth = String(req.headers?.["x-hb-optional-auth"] || req.headers?.["X-HB-Optional-Auth"] || "") === "1";
+      return withCors(json(optAuth ? 200 : 401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    }
     await ensureRenew(account);
     await saveAccount(account);
     const used = await trialCount(account.email);

@@ -77,7 +77,7 @@ const SEASON_PACKS = {
     defaultType: "snow",
     picker: ["snow", "lawn", "both", "pet", "prep"],
     prepCard: { name: "Winter prep", blurb: "Yard cleanup and snow" },
-    parentsBiz: "Sam's Snow Removal",
+    parentsBiz: "Taylor's Snow Removal",
     parentsTown: "Elkhorn",
     rates: [{ n: "Shovel the driveway", p: "10" }, { n: "Shovel driveway and walk", p: "12" }],
     kicker: "NEIGHBORHOOD SNOW REMOVAL",

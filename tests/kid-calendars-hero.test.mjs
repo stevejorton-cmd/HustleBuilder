@@ -35,8 +35,8 @@ test("a cat-only page uses the cat hero and a dog-and-cat page shows both", () =
   assert.match(dog, /assets\/v5\/pet\.jpg/);
   const mix = genSite(demoCfg({ type: "pet", pets: ["bird", "small"], first: "Casey", biz: "Casey Pets" }));
   assert.match(mix, /class="scene pthero pthero-set"/);
-  assert.match(mix, /pet-bird\.webp/);
-  assert.match(mix, /pet-small\.webp/);
+  assert.match(mix, /assets\/v5\/pet-bird\.jpg/);
+  assert.match(mix, /assets\/v5\/pet-small\.jpg/);
   assert.equal(mix.includes("assets/v5/pet.jpg"), false);
 });
 

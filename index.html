@@ -405,9 +405,15 @@ body.account-view [data-step="7"] > h2,
 body.account-view [data-step="7"] > .lead{display:none!important}
 body.account-view .shell{display:block!important}
 body.account-view .edit{max-width:1040px;margin:0 auto;padding:28px 24px 96px}
-.acct-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
-.acct-back-btn{min-height:44px;padding:8px 16px;font-size:14.5px;border-radius:999px}
+body.account-view.account-signed-out .top .modes{display:none!important}
+.acct-head-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.acct-back-btn,.acct-add-btn{min-height:44px;padding:8px 16px;font-size:14.5px;border-radius:999px}
 body:not(.account-view) .acct-head-row{display:none}
+.acct-plan-banner{margin:0 0 16px;padding:16px 18px;border-radius:16px;border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.acct-plan-banner h3{margin:0 0 4px;font-size:18px;font-weight:800}
+.acct-plan-banner p{margin:0 0 10px;font-size:14.5px;line-height:1.45;color:var(--muted)}
+.acct-plan-banner .mbtns{margin-top:8px}
+.acct-other-owner{margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-size:14.5px;line-height:1.45;color:var(--ink)}
 #accountScreen{scroll-margin-top:84px}
 #accountTitle{font-size:clamp(28px,4vw,38px);font-weight:800;margin:0 0 8px;letter-spacing:-.025em}
 .acct-signin{max-width:480px;margin:18px 0 22px;padding:24px;border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -911,7 +917,8 @@ html.hb-skip-parents #forParents,#forParents[hidden]{display:none}
 .parents-example-body{position:relative;margin-top:-44px;padding:0 22px 20px}
 .parents-example b#parentsExampleName{display:block;font-size:clamp(28px,3.2vw,36px);font-weight:800;line-height:1.05;letter-spacing:-.028em;margin:0 0 10px;color:#FFFFFF;text-shadow:0 4px 18px rgba(0,0,0,.45)}
 .parents-example .parents-example-tag{margin:0 0 16px;padding-left:12px;border-left:3.5px solid #D94B3D;font-size:15px;font-weight:500;line-height:1.35;color:#E2E6EA}
-.parents-example-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:#D94B3D;color:#FFFFFF;font-family:Barlow,system-ui,sans-serif;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 10px 24px -8px rgba(217,75,61,.6);transition:filter .15s,transform .12s}
+.parents-example-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:#D94B3D;color:#FFFFFF;font-family:Barlow,system-ui,sans-serif;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:0 10px 24px -8px rgba(217,75,61,.6);transition:filter .15s,transform .12s}
+.parents-trust{margin:10px 0 4px;font-size:13.5px;font-weight:600;color:#2E5947;line-height:1.45}
 .parents-example-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .parents-example-pills{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px}
 .parents-example-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#2C3640;border:1px solid rgba(255,255,255,.11);font-size:12.5px;font-weight:600;color:#E8ECEF}
@@ -963,7 +970,8 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
 .step-tools .plabel{margin:0;white-space:nowrap}
 .step-jump{display:block;flex:none;width:auto;margin:0}
 .step-jump select{max-width:220px;min-height:44px;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font:600 14px Barlow,system-ui}
-.save-state{padding:12px 14px;background:var(--surface);border:1.5px solid var(--danger);border-radius:12px;color:var(--danger);font-weight:600}
+.save-state{padding:12px 14px;background:var(--surface);border:1.5px solid var(--danger);border-radius:12px;color:var(--danger);font-weight:600;line-height:1.45}
+.save-state .save-unlock{display:inline-block;margin-left:8px;color:var(--danger);font-weight:800;text-decoration:underline;cursor:pointer;background:none;border:0;padding:2px 0;font:inherit}
 .builder-tools{margin-top:24px}.price-level .lvl{margin-top:14px;margin-bottom:0}
 .launch-price{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:inset 4px 0 0 var(--accent),var(--shadow-sm);padding:16px 18px 16px 20px;margin:18px 0;overflow:hidden}
 .launch-price p{font-size:14.5px;line-height:1.5;margin:8px 0 0;color:var(--muted)}
@@ -1071,6 +1079,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
     <p class="parents-price" id="parentsPrice">$9.99 for the season, never auto-renews.</p>
     <p class="parents-year">$19.99 covers a full year. Same promise: one payment, then it stops.</p>
     <button type="button" class="btn block" id="parentsStart" onclick="hbCloseParents(false)">Build a free draft</button>
+    <p class="parents-trust">First name &amp; town only · Your phone &amp; email stay private · You approve every booking</p>
     <p class="parents-note"><a class="link" href="/?account=1">Already started? Sign in to your parent account</a></p>
     <p class="parents-note">Free for 14 days after the first publish. Then a parent picks a plan. You are never charged automatically.</p>
     <div class="parents-steps" role="group" aria-labelledby="parentsStepsTitle">
@@ -1093,7 +1102,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
       <div class="parents-example-body">
         <b id="parentsExampleName">Taylor's Yard Cleanup</b>
         <p class="parents-example-tag" id="parentsExampleTag">Leaves raked. Dead plants cleared.</p>
-        <button type="button" class="parents-example-cta" onclick="hbCloseParents(false)">Request a job</button>
+        <a class="parents-example-cta" href="/taylor-demo">Request a job</a>
         <div class="parents-example-pills">
           <span class="parents-example-pill" id="parentsExampleTown">Elkhorn</span>
           <span class="parents-example-pill">Parent-backed. Every job confirmed.</span>
@@ -1314,7 +1323,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
       <p class="lead">Review your website with a parent. They approve it before neighbors can see it or request a job.</p>
       <button type="button" class="btn ghost" id="openAccount">Parent account &amp; saved pages</button>
       <section id="accountScreen" hidden>
-        <div class="acct-head-row"><button type="button" class="btn acct-back-btn" id="acctBackBuilder">← Build a kid's page</button></div>
+        <div class="acct-head-row"><button type="button" class="btn acct-back-btn" id="acctBackBuilder">← Build a kid's page</button><button type="button" class="btn ghost acct-add-btn" id="acctAddKid" hidden>+ Add another kid's page</button></div>
         <h3 class="h3" id="accountTitle">Your account</h3>
         <p class="lead" id="accountLead">This account belongs to the parent. Sign in with the parent email. Then each page shows here.</p>
         <div id="acctSignIn" class="acct-signin" hidden>
@@ -2531,7 +2540,12 @@ function petSrc(file, publicUrl){
     "pet-hero-fish.webp":"/assets/v5/pet-fish.jpg",
     "pet-hero-bird.webp":"/assets/v5/pet-bird.jpg",
     "pet-hero-small.webp":"/assets/v5/pet-small.jpg",
-    "pet-hero-both.webp":"/assets/v5/pet-both.jpg"
+    "pet-hero-both.webp":"/assets/v5/pet-both.jpg",
+    "pet-dog.webp":"/assets/v5/pet.jpg",
+    "pet-cat.webp":"/assets/v5/pet-cat.jpg",
+    "pet-fish.webp":"/assets/v5/pet-fish.jpg",
+    "pet-bird.webp":"/assets/v5/pet-bird.jpg",
+    "pet-small.webp":"/assets/v5/pet-small.jpg"
   };
   const mapped=v5Pet[file];
   if(publicUrl){
@@ -2558,11 +2572,11 @@ function petHeroPick(pets){
   const files={dog:"pet-hero.webp",cat:"pet-hero-cat.webp",fish:"pet-hero-fish.webp",bird:"pet-hero-bird.webp",small:"pet-hero-small.webp",both:"pet-hero-both.webp"};
   const alts={
     dog:"A friendly golden retriever sitting in a fenced backyard beside a walking leash",
-    cat:"An orange tabby kitten sitting beside a water bowl in a garden",
-    fish:"A goldfish in a glass bowl on a wooden windowsill at sunset",
-    bird:"A green parakeet perched on a branch in warm evening light",
-    small:"A hamster sitting in the grass at sunset",
-    both:"A golden retriever and an orange tabby kitten sitting together in a garden"
+    cat:"An orange tabby cat sitting on a knit blanket on a living room armchair by a window",
+    fish:"A goldfish swimming in a bright glass tank near a sunlit window",
+    bird:"A green parakeet perched inside a sunlit home",
+    small:"A hamster exploring a clean habitat in natural daylight",
+    both:"A golden retriever sitting on a living room rug with an orange tabby cat perched on the sofa nearby"
   };
   const ids=[];
   (Array.isArray(pets)?pets:[]).forEach(function(raw){
@@ -3357,7 +3371,18 @@ if(anonymousDraft&&!draftOwner&&savedRaw&&typeof savedRaw==="object")hydrateDraf
 function draftWriteAllowed(){return !draftRecoveryBlocked&&(!draftOwner||draftBelongsTo(draftOwner, sessionEmail));}
 function draftRecoveryNotice(){
   const status=document.getElementById("saveState");
-  if(status){status.hidden=false;status.textContent="Your saved family draft is kept on this device. Connect and sign in with its parent email to restore it. Changes will not replace it while it is locked.";}
+  if(!status)return;
+  status.hidden=false;
+  const inAcct=typeof accountViewOn==="function"&&accountViewOn();
+  status.textContent=inAcct
+    ?"Your saved family draft is kept safe on this device. Sign in below with its parent email to unlock and edit it — changes will not overwrite it while it is locked."
+    :"Your saved family draft is kept safe on this device. Sign in with its parent email to unlock and edit it — changes will not overwrite it while it is locked.";
+  if(!inAcct&&typeof document!=="undefined"&&document.createElement){
+    const btn=document.createElement("button");
+    btn.type="button";btn.className="save-unlock";btn.textContent="Sign in to unlock →";
+    btn.onclick=()=>{try{history.replaceState({},"","/?account=1");}catch(_){}if(typeof openAccountView==="function")openAccountView();if(typeof showAccount==="function")showAccount();window.scrollTo(0,0);};
+    status.appendChild(btn);
+  }
 }
 function save(){
   if(typeof draftWriteAllowed==="function"&&!draftWriteAllowed()){draftRecoveryNotice();return false;}
@@ -5352,7 +5377,7 @@ function ensurePetImages(){
     const img=new Image();
     img.onload=()=>{petBitmaps[k]=img;resolve(img);};
     img.onerror=()=>resolve(null);
-    img.src="assets/pets/"+PET_ART[k].file;
+    img.src=petSrc(PET_ART[k].file,"");
   }));
   const heroes=["pet-hero.webp","pet-hero-cat.webp","pet-hero-both.webp","pet-hero-fish.webp","pet-hero-bird.webp","pet-hero-small.webp"].map(file=>new Promise(resolve=>{
     const img=new Image();
@@ -5397,7 +5422,11 @@ function paintPetRow(ctx,x,y,w,h,pets){
     else ctx.rect(dx,dy,size,size);
     ctx.clip();
     const img=petBitmaps[k];
-    if(img)ctx.drawImage(img,dx,dy,size,size);
+    if(img){
+      const sc=Math.max(size/img.width,size/img.height);
+      const dw=img.width*sc,dh=img.height*sc;
+      ctx.drawImage(img,dx+(size-dw)/2,dy+(size-dh)/2,dw,dh);
+    }
     else{ctx.fillStyle="#7ec8c4";ctx.fillRect(dx,dy,size,size);}
     ctx.restore();
     if(!img){
@@ -6741,7 +6770,7 @@ function openAccountView(opts){
   const openBtn=$("#openAccount");if(openBtn)openBtn.hidden=true;
 }
 function leaveAccountView(keepUrl){
-  if(document.body)document.body.classList.remove("account-view");
+  if(document.body){document.body.classList.remove("account-view","account-signed-out");}
   const screen=$("#accountScreen");if(screen)screen.hidden=true;
   const openBtn=$("#openAccount");if(openBtn)openBtn.hidden=false;
   const head=document.querySelector('[data-step="7"] > h2'),lead=document.querySelector('[data-step="7"] > h2 + .lead');
@@ -6764,6 +6793,8 @@ function leaveAccountView(keepUrl){
 function showAccountSignIn(on){
   const box=$("#acctSignIn");if(!box)return;
   box.hidden=!on;
+  if(document.body)document.body.classList.toggle("account-signed-out",!!on);
+  const addKid=$("#acctAddKid");if(addKid)addKid.hidden=!!on;
   /* A parent who came for the account (?account=1, ?draft=..., or the account view) gets
      one sign-in. The kid's publishing panel below has its own email box,
      "Email my parent", and the parent checkbox; hide it until they are in. */
@@ -6777,6 +6808,7 @@ function showAccountSignIn(on){
 async function pubSignOut(){
   try{const result=await pubApi("/api/auth/logout",{body:{}});if(!result.ok&&result.httpStatus!==401)return false;}catch(e){return false;}
   pubMemToken="";
+  otherOwnerNotice="";
   try{pubSaveSession(null);}catch(e){}
   try{localStorage.removeItem("hb-kid-jobs-code");}catch(e){}
   try{setConsentOn(false);}catch(e){}
@@ -6800,7 +6832,8 @@ function lockChangedParentSession(event){
   if(event.key!==PUB_KEY&&event.key!==null)return;
   const before=sharedSessionEmail(event.oldValue),after=sharedSessionEmail(event.newValue);
   if(event.key!==null&&before===after)return;
-  pubMemToken="";sessionEmail="";draftRecoveryBlocked=true;
+  pubMemToken="";
+  otherOwnerNotice="";sessionEmail="";draftRecoveryBlocked=true;
   try{localStorage.removeItem("hb-kid-jobs-code");}catch(e){}
   clearPrivateViews();
   if(document.getElementById("sharedSessionLock"))return;
@@ -7274,10 +7307,11 @@ async function initPublish(){
   if(epoch!==privateViewEpoch)return;
   if(!me.ok){
     if(me.httpStatus===401||me.error==="auth"){
+      const hadHint=!!(pubSession()||pubMemToken);
       pubSaveSession(null);sessionEmail="";if(typeof clearPrivateViews==="function")clearPrivateViews();
-      /* That reset cancels an account screen that was loading; draw it
-         again so a signed-out parent sees the sign-in form, not "Loading…". */
-      const acct=$("#accountScreen");if(acct&&!acct.hidden)showAccount();
+      /* That reset cancels an account screen that was loading; draw the
+         signed-out form directly without firing a duplicate /api/account call. */
+      const acct=$("#accountScreen");if(acct&&!acct.hidden&&typeof renderSignedOutAccount==="function")renderSignedOutAccount(hadHint);
     }
     else pubErr("Could not check your account. Check your connection and try again.");
     if(!draftDirty)restoreOwnedDraft();
@@ -7286,6 +7320,7 @@ async function initPublish(){
   }
   sessionEmail=String(me.email||"").trim().toLowerCase();
   const hadOtherOwner=!!(draftOwner&&!draftBelongsTo(draftOwner,sessionEmail));
+  if(hadOtherOwner)otherOwnerNotice=draftOwner;
   if(!forgetUnownedDraft())return;
   if(!restoreArchivedDraft())return;
   if(draftDirty)save();
@@ -7331,6 +7366,7 @@ $("#pubVerify").onclick=async()=>{
     if(!data.ok){pubErr("That code did not work. Send a new one."); return;}
     pubMemToken=data.token||"";
     sessionEmail=String(data.email||"").trim().toLowerCase();
+    if(typeof draftOwner!=="undefined"&&draftOwner&&typeof draftBelongsTo==="function"&&!draftBelongsTo(draftOwner,sessionEmail))otherOwnerNotice=draftOwner;
     if(typeof setConsentOn==="function")setConsentOn(!!data.consent);
     pubSaveSession({email:data.email, slug:data.slug||""});
     if(!forgetUnownedDraft())return;
@@ -7610,6 +7646,16 @@ function accountWords(site){
   return "Free trial · "+days+" · website, bookings, and flyers";
 }
 function statusWord(status){return {live:"Live",paused:"Paused",offline:"Offline",down:"Taken down"}[status]||"Not up";}
+var otherOwnerNotice="";
+function renderSignedOutAccount(hadHint, message){
+  const lead=$("#accountLead"), box=$("#accountSites"), msg=$("#accountMsg");
+  clearParentVerified();
+  showAccountSignIn(true);
+  const allRow=$("#acctSignOutAllRow");if(allRow)allRow.hidden=true;
+  if(lead)lead.textContent=(typeof pendingDraftCode==="string"&&pendingDraftCode)?"Enter the parent email that saved this build. Once you sign in, it will open right away.":(hadHint?"Sign in again with the parent email to manage your pages.":"Sign in with the parent email to open your pages, bookings, and plan. Kids can build a draft without signing in.");
+  if(box)box.innerHTML="";
+  if(msg)msg.textContent=typeof message==="string"?message:hadHint?"Sign in again with a new code.":"";
+}
 async function showAccount(message){
   const loadId=++accountLoadId,epoch=privateViewEpoch;
   $("#parentHere").open=true;
@@ -7625,15 +7671,10 @@ async function showAccount(message){
   renderBuildsBox();
   const builds=$("#buildsBox");if(builds)builds.hidden=true;
   const outBtn=$("#acctSignOut"); if(outBtn)outBtn.hidden=true;
-  let data; try{data=await pubApi("/api/account",{method:"GET"});}catch(e){if(loadId===accountLoadId&&epoch===privateViewEpoch&&msg)msg.textContent="Could not open the account. Check your connection and try again.";return;}
+  let data; try{data=await pubApi("/api/account",{method:"GET",headers:{"X-HB-Optional-Auth":"1"}});}catch(e){if(loadId===accountLoadId&&epoch===privateViewEpoch&&msg)msg.textContent="Could not open the account. Check your connection and try again.";return;}
   if(loadId!==accountLoadId||epoch!==privateViewEpoch)return;
   if(!data.ok){
-    clearParentVerified();
-    showAccountSignIn(true);
-    const allRow=$("#acctSignOutAllRow");if(allRow)allRow.hidden=true;
-    if(lead)lead.textContent=(typeof pendingDraftCode==="string"&&pendingDraftCode)?"Enter the parent email that saved this build. Once you sign in, it will open right away.":(hadHint?"Sign in again with the parent email to manage your pages.":"Sign in with the parent email to open your pages, bookings, and plan. Kids can build a draft without signing in.");
-    if(box)box.innerHTML="";
-    if(msg)msg.textContent=typeof message==="string"?message:hadHint?"Sign in again with a new code.":"";
+    renderSignedOutAccount(hadHint, message);
     return;
   }
   if(msg)msg.textContent=typeof message==="string"?message:"";
@@ -7646,9 +7687,14 @@ async function showAccount(message){
   if(builds)builds.hidden=false;
   if(outBtn)outBtn.hidden=false;
   if(box)box.innerHTML="";
+  if(otherOwnerNotice&&box){
+    const notice=document.createElement("p"); notice.className="acct-other-owner"; notice.id="acctOtherOwnerNotice";
+    notice.textContent="Heads up: This device had a draft saved under a different parent email, so it was kept separate from "+(data.email||"this account")+". Sign out below if you meant to open that parent’s account instead.";
+    box.appendChild(notice);
+  }
   if(!data.sites||!data.sites.length){
     if(box){
-      const p=document.createElement("p"); p.textContent="No page yet. Publish one below, and it will show up here."; box.appendChild(p);
+      const p=document.createElement("p"); p.textContent="No published pages on this email yet. Tap Build a kid's page above to create one, or sign out below to try another parent email."; box.appendChild(p);
       /* The most common reason a returning parent sees nothing: they set
          the page up with a different email. Signing in with any email
          works, so say so instead of leaving them at an empty account. */
@@ -7659,6 +7705,34 @@ async function showAccount(message){
       }
     }
     return;
+  }
+  /* One family plan covers every kid's page: show billing once at the top
+     above the kid cards so 3+ kid families never lose it after scrolling. */
+  const firstSite=data.sites[0];
+  if(firstSite&&!firstSite.comp&&firstSite.renewable!==false&&box){
+    const planBanner=document.createElement("div"); planBanner.className="acct-plan-banner"; planBanner.id="acctFamilyPlan";
+    const ph=document.createElement("h3"); ph.textContent="Family plan"; planBanner.appendChild(ph);
+    const pp=document.createElement("p");
+    pp.textContent=(firstSite.paid?"Renewing early adds on to your end date.":"One plan covers every page on this account.")+" One-time payment, never renews on its own. Full refund if you ask within 14 days.";
+    planBanner.appendChild(pp);
+    const pBtns=document.createElement("div"); pBtns.className="mbtns";
+    const verb=firstSite.paid?"Renew":"Pay";
+    const wantPlan=new URLSearchParams(location.search).get("plan");
+    const makePayBtn=(planId,label)=>{
+      const b=document.createElement("button"); b.type="button"; b.dataset.pay=planId;
+      b.className=wantPlan&&wantPlan!==planId?"btn outline":"btn"; b.textContent=verb+", "+planPrice(planId)+" "+label;
+      b.onclick=async()=>{
+        b.disabled=true;
+        const ok=await payPlan(planId, t=>{if(msg)msg.textContent=t;}, firstSite.slug);
+        b.disabled=false;
+        if(ok){const keep=msg?msg.textContent:""; await showAccount(); if(msg)msg.textContent=keep;}
+      };
+      return b;
+    };
+    pBtns.appendChild(makePayBtn("season","season"));
+    pBtns.appendChild(makePayBtn("year","year"));
+    planBanner.appendChild(pBtns);
+    box.appendChild(planBanner);
   }
   /* Several kids: a row of names at the top jumps to each kid's card. */
   if(data.sites.length>=3&&box){
@@ -7710,21 +7784,6 @@ async function showAccount(message){
     });
     card.appendChild(reqs);
     const actions=document.createElement("div"); actions.className="mbtns acct-sec-actions";
-    const verb=site.paid?"Renew":"Pay";
-    const wantPlan=new URLSearchParams(location.search).get("plan");
-    const payBtn=(planId,label)=>{
-      const b=document.createElement("button"); b.type="button"; b.dataset.pay=planId;
-      b.className=wantPlan&&wantPlan!==planId?"btn outline":"btn"; b.textContent=verb+", "+planPrice(planId)+" "+label;
-      b.onclick=async()=>{
-        b.disabled=true;
-        const ok=await payPlan(planId, t=>{if(msg)msg.textContent=t;}, site.slug);
-        b.disabled=false;
-        if(ok){const keep=msg?msg.textContent:""; await showAccount(); if(msg)msg.textContent=keep;}
-      };
-      return b;
-    };
-    const season=payBtn("season","season");
-    const year=payBtn("year","year");
     const pause=document.createElement("button"); pause.type="button"; pause.className="btn outline"; pause.textContent=site.status==="paused"?"Turn the page back on":"Pause the page";
     pause.onclick=async()=>{
       pause.disabled=true;
@@ -7751,15 +7810,6 @@ async function showAccount(message){
       }catch(e){if(epoch===privateViewEpoch&&msg)msg.textContent="Could not take the page offline. Check your connection and try again.";}
       finally{down.disabled=false;}
     };
-    /* One plan covers the whole family, so the pay buttons sit on the first
-       card only, and only when there is something to buy: no plan yet, a
-       lapsed one, or one inside its early-renewal window. */
-    if(!site.comp&&site.renewable!==false&&siteIndex===0){
-      actions.appendChild(season); actions.appendChild(year);
-      const note=document.createElement("p"); note.className="small2";
-      note.textContent=(site.paid?"Renewing early adds on to your end date.":"One plan covers every page on this account.")+" One-time payment, never renews on its own. Full refund if you ask within 14 days.";
-      card.appendChild(note);
-    }
     const gear=document.createElement("button");gear.type="button";gear.className="btn ghost";gear.textContent="My Business Gear";gear.dataset.gearSlug=site.slug;
     gear.onclick=()=>openBusinessGear({slug:site.slug,returnFocus:gear});
     actions.appendChild(gear);
@@ -7942,9 +7992,11 @@ if(previewGearBtn)previewGearBtn.onclick=()=>openDraftGear(previewGearBtn);
 const parentGearBtn=$("#myBusinessGear");
 if(parentGearBtn)parentGearBtn.onclick=()=>openBusinessGear({...currentGearScope(),returnFocus:parentGearBtn});
 const openAccountBtn=$("#openAccount");
-if(openAccountBtn)openAccountBtn.onclick=()=>{openAccountView(); showAccount(); const screen=$("#accountScreen"); if(screen)setTimeout(()=>screen.scrollIntoView({block:"start"}), 40);};
+if(openAccountBtn)openAccountBtn.onclick=()=>{openAccountView(); showAccount(); requestAnimationFrame(()=>window.scrollTo(0,0));};
 const acctBackBtn=$("#acctBackBuilder");
 if(acctBackBtn)acctBackBtn.onclick=()=>{leaveAccountView(); go(0);};
+const acctAddKidBtn=$("#acctAddKid");
+if(acctAddKidBtn)acctAddKidBtn.onclick=()=>{if(typeof confirmStartNew==="function")confirmStartNew();};
 const parentsLinkEl=$("#parentsLink");
 if(parentsLinkEl)parentsLinkEl.addEventListener("click",e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -7969,7 +8021,8 @@ const acctSendBtn=$("#acctSend");
 if(acctSendBtn)acctSendBtn.onclick=async()=>{
   if(acctSendBtn.disabled)return;
   const msg=$("#acctCodeMsg"),email=($("#acctEmail").value||"").trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent="Enter the parent email you used before.";$("#acctEmail").focus();return;}
+  if(!email){msg.textContent="Enter your parent email address (like parent@email.com).";$("#acctEmail").focus();return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent="That doesn’t look like an email address. Try something like parent@email.com.";$("#acctEmail").focus();return;}
   msg.textContent="Sending…";acctSendBtn.disabled=true;
   try{
     const reqBody={email};
@@ -8003,7 +8056,7 @@ if(acctVerifyBtn)acctVerifyBtn.onclick=async()=>{
         await openPendingDraft(pendingDraftCode);
       }else{
         await showAccount("Signed in.");
-        const screen=$("#accountScreen");if(screen)screen.scrollIntoView({block:"start"});
+        requestAnimationFrame(()=>window.scrollTo(0,0));
       }
     }else{
       const err=$("#pubErr");msg.textContent=(err&&err.textContent)||"That code did not work. Check the newest email, or send a new code.";
@@ -8031,6 +8084,7 @@ if(acctOutAllBtn)acctOutAllBtn.onclick=async()=>{
   finally{acctOutAllBtn.disabled=false;}
   /* This device is now signed out too; finish local cleanup. */
   pubMemToken="";
+  otherOwnerNotice="";
   try{pubSaveSession(null);}catch(e){}
   try{localStorage.removeItem("hb-kid-jobs-code");}catch(e){}
   try{setConsentOn(false);}catch(e){}
@@ -8339,7 +8393,8 @@ async function openKidJobs(event){
       return;
     }
     clearPrivateViews();
-    pubMemToken="";sessionEmail="";try{pubSaveSession(null);}catch(e){}
+    pubMemToken="";
+  otherOwnerNotice="";sessionEmail="";try{pubSaveSession(null);}catch(e){}
     try{localStorage.setItem("hb-kid-jobs-code",code);}catch(e){if(status)status.textContent="This browser could not remember the code. Allow site storage and try again.";return;}
     input.value="";
     const forget=$("#forgetKidJobs");if(forget)forget.hidden=false;
@@ -8429,6 +8484,7 @@ $("#pubDelete").onclick=async()=>{
   const data=await pubApi("/api/account", {method:"DELETE"});
   if(!data.ok){pubErr("Could not delete the account."); return;}
   pubMemToken="";
+  otherOwnerNotice="";
   pubSaveSession(null);
   sessionEmail="";
   draftDirty=false;
@@ -9244,6 +9300,11 @@ if(gearQ)pendingGearRequest={businessId:startQ.get("business")||""};
 let savedAskToken=""; try{savedAskToken=localStorage.getItem("hb-ask")||"";}catch(e){}
 if(askQ&&publishOrigin()&&hostQ!=="paid")openAsk(askQ);
 else if(cleanDraftQ&&publishOrigin())handleDraftEntry(cleanDraftQ,pubInitPromise);
+else if(draftQ&&String(draftQ).trim()&&!cleanDraftQ){
+  const st=document.getElementById("saveState");
+  if(st){st.hidden=false;st.textContent="That draft link looks incomplete. Ask your kid to copy the full link again, or sign in to your parent account to open saved pages.";}
+  try{history.replaceState({},"",location.pathname);}catch(_){}
+}
 else if(savedAskToken)startAskPoll();
 async function resumeConsent(kind){
   try{history.replaceState({},"",location.pathname);}catch(e){}
@@ -9277,10 +9338,10 @@ else if(accountQ||gearQ){
   const justSignedIn=startQ.get("signedin")==="1";
   if(justSignedIn){try{history.replaceState({},"",location.pathname+"?account=1");}catch(e){}}
   showAccount(justSignedIn?"Signed in.":undefined);
-  /* Scroll once, right away: the account heading is shown before its data
-     arrives, and everything that loads goes below it, so nothing jumps
-     under a parent's finger later. */
-  if(accountQ){const screen=$("#accountScreen");if(screen)requestAnimationFrame(()=>screen.scrollIntoView({block:"start"}));}
+  /* Scroll to top right away: body.account-view hides everything above
+     #saveState, so window.scrollTo(0,0) keeps any locked-draft banner
+     fully visible below the sticky header instead of clipping it. */
+  if(accountQ)requestAnimationFrame(()=>window.scrollTo(0,0));
 }
 else if(startQ.get("jobs"))setMode("boss");
 else if(!askQ&&!cleanDraftQ)go(Number.isInteger(S.builderStep)?S.builderStep:0);
