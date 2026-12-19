@@ -3698,6 +3698,32 @@ async function routeRequest(req) {
     return withCors(json(200, { ok: true, slug }), req.headers && req.headers.origin);
   }
 
+  if (method === "POST" && route === "account/delete-page") {
+    const account = await me();
+    if (!account) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    const slug = String(body.slug || "").trim().toLowerCase();
+    if (!slug || !slugsOf(account).includes(slug)) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    const meta = await readJson("pages/" + slug + ".json");
+    if (meta && meta.accountId === account.id && meta.status && meta.status !== "offline") {
+      return withCors(json(409, { ok: false, error: "live", message: "Take the page offline first before deleting it." }), req.headers && req.headers.origin);
+    }
+    const s = await store();
+    if (!meta || meta.accountId === account.id) {
+      await s.del("pages/" + slug + ".html");
+      await s.del("pages/" + slug + ".json");
+    }
+    const remaining = slugsOf(account).filter((x) => x !== slug);
+    account.slugs = remaining;
+    account.slug = remaining[0] || "";
+    if (account.builds && typeof account.builds === "object") {
+      for (const b of Object.values(account.builds)) {
+        if (b && b.slug === slug) delete b.slug;
+      }
+    }
+    await saveAccount(account);
+    return withCors(json(200, { ok: true, slug, slugs: remaining }), req.headers && req.headers.origin);
+  }
+
   if (method === "DELETE" && route === "account") {
     const account = await me();
     if (!account) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);

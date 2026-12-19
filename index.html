@@ -405,7 +405,8 @@ body.account-view #openAccount,
 body.account-view [data-step="7"] > h2,
 body.account-view [data-step="7"] > .lead{display:none!important}
 body.account-view .shell{display:block!important}
-body.account-view .edit{max-width:1040px;margin:0 auto;padding:28px 24px 96px}
+body.account-view .edit{max-width:1040px;margin:0 auto;padding:36px 24px 96px}
+#saveState{scroll-margin-top:96px}
 body.account-view.account-signed-out .top .modes{display:none!important}
 .acct-head-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 0 14px}
 .acct-back-btn,.acct-add-btn{min-height:44px;padding:8px 16px;font-size:14.5px;border-radius:999px}
@@ -7894,6 +7895,23 @@ async function showAccount(message){
     actions.appendChild(gear);
     if(site.status==="live"||site.status==="paused")actions.appendChild(pause);
     if(site.status!=="offline")actions.appendChild(down);
+    if(site.status==="offline"){
+      const del=document.createElement("button"); del.type="button"; del.className="btn outline"; del.textContent="Delete offline page";
+      let delArmTimer=0;
+      del.onclick=async()=>{
+        if(del.dataset.arm!=="1"){del.dataset.arm="1"; del.textContent="Tap again to delete"; clearTimeout(delArmTimer); delArmTimer=setTimeout(()=>{del.dataset.arm=""; del.textContent="Delete offline page";},4000); return;}
+        clearTimeout(delArmTimer); del.dataset.arm="";
+        del.disabled=true;
+        try{
+          const res=await pubApi("/api/account/delete-page",{body:{slug:site.slug}});
+          if(epoch!==privateViewEpoch)return;
+          if(!res.ok){if(msg)msg.textContent=res.message||"Could not delete the page. Try again.";return;}
+          await showAccount("Offline page removed from your account.");
+        }catch(e){if(epoch===privateViewEpoch&&msg)msg.textContent="Could not delete the page. Check your connection and try again.";}
+        finally{del.disabled=false;}
+      };
+      actions.appendChild(del);
+    }
     card.appendChild(actions);
     box.appendChild(card);
   });
