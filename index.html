@@ -23,7 +23,7 @@ window.hbCloseParents=function(){
 })();
 </script>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="/assets/barlow.css">
+<link rel="stylesheet" href="/assets/barlow.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/barlow.css"></noscript>
 <link rel="icon" href="/favicon.svg?v=hustle-slashes-1" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <link rel="canonical" href="https://hustlebuilder.org/">
@@ -213,7 +213,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 
 .btn.block{width:100%;font-size:16.5px;min-height:52px}
 
 /* type tiles — original photo-tile selector, elevated */
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:460px}
 .tile{position:relative;display:block;width:100%;height:148px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;padding:0;cursor:pointer;background:#14191F;text-align:left;outline-offset:3px;box-shadow:var(--shadow-sm);filter:saturate(.86) brightness(.92);transition:filter .2s,transform .15s,box-shadow .2s,border-color .2s}
 .tile:hover{filter:none;transform:translateY(-2px);box-shadow:var(--shadow)}
 .tile:active{transform:scale(.985)}
@@ -229,7 +229,7 @@ img.scene{object-fit:cover;object-position:60% 45%;display:block}
 .tile .tick svg{position:static;width:16px;height:16px}
 .tile[aria-pressed="true"]{filter:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),var(--shadow)}
 .tile[aria-pressed="true"] .tick{display:flex}
-.moretiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.moretiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:280px}
 @media(min-width:960px){.tile{height:142px}.tile .cap strong.fit{font-size:22px}.tile .cap span{font-size:13px}}
 .petfront{margin-top:18px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm)}
 .petfront h3{margin:0 0 8px}
@@ -532,10 +532,10 @@ a.link{display:inline;padding:0;min-height:0;font:inherit;font-weight:700}
 .job .who span{font-size:13.5px;color:var(--muted)}
 .job .amt{font-family:var(--display);font-style:normal;font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
 .chip{border:0;border-radius:999px;font-family:"Barlow",system-ui,sans-serif;font-style:normal;font-weight:700;font-size:13.5px;text-transform:none;padding:0 14px;min-height:44px;cursor:pointer;min-width:68px}
-.chip.paid{background:var(--accent);color:var(--on-accent)}
+.chip.paid{background:#2E8B57;color:#FFFFFF}
 .chip.owed{background:var(--raised);color:var(--ink);border:1.5px solid var(--line)}
 .empty{padding:6px 0 4px;color:var(--muted)}
-.pj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
 .pj label{display:block;font-weight:700;font-size:13.5px}
 .pj input{margin-top:6px}
 .pjout{display:flex;align-items:baseline;gap:12px;margin-top:16px;flex-wrap:wrap}
@@ -785,6 +785,7 @@ body.flyers-on #flyers{display:block}
 .factions .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .factions .btn{padding:10px 14px;font-size:15.5px}
 .flyer-workbench{display:grid;gap:28px}.flyer-controls,.flyer-output{min-width:0}
+@media(max-width:999px){.flyer-output{order:-1}#flyers{display:flex;flex-direction:column}#flyers>h2,#flyers>.lead{order:-2}#flyers>.flyer-workbench{order:-1}}
 @media(min-width:1000px){.flyer-workbench{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.flyer-output{position:sticky;top:90px}.flyer-output .fprev{margin-top:0}}
 
 details.help{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:inset 4px 0 0 var(--accent),var(--shadow-sm);padding:12px 16px 12px 20px;margin:16px 0 0;overflow:hidden}
@@ -1081,7 +1082,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
     <button type="button" class="btn block" id="parentsStart" onclick="hbCloseParents(false)">Build a free draft</button>
     <p class="parents-trust">First name &amp; town only · Your phone &amp; email stay private · You approve every booking</p>
     <p class="parents-note"><a class="link" href="/?account=1">Already started? Sign in to your parent account</a></p>
-    <p class="parents-note">Free for 14 days after the first publish. Then a parent picks a plan. You are never charged automatically.</p>
+    <p class="parents-note">Free for 14 days once you publish. After that, choose a one-time plan only if you want to keep it live — no automatic charges, ever.</p>
     <div class="parents-steps" role="group" aria-labelledby="parentsStepsTitle">
     <h2 id="parentsStepsTitle">Three steps</h2>
     <ol>
@@ -1196,7 +1197,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
       <h3 class="h3">More ways to earn</h3>
       <div class="moretiles" id="moreTiles"></div>
       <div id="otherBox" hidden style="margin-top:14px">
-        <label class="field" for="customJob"><span>What kind of work do you do?</span><input type="text" id="customJob" maxlength="50" autocomplete="off" placeholder="Like: Bike repair, trash bin cleaning, or baking"><small>This helps personalize your business name ideas and page.</small></label>
+        <label class="field" for="customJob"><span>What kind of work do you do?</span><input type="text" id="customJob" maxlength="50" autocomplete="off" placeholder="Like: Bike repair, trash bin cleaning, or baking"><small>We’ll tailor your name ideas and starter page to match.</small></label>
       </div>
       <button type="button" class="btn ghost block" id="myJobsBtn" hidden style="margin-top:16px">My jobs</button>
       <details class="help builder-tools"><summary>Saved work &amp; app settings</summary>
@@ -1225,7 +1226,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
       <label class="field" id="taglineField"><span>Your short slogan (optional)</span><input type="text" data-k="tagline" id="tagline" maxlength="120" autocomplete="off" aria-describedby="taglineHelp taglineWarn"><em class="svc-count" id="taglineCount"></em><small id="taglineHelp">This is what prints on your flyer.</small><small class="svc-warn" id="taglineWarn" role="status" hidden></small></label>
       <details class="fold" id="foldTags"><summary>Slogan ideas</summary><div class="fold-body"><div class="fold-tools"><button type="button" class="link" id="shuffleTags">Shuffle</button></div><div id="tagList"></div></div></details>
       <div class="story-wrap">
-        <label class="field" for="aboutCustom"><span>Your story (optional)</span><textarea data-k="aboutCustom" id="aboutCustom" rows="3" maxlength="220" placeholder="Leave blank for our starter story, or tell neighbors what you’re saving for and why you work hard."></textarea><small>Neighbors love knowing what you’re working toward! Never share your last name, school, age, or street address.</small></label>
+        <label class="field" for="aboutCustom"><span>Your story (optional)</span><textarea data-k="aboutCustom" id="aboutCustom" rows="3" maxlength="220" placeholder="Leave blank for our starter story, or tell neighbors what you’re saving for and why you work hard."></textarea><small>Tell neighbors what you’re saving for — people hire kids with a real goal. No last name, school, age, or street address.</small></label>
         <div class="story-chips" id="storyChips" aria-label="Story starter ideas"></div>
       </div>
     </section>
@@ -1241,7 +1242,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         <div class="lvl-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
         <p class="lvl-say" id="lvlSay" aria-live="polite"></p><p class="small2">This only updates the suggested numbers — any price you type yourself stays put. A parent should check the job size, time, supplies, and local prices.</p>
       </div>
-      <div class="callout" id="extrasTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><div id="extrasTipText">Price tip: agree on what the base job includes. Charge for an extra only when it adds work.</div></div>
+      <div class="callout" id="extrasTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><div id="extrasTipText">Price tip: spell out what’s included up front, and only charge extra when a job actually takes more work.</div></div>
       </details>
       <div id="petArtBox" hidden style="margin:0 0 16px">
         <label class="lvl-q" id="petArtLabel">Choose your pet pictures</label>
@@ -1250,7 +1251,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
       </div>
       <p class="small2" id="priceRepairNote" role="status" hidden></p>
       <div id="svcList"></div>
-      <p class="small2" id="svcCapNote" style="margin:0 0 16px">Use the arrows to change the order. Your website uses this order and can show a longer job description. Flyers print the short flyer name.</p>
+      <p class="small2" id="svcCapNote" style="margin:0 0 16px">Put your best-selling job at the top. Websites show full descriptions; flyers print the short name.</p>
       <div class="mbtns"><button type="button" class="btn" id="moreJobs">Add more jobs</button><button type="button" class="btn ghost" id="addSvc">Add your own</button></div>
       <div id="earnEst" class="earn-est" aria-live="polite" hidden></div>
       <div class="mf seasonbox" id="seasonBox" hidden style="margin-top:24px"><label>Snow service package (optional)</label><div class="chips" id="seasonChips"></div><div id="seasonField" hidden><label class="field"><span>Price for the whole winter ($)</span><input type="text" inputmode="decimal" id="seasonPrice" autocomplete="off"><small id="seasonHint"></small></label></div><small class="help2">This is what customers pay you for snow removal, separate from your Hustle Builder hosting plan.</small></div>
@@ -1303,7 +1304,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
 
     <section class="step" data-step="6">
       <h2>Show your work.</h2>
-      <p class="lead">No jobs yet? Tap “Next: Go live.” You can add photos and customer reviews later.</p>
+      <p class="lead">Just getting started? Skip this for now — add before-and-after shots after your first job.</p>
       <div class="callout">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
         <div>Show your finished work, such as a tidy yard, clean car, or pet-care setup. No people, faces, house numbers, street signs, or license plates. A parent and the customer should both say yes first. Any phone photo works — we automatically strip hidden location data from every upload.</div>
@@ -1313,7 +1314,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
       <p class="merr" id="proofErr" role="alert"></p>
       <button type="button" class="btn ghost" id="addProof">Add a job</button>
       <h3 class="h3">What neighbors say</h3>
-      <p class="lead" style="margin-bottom:14px">Only add a review if the customer said you can share it. First names only.</p>
+      <p class="lead" style="margin-bottom:14px">Ask happy customers if you can quote them here — first names only.</p>
       <div id="revList"></div>
       <button type="button" class="btn ghost" id="addRev">Add a review</button>
     </section>
@@ -1333,7 +1334,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
           <div id="acctCodeBox" hidden>
             <label class="field" for="acctCode"><span>Code from the email</span><input type="text" id="acctCode" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" maxlength="8"></label>
             <button type="button" class="btn block" id="acctVerify">Sign in</button>
-            <p class="small2">Or tap <b>Sign in on this device</b> in the email. That button signs in whichever phone or computer you open the email on.</p>
+            <p class="small2">Or tap <b>Sign in on this device</b> in the email to log in directly from that phone or computer.</p>
           </div>
           <p class="small2">Tip: <b>hustlebuilder.org/account</b> always brings you back here. Signing in on a new phone keeps your other devices signed in.</p>
         </div>
@@ -1423,7 +1424,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         </div>
         <div id="calBox" hidden>
           <h3 class="h3" id="calHeading">Family calendar</h3>
-          <p class="lead" id="calLead" style="margin-bottom:8px">Subscribe once. New and confirmed bookings show up on their own.</p>
+          <p class="lead" id="calLead" style="margin-bottom:8px">Subscribe once and every booking drops straight onto your family calendar.</p>
           <p class="small2">The same links are in the email that says your page is live, and in each booking email.</p>
           <p class="small2" id="calLink"></p>
           <div class="mbtns">
@@ -1489,7 +1490,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
       <p class="small2" style="margin-top:28px">Backup, if Publish is not available.</p>
       <p class="small2"><button type="button" class="link" id="download" disabled>Download my site</button> · <button type="button" class="link" id="openSite" disabled>Open the file</button></p>
       <p class="status" id="dlStatus" role="status"></p>
-      <p class="small2" id="openSiteHelp">Downloaded files are backup previews. Use your published link to receive booking requests.</p>
+      <p class="small2" id="openSiteHelp">Downloads are offline backups — share your live link so neighbors can actually book you.</p>
       </details>
     </section>
   </main>
@@ -1590,10 +1591,10 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
 </div>
 <div class="intro" id="intro" hidden>
   <div class="intro-card" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introSubtitle" tabindex="-1">
-    <div class="intro-heading"><p class="intro-eyebrow">A small idea. Your own business.</p><button type="button" class="intro-close" id="introSkip" aria-label="Close examples">×</button></div>
+    <div class="intro-heading"><p class="intro-eyebrow">Real work. Your own money.</p><button type="button" class="intro-close" id="introSkip" aria-label="Close examples">×</button></div>
     <h2 id="introTitle">Make it. Share it. Earn it.</h2>
     <p class="intro-parent"><a class="link" href="/?account=1">Parent? Sign in to your account</a></p>
-    <p id="introSubtitle">Here’s what you could make for your neighborhood. Start with a job you know how to do.</p>
+    <p id="introSubtitle">Build a real neighborhood business in 10 minutes — start with a job you already know how to do.</p>
     <div class="example-tabs" role="tablist" aria-label="Business examples">
       <button type="button" role="tab" id="exampleTab0" aria-controls="examplePanel0" aria-selected="true" tabindex="0">1 · Website</button>
       <button type="button" role="tab" id="exampleTab1" aria-controls="examplePanel1" aria-selected="false" tabindex="-1">2 · Flyer</button>
@@ -2907,7 +2908,11 @@ ${(th==="neighbor"||(th==="hustle"&&c.type==="pet"))?`
 .hero,.hero.pethead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:36px;max-width:1280px;margin:0 auto;padding:40px 28px;min-height:520px}
 .hero img.scene,.hero.pethead .scene{grid-area:auto;grid-column:2;grid-row:1;position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:18px;z-index:0}
 .hero .hero-in,.hero.pethead .hero-in{grid-area:auto;grid-column:1;grid-row:1;padding:0;margin:0;max-width:none;width:100%}
+.hero.pethead .cta{display:block;margin-top:24px}
+.hero.pethead .meta{display:flex}
+.petbar{display:none}
 }`:""}
+@media(max-width:759px){.hero h1{font-size:min(56px,11vw)!important}}
 @media(max-width:360px){
 section{padding-left:16px;padding-right:16px}section h2{font-size:36px}
 .panel{padding:20px 14px}.cal-head{gap:6px}.cal-head strong{font-size:21px;text-align:center}
@@ -2923,11 +2928,11 @@ section{padding-left:16px;padding-right:16px}section h2{font-size:36px}
   <div class="hero-in">
     <h1 style="font-size:min(${heroFitPx(c.biz,346)}px,11vw)">${esc(c.biz)}</h1>
     <p class="tag">${esc(c.tagline)}</p>
-    ${c.type==="pet"?"":`<div class="cta"><a class="btn" id="heroCta" href="#book">Request a job</a></div>`}
-    <p class="meta">${c.town?`<span>${pin}Serving ${esc(c.town)}</span>`:""}${(()=>{const nums=(c.services||[]).map(s=>priceNum(s&&s.p)).filter(n=>n&&n>0);return nums.length?`<span>Rates from $${Math.min(...nums)}</span>`:"";})()}<span>${shield}Parent-backed. Every job confirmed.</span></p>
+    ${c.type==="pet"?`<div class="cta"><a class="btn" id="heroCta" href="#book">Request a job</a></div>`:`<div class="cta"><a class="btn" id="heroCta" href="#book">Request a job</a></div>`}
+    <p class="meta">${c.town?`<span>${pin}Serving ${esc(c.town)}</span>`:""}${(()=>{const first=(c.services||[]).find(s=>priceNum(s&&s.p)>0);const p=first?priceNum(first.p):0;return p?`<span>From $${p}</span>`:"";})()}<span>${shield}Parent-backed. Every job confirmed.</span></p>
   </div>
 </header>
-${c.type==="pet"?`<div class="petbar"><a class="btn" id="heroCta" href="#book">Request a job</a><p class="meta">${c.town?`<span>${pin}Serving ${esc(c.town)}</span>`:""}${(()=>{const nums=(c.services||[]).map(s=>priceNum(s&&s.p)).filter(n=>n&&n>0);return nums.length?`<span>Rates from $${Math.min(...nums)}</span>`:"";})()}<span>${shield}Parent-backed. Every job confirmed.</span></p></div>`:""}
+${c.type==="pet"?`<div class="petbar"><a class="btn" id="heroCtaMobile" href="#book">Request a job</a><p class="meta">${c.town?`<span>${pin}Serving ${esc(c.town)}</span>`:""}${(()=>{const first=(c.services||[]).find(s=>priceNum(s&&s.p)>0);const p=first?priceNum(first.p):0;return p?`<span>From $${p}</span>`:"";})()}<span>${shield}Parent-backed. Every job confirmed.</span></p></div>`:""}
 <div class="hazard"></div>
 
 <section id="standard">
@@ -2959,6 +2964,7 @@ ${promiseHTML}
 
 <section id="book">
   <h2>Request a job</h2>
+  <p class="small" style="margin:0 0 14px"><b>1.</b> Pick a day &nbsp;→&nbsp; <b>2.</b> Parent confirms by text or email &nbsp;→&nbsp; <b>3.</b> Pay after the job is done.</p>
   <div class="panel">
     <div class="q"><b>1</b><span>Pick a day</span></div>
     <p class="small" style="margin:0 0 14px">${schedText?"I’m free: "+esc(schedText)+" ":(workDays?"I work "+esc(workDays)+". ":"")}${c.hours?esc(c.hours):""}</p>
@@ -3417,7 +3423,7 @@ function resolve(preview, opt){
   const target=typeInfo(S.type).target;
   const parentLine=`${parentName?parentName+", my parent, ":"A parent "}confirms every booking.`;
   const customAbout=String(S.aboutCustom||"").replace(/\s+/g," ").trim().slice(0,220);
-  const about=customAbout?(customAbout+(/[.!?]$/.test(customAbout)?" ":". ")+parentLine):`I’m ${first||"Taylor"}. I started ${biz} because I’d rather earn it than ask for it. I show up when I say I will, I do the job right, and I check that you are happy with the work. ${parentLine}`;
+  const about=customAbout?(customAbout+(/[.!?]$/.test(customAbout)?" ":". ")+parentLine):`I’m ${first||"Taylor"}. I started ${biz} because I’d rather earn it than ask for it. I show up on time, do the job right, and make sure you’re happy with it before I leave. ${parentLine}`;
   return {type:S.type,look:S.look==="day"?"day":"night",theme:siteTheme(S.theme),sky:skyMood(),art:artStyle(),font:S.siteFont||"",pets:petList(),snowTrigger:S.snowTrigger||"2",inboxUrl:(typeof inboxValid==="function"&&inboxValid(S.inboxUrl))?String(S.inboxUrl).trim():"",inboxKey:S.inboxKey||"",publicUrl:normUrl(S.siteUrl)||"",parent2:(S.parent2||"").trim(),phone2Digits:(S.showPhone?String(S.phone2||"").replace(/\D/g,""):""),email2:(S.email2||"").trim(),seasonOn:!!S.seasonOn&&S.type!=="lawn",seasonPrice:cleanPrice(S.seasonPrice),promise:(S.promise||"").trim(),first,town,biz,tagline,parentName,phone,phoneDigits:(S.showPhone?phoneDigits:""),showPhone:!!S.showPhone,email,venmo,about,
     services:S.services.filter(s=>s.n.trim()&&s.on!==false).map(s=>{const row={n:cleanLine(s.n),p:cleanPrice(s.p)};const d=cleanLine(s.d).slice(0,JOB_DESC_LIMIT);if(d)row.d=d;return row;}),palette:S.palette,days:S.sched.map(x=>!!x.on),sched:S.sched.map(x=>({on:!!x.on,from:x.from,to:x.to})),hours:S.hours.trim(),
     proof:S.proof.filter(p=>p.a&&p.b).map(p=>({a:p.a,b:p.b,cap:p.cap||""})),reviews:S.reviews.filter(r=>r.n&&r.n.trim()&&r.q&&r.q.trim()).map(r=>({...r,n:r.n.trim().slice(0,40)})),publish:opt.publish||null};
@@ -4658,7 +4664,7 @@ function moneyJarsHTML(profit){
     return `<div class="${cls}"><span>${esc(j.name)} (${j.pct}%)</span><div class="jar-bar" aria-hidden="true"><i style="width:${Math.max(6,Number(j.pct)||0)}%"></i></div><b>${money(j.amt)}</b></div>`;
   }).join("");
   return `<details class="jars-wrap" open><summary>Money jar split · ${esc(split.preset.label)}</summary>
-    <p class="small2" style="margin:8px 0 6px">${split.base>0?"Idea for how to split your "+money(split.base)+" profit into 4 jars.":"Log your first paid job to see how your profit splits into 4 jars (Save, Spend, Reinvest, Give)."}</p>
+    <p class="small2" style="margin:8px 0 6px">${split.base>0?"How your "+money(split.base)+" profit splits across your 4 jars:":"Log your first paid job to see how your profit splits into 4 jars (Save, Spend, Reinvest, Give)."}</p>
     <div class="chips" style="margin:6px 0 8px">${chips}</div>
     <div class="jar-grid">${grid}</div>
   </details>`;
@@ -4755,19 +4761,19 @@ function renderBoss(){
 
   <div class="bcard">
     <h3>Business playbook &amp; scripts</h3>
-    <p class="sub">Word-for-word scripts for door-knocking, parent group posts, weather check-ins, and tricky customer questions — ready to copy.</p>
+    <p class="sub">Ready-to-use scripts for knocking on doors, neighborhood posts, storm check-ins, and price pushback.</p>
     <button type="button" class="btn ghost block" data-act="playbook">Open scripts &amp; pitch guide</button>
   </div>
 
   <div class="bcard">
     <h3>Jobs</h3>
-    ${jobRows||`<p class="empty">No completed jobs recorded yet. Use Log a job after you finish work.</p>`}
+    ${jobRows||`<p class="empty">No jobs logged yet — finish your first job and tap Log a job to start stacking profit.</p>`}
     ${jobsSorted.length>8?`<button type="button" class="link" data-act="more">${showAll?"Show fewer":"Show all "+jobsSorted.length+" jobs"}</button>`:""}
   </div>
 
   <div class="bcard">
     <h3>Costs</h3>
-    ${costRows||`<p class="empty">Record supplies, travel, and other business expenses to track what you keep.</p>`}
+    ${costRows||`<p class="empty">Log gas, ice melt, bags, or gear here so you know what you actually keep.</p>`}
     ${costsSorted.length>5?`<button type="button" class="link" data-act="moreCosts">${showAllCosts?"Show fewer":"Show all "+costsSorted.length+" costs"}</button>`:""}
   </div>
 
@@ -5259,7 +5265,7 @@ function playbookScripts(){
 function openPlaybook(){
   const cards=playbookScripts();
   openModal(`<h3>Business playbook &amp; scripts</h3>
-    <p class="small2" style="margin:0 0 10px">Personalized for <b>${esc(resolve(true).biz)}</b>. Tap Copy on any script to use it right away.</p>
+    <p class="small2" style="margin:0 0 10px">Written for <b>${esc(resolve(true).biz)}</b> — tap Copy and make it yours.</p>
     ${cards.map((card,i)=>`<div class="pb-card"><h4>${esc(card.title)}</h4><p class="pb-script">${esc(card.script)}</p><button type="button" class="btn ghost" data-pb-copy="${i}">Copy script</button><p class="pb-tip">${esc(card.tip)}</p></div>`).join("")}
     <div class="mfoot"><div class="mbtns"><button type="button" class="btn" id="pb-done">Done</button></div></div>`);
   mbody.querySelectorAll("[data-pb-copy]").forEach(btn=>{
@@ -8574,7 +8580,7 @@ function showOffline(on){const note=$("#offlineNote"); if(note)note.hidden=!on;}
 window.addEventListener("offline", ()=>showOffline(true));
 window.addEventListener("online", ()=>{showOffline(false); scheduleDraft();});
 if(typeof navigator!=="undefined"&&navigator.onLine===false)showOffline(true);
-if(typeof navigator!=="undefined"&&navigator.serviceWorker)window.addEventListener("load", ()=>{navigator.serviceWorker.register("/sw.js").catch(function(){});});
+if(typeof navigator!=="undefined"&&navigator.serviceWorker)window.addEventListener("load", ()=>{setTimeout(()=>{navigator.serviceWorker.register("/sw.js").catch(function(){});},1800);});
 /* Which saved version of each build this device last loaded or saved.
    The server refuses a save based on an older version than its own, so a
    kid's tablet and a parent's phone editing the same kid never silently
