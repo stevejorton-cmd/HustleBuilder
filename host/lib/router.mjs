@@ -163,7 +163,7 @@ function json(status, body, extra = {}) {
 // and admin pages carry buttons), and never leaks its own address — several
 // of those addresses are private links — to a site the visitor clicks out to.
 function html(status, markup) {
-  return { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store", "x-frame-options": "DENY", "referrer-policy": "no-referrer" }, body: markup };
+  return { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }, body: markup };
 }
 
 // One look for the small pages the host writes itself (taking a break, cancel
@@ -4836,6 +4836,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     const meta = await readJson("pages/" + slug + ".json");
     if (!meta || meta.accountId !== account.id) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
     if (meta.status === "down") return withCors(json(403, { ok: false, error: "down", message: "This page was taken down." }), req.headers && req.headers.origin);
+    if (await countKey(counterKey("kidlink", account.id), 25)) return withCors(json(429, { ok: false, error: "limit", message: "Too many edit links created today. Try again tomorrow." }), req.headers && req.headers.origin);
     const s = await store();
     if (meta.kidEdit && meta.kidEdit.hash) await s.del("kidedit/" + meta.kidEdit.hash + ".json");
     const token = randomBytes(16).toString("hex");
@@ -4899,6 +4900,9 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     const ses = await kidEditSessionFromRequest(req);
     if (!ses) return withCors(json(401, { ok: false, error: "auth", message: "This edit link is no longer active. Ask your parent for a new link." }), req.headers && req.headers.origin);
     const { account, meta, slug } = ses;
+    if (await countKey(counterKey("kidsave", slug, new Date().toISOString().slice(0, 13)), 120)) {
+      return withCors(json(429, { ok: false, error: "limit", message: "Too many saves right now. Wait a few minutes and try again." }), req.headers && req.headers.origin);
+    }
     if (!body.draft || typeof body.draft !== "object" || Array.isArray(body.draft)) {
       return withCors(json(400, { ok: false, error: "draft" }), req.headers && req.headers.origin);
     }
@@ -5077,6 +5081,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
         return withCors(json(200, { ok: true, code: linked.code, slug, recovered: false, updatedAt: linkedRec.updatedAt || "" }), req.headers && req.headers.origin);
       }
     }
+    if (await countKey(counterKey("recover", account.id), 20)) return withCors(json(429, { ok: false, error: "limit", message: "Too many recovery attempts today. Try again tomorrow." }), req.headers && req.headers.origin);
     const rawHtml = (await (await store()).get("pages/" + slug + ".html")) || "";
     const rebuilt = reconstructDraftFromPage(rawHtml, meta, slug, origin, account.venmo || "");
     let packed = clipDraft(rebuilt);
