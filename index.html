@@ -1100,7 +1100,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         <span class="parents-example-url" id="parentsExampleUrl">hustlebuilder.org/taylor</span>
       </div>
       <div class="parents-example-hero">
-        <img class="parents-example-photo" src="/assets/v5/prep.jpg" alt="Yard cleanup bags, leaf rake, and work gloves in a neighborhood yard" width="1280" height="720">
+        <img class="parents-example-photo" data-src="/assets/v5/prep.jpg" alt="Yard cleanup bags, leaf rake, and work gloves in a neighborhood yard" width="1280" height="720">
       </div>
       <div class="parents-example-body">
         <b id="parentsExampleName">Taylor's Yard Cleanup</b>
@@ -3060,7 +3060,7 @@ const PRESETS={
   help:[["Playtime helper, 1 hour",[10,11,12,14,15]],["Tidy toys",[6,7,7,8,9]],["Snack helper",[5,6,6,7,7]],["Reading together",[8,9,10,11,12]],["Set the table",[4,4,5,5,6]],["Bring in the mail",[3,3,4,4,4]]],
   tutor:[["Reading together, 30 minutes",[10,11,12,14,15]],["Homework helper, 30 minutes",[12,13,15,16,18]],["Practice spelling",[8,9,10,11,12]],["Read a chapter",[8,9,10,11,12]],["Flash cards",[6,7,7,8,9]]],
   sit:[["Babysitting, 1 hour",[10,11,12,14,15]],["Babysitting, 2 hours",[18,20,22,26,28]],["Playtime and stories, 1 hour",[8,9,10,11,12]],["Snack time help",[5,6,6,7,7]],["Bedtime routine help",[8,9,10,11,12]]],
-  prep:[["Leaf raking",[12,13,15,16,18]],["Dead flower/plant removal",[12,13,15,17,18]],["Yard cleanup, small",[15,17,18,21,22]],["Yard cleanup, medium",[25,28,30,35,38]],["Yard cleanup, large",[40,44,48,56,60]],["Leaf raking, whole yard",[15,17,19,20,22]],["Shovel walks and driveway",[15,17,19,21,22]]],
+  prep:[["Leaf raking",[12,13,15,16,18]],["Dead plant removal",[12,13,15,17,18]],["Yard cleanup, small",[15,17,18,21,22]],["Yard cleanup, medium",[25,28,30,35,38]],["Yard cleanup, large",[40,44,48,56,60]],["Leaf raking, whole yard",[15,17,19,20,22]],["Shovel walks and driveway",[15,17,19,21,22]]],
   other:[["My service",[10,11,12,14,15]]]
 };
 PRESETS.both=PRESETS.lawn.concat(PRESETS.snow).filter((row,i,all)=>all.findIndex(x=>x[0].toLowerCase()===row[0].toLowerCase())===i);
@@ -3084,7 +3084,7 @@ function starterServices(picked, level){
     const snowSeason=(typeof snowSeasonNow==="function")?snowSeasonNow():!!(globalThis.HB_SEASON_FILE&&(globalThis.HB_SEASON_FILE.SEASON==="snow"||globalThis.HB_SEASON_FILE.SEASON==="winter"));
     (PRESETS[id]||PRESETS.other).forEach(row=>{
       const key=String(row[0]).toLowerCase();
-      if(id==="prep"&&!snowSeason&&key!=="leaf raking"&&key!=="dead flower/plant removal")return;
+      if(id==="prep"&&!snowSeason&&key!=="leaf raking"&&key!=="dead plant removal")return;
       if(seen[key])return;
       seen[key]=1;
       const price=Array.isArray(row[1])?row[1][Math.min(L,row[1].length)-1]:row[1];
@@ -3626,6 +3626,7 @@ function renderPetTips(){
   if(status)status.textContent=picked.map(k=>PET_CHOICE_LABELS[k]).join(", ")+" show on your page, your flyers, and the picture people see when you share the link.";
 }
 function renderPetChoices(focusKind, focusGroup){
+  if(typeof window!=="undefined"&&window.hbBootBuilderArt&&!window.hbBootBuilderArt._done)return;
   const gallery=$("#petGallery");
   if(gallery)fillPetChoices(gallery);
   const box=$("#petArtBox"), picks=$("#petArt");
@@ -4187,7 +4188,7 @@ const JOBS=[
  {g:"Car jobs",t:"wash",items:[["Wash the outside",[8,9,10,11,12]],["Wash and vacuum",[12,13,15,16,18]],["Rims and windows",[6,7,7,8,9]],["Dry and shine",[5,6,6,7,7]],["Vacuum the inside",[6,7,7,8,9]],["Wash the car",[6,7,7,8,9]]]},
  {g:"Reading jobs",t:"tutor",items:[["Reading together, 30 minutes",[8,9,10,11,12]],["Homework helper, 30 minutes",[10,11,12,14,15]],["Practice spelling",[6,7,7,8,9]],["Read a chapter",[6,7,7,8,9]],["Flash cards",[5,6,6,7,7]]]},
  {g:"Babysitting jobs",t:"sit",items:[["Babysitting, 1 hour",[10,11,12,14,15]],["Babysitting, 2 hours",[18,20,22,26,28]],["Babysitting help, 1 hour",[10,11,12,14,15]],["Playtime and stories, 1 hour",[8,9,10,11,12]],["Snack time help",[5,6,6,7,7]],["Bedtime routine help",[8,9,10,11,12]]]},
- {g:"Winter prep jobs",t:"prep",items:[["Leaf raking",[12,13,15,16,18]],["Dead flower/plant removal",[12,13,15,17,18]],["Yard cleanup, small",[15,17,18,21,22]],["Yard cleanup, medium",[25,28,30,35,38]],["Yard cleanup, large",[40,44,48,56,60]],["Leaf raking, whole yard",[15,17,19,20,22]],["Clear dead plants",[12,13,15,17,18]],["Shovel walks and driveway",[15,17,19,21,22]]]},
+ {g:"Winter prep jobs",t:"prep",items:[["Leaf raking",[12,13,15,16,18]],["Dead plant removal",[12,13,15,17,18]],["Yard cleanup, small",[15,17,18,21,22]],["Yard cleanup, medium",[25,28,30,35,38]],["Yard cleanup, large",[40,44,48,56,60]],["Leaf raking, whole yard",[15,17,19,20,22]],["Clear dead plants",[12,13,15,17,18]],["Shovel walks and driveway",[15,17,19,21,22]]]},
  {g:"Helpful extras",t:"any",items:[["Trash cans to the curb and back (per week)",[2,2,2,3,3]],["Bring in mail and packages (per day)",[2,2,2,3,3]],["Playtime helper, 1 hour",[8,9,10,11,12]],["Tidy toys",[5,6,6,7,7]]]},
  {g:"Fall and winter jobs",t:"seasonal",items:[["Snow shoveling, about 45 minutes",[12,13,15,16,18]],["Leaf raking",[12,13,15,16,18]],["Yard and leaf cleanup",[15,17,19,20,22]],["De-ice and salt the walks",[4,4,5,5,6]],["Holiday light help, 1 hour",[10,11,12,14,15]],["Gift wrapping, 30 minutes",[8,9,10,11,12]],["Pet sitting over the holidays",[10,11,12,14,15]],["Stack firewood",[8,9,10,11,12]],["Brush snow off the car",[4,4,5,5,6]],["Indoor tutoring, 30 minutes",[12,13,15,16,18]],["Babysitting help, 1 hour",[10,11,12,14,15]]]}];
 /* leftover sections stay in this order after the ones the kid picked */

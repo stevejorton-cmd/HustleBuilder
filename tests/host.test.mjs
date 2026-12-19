@@ -2218,7 +2218,7 @@ test("each business type preloads starter jobs", async () => {
   assert.ok(lawn.includes("Mow a small yard"));
   assert.ok(lawn.includes("Weeding"));
   const prep = starterServices("prep", 1);
-  assert.equal(prep.map((job) => job.n).join(" | "), "Leaf raking | Dead flower/plant removal");
+  assert.equal(prep.map((job) => job.n).join(" | "), "Leaf raking | Dead plant removal");
   assert.equal(prep[0].p, "12");
   assert.equal(prep[1].p, "12");
   assert.equal(prep.some((job) => /gutter|ladder|hedge|faucet|hose/i.test(job.n)), false);

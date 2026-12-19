@@ -155,7 +155,7 @@ test("fall wording keeps snow strings for snow mode and hides the shovel starter
   };
   const fallJobs = run("fall");
   const snowJobs = run("snow");
-  assert.equal(fallJobs.map((job) => job.n).join(" | "), "Leaf raking | Dead flower/plant removal");
+  assert.equal(fallJobs.map((job) => job.n).join(" | "), "Leaf raking | Dead plant removal");
   assert.equal(fallJobs[0].p, "12");
   assert.equal(fallJobs[1].p, "12");
   assert.equal(fallJobs.some((job) => /hedge|faucet|hose|gutter|ladder|shovel/i.test(job.n)), false);

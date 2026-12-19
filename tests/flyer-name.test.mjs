@@ -55,7 +55,7 @@ test("suggestion trims a long starter at a natural break", () => {
   assert.equal(api.suggestFlyerName("Fresh water and food bowls", limitFits), "Fresh water and food");
   assert.equal(api.suggestFlyerName("Playtime and stories, 1 hour", limitFits), "Playtime and stories");
   assert.equal(api.suggestFlyerName("Homework helper, 30 minutes", limitFits), "Homework helper");
-  assert.ok(api.suggestFlyerName("Dead flower/plant removal", limitFits).length <= api.FLYER_NAME_LIMIT);
+  assert.ok(api.suggestFlyerName("Dead plant removal", limitFits).length <= api.FLYER_NAME_LIMIT);
 });
 
 test("flyers share one job cap and no longer cut rate lines with an ellipsis", () => {
