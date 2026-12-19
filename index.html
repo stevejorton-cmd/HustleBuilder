@@ -3610,10 +3610,10 @@ function togglePetChoice(kind, group){
   S.pets=result.pets;
   S.petsTouched=true;
   if(S.type==="pet"&&!S.svcEdited){
-    const hasDog=result.pets.indexOf("dog")>=0;
+    const hasDog=!!result.pets.dog;
     const L=Math.max(1,Math.min(5,S.lvlApplied|0||1));
     if(!hasDog){
-      const hasCat=result.pets.indexOf("cat")>=0;
+      const hasCat=!!result.pets.cat;
       const nonDog=[
         ["Pet feeding drop-in",[6,7,7,8,9]],
         ["Pet sitting visit",[8,9,10,11,12]],
