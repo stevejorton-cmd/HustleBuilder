@@ -4,7 +4,7 @@ The repository already enforces:
 - `robots.txt` blocking 21 AI/scraper crawlers + `/api/` and `/admin`
 - `X-Robots-Tag: noai, noimageai` in `vercel.json`
 - Server-side `genSite()` in `host/lib/site-gen.mjs` (never served statically)
-- App-level rate limits (`/api/preview` 60/min/IP, `/api/slug` 30/min/IP, `/api/card/*` & `/api/qr/*` 40/min/IP, `/api/site/*` 90/min/IP, `/api/render-site` 40/hr/account, plus existing auth/book/report/kid-edit limits)
+- App-level rate limits (`/api/preview` 180/min/IP, `/api/slug` 30/min/IP, `/api/card/*` & `/api/qr/*` 40/min/IP, `/api/site/*` 90/min/IP, `/api/render-site` 40/hr/account, plus existing auth/book/report/kid-edit limits)
 
 Edge WAF rules stop abusive scrapers *before* hitting serverless functions (and Vercel does not bill for WAF-blocked traffic).
 
@@ -24,7 +24,7 @@ vercel firewall managed-rulesets update ai-bots --group ai-crawlers --action log
 # 3. Rate limit rules (stage in log mode first; per-region counters)
 vercel firewall rules add "Rate limit preview" \
   --condition '{"type":"path","op":"eq","value":"/api/preview"}' \
-  --action rate_limit --rate-limit-window 60 --rate-limit-requests 60 \
+  --action rate_limit --rate-limit-window 60 --rate-limit-requests 180 \
   --rate-limit-keys ip --rate-limit-action log --yes
 
 vercel firewall rules add "Rate limit slug lookups" \

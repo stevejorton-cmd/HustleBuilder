@@ -69,7 +69,7 @@ try{
         });
         const site=await f.evaluate(()=>({theme:document.documentElement.dataset.theme,bg:getComputedStyle(document.body).backgroundColor,accent:getComputedStyle(document.getElementById('heroCta')).backgroundColor,pet:document.querySelector('.petbar')?getComputedStyle(document.querySelector('.petbar')).backgroundColor:null,booking:!!document.querySelector('#cal')&&!!document.querySelector('#svc')}));
         assert.equal(shell.theme,theme);assert.equal(shell.selected,theme);assert.equal(shell.stored.theme,theme);assert.equal(shell.stored.type,type);
-        assert.equal(shell.bg,schemes[theme].bg);assert.equal(shell.accent,schemes[theme].accent);assert.ok(shell.overflow<=2,'builder overflow '+JSON.stringify({theme,type,width,overflow:shell.overflow,offenders:shell.offenders}));
+        assert.equal(shell.bg,schemes[theme].bg);assert.equal(shell.accent,'rgb(217, 75, 61)');assert.ok(shell.overflow<=2,'builder overflow '+JSON.stringify({theme,type,width,overflow:shell.overflow,offenders:shell.offenders}));
         assert.equal(site.theme,theme);assert.equal(site.bg,schemes[theme].bg);assert.equal(site.accent,schemes[theme].accent);assert.ok(site.booking);
         if(type==='pet')assert.equal(site.pet,schemes[theme].bg);
         await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
@@ -85,7 +85,8 @@ try{
   pass('Neighbor selection and colors survive reload');
   await p.select('#stepJump','5');await click(p,'[data-step="5"] details.help > summary');
   await click(p,'#rigs button:nth-child(9)');
-  assert.equal(await p.$eval('#next',el=>getComputedStyle(el).backgroundColor),'rgb(20, 184, 166)');
+  assert.equal(await p.$eval('#next',el=>getComputedStyle(el).backgroundColor),'rgb(217, 75, 61)');
+  await p.waitForFunction(()=>document.getElementById('frame').srcdoc.includes('--accent:#14B8A6'));
   await click(p,'#themes [data-brand-style="hustle"]');
   await p.select('#stepJump','0');await click(p,'.tile[data-type="pet"]');await preview(p,'hustle');
   assert.equal(await p.$eval('#next',el=>getComputedStyle(el).backgroundColor),schemes.hustle.accent);

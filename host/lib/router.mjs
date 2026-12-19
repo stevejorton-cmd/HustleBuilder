@@ -3689,7 +3689,7 @@ async function routeRequest(req) {
   }
 
   if (method === "POST" && route === "preview") {
-    if (!allowBurst("preview", clientIp(req), 60)) return rateLimitedResp(req.headers && req.headers.origin, "Preview is refreshing too fast. Pause for a moment.");
+    if (!allowBurst("preview", clientIp(req), 180)) return rateLimitedResp(req.headers && req.headers.origin, "Preview is refreshing too fast. Pause for a moment.");
     if (!body || !body.cfg || typeof body.cfg !== "object" || Array.isArray(body.cfg)) {
       return withCors(json(400, { ok: false, error: "cfg" }), req.headers && req.headers.origin);
     }
