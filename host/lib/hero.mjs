@@ -39,7 +39,7 @@ const PET_HERO_FILE = {
   both: "pet-hero-both.webp"
 };
 const PET_HERO_ALT = {
-  dog: "A golden retriever sitting beside a walking leash and water bowl in a garden",
+  dog: "A friendly golden retriever sitting in a fenced backyard beside a walking leash",
   cat: "An orange tabby kitten sitting beside a water bowl in a garden",
   fish: "A goldfish in a glass bowl on a wooden windowsill at sunset",
   bird: "A green parakeet perched on a branch in warm evening light",

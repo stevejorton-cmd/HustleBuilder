@@ -2072,7 +2072,7 @@ test("pet words and a pet booking stay allowed, and the key note stays with the 
   assert.equal(preview.body.ok, true);
   const shared = await call("GET", "/api/site/sam-pets");
   assert.match(shared.body, /property="og:image" content="http:\/\/sites\.test\/assets\/pets\/pet-og\.jpg"/);
-  assert.match(src, /assets\/refresh\/pet\.webp/);
+  assert.match(src, /assets\/v5\/pet\.jpg/);
   assert.match(src, /pet-dog\.webp/);
   assert.equal(src.includes("function petAnimal"), false);
 });

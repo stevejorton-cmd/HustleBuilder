@@ -28,16 +28,16 @@ test("a cat-only page uses the cat hero and a dog-and-cat page shows both", () =
   const cat = genSite(demoCfg({ type: "pet", pets: ["cat"], first: "Becca", biz: "Becca's Pet Care" }));
   assert.match(cat, /assets\/pets\/pet-hero-cat\.webp/);
   assert.equal(cat.includes("pet-hero-both.webp"), false);
-  assert.equal(cat.includes("assets/refresh/pet.webp"), false);
+  assert.equal(cat.includes("assets/v5/pet.jpg"), false);
   const both = genSite(demoCfg({ type: "pet", pets: ["dog", "cat"], first: "Becca", biz: "Becca's Pet Care" }));
   assert.match(both, /assets\/pets\/pet-hero-both\.webp/);
   const dog = genSite(demoCfg({ type: "pet", pets: ["dog"], first: "Nathanael", biz: "Nathanael's Animal Care" }));
-  assert.match(dog, /assets\/refresh\/pet\.webp/);
+  assert.match(dog, /assets\/v5\/pet\.jpg/);
   const mix = genSite(demoCfg({ type: "pet", pets: ["bird", "small"], first: "Casey", biz: "Casey Pets" }));
   assert.match(mix, /class="scene pthero pthero-set"/);
   assert.match(mix, /pet-bird\.webp/);
   assert.match(mix, /pet-small\.webp/);
-  assert.equal(mix.includes("assets/refresh/pet.webp"), false);
+  assert.equal(mix.includes("assets/v5/pet.jpg"), false);
 });
 
 test("calendar names stay distinct and the unnamed feed keeps its old name", () => {
