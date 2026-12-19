@@ -17,7 +17,7 @@ test('closing the dialog restores background interaction and focus, even if pers
 
 test('sample QR is repainted when its generator loads and the flyer is also a direct demo link',()=>{
  assert.match(src, /window\.hbPrintLibsReady=drawExamples/);
- assert.match(src, /onload="loadAllFonts\(\);if\(window\.hbPrintLibsReady\)window\.hbPrintLibsReady\(\)"/);
+ assert.match(src, /if\(typeof loadAllFonts==="function"\)loadAllFonts\(\);if\(window\.hbPrintLibsReady\)window\.hbPrintLibsReady\(\)/);
  assert.match(src, /href="\/taylor-demo"[^>]*aria-label="Open Taylor’s example website"/);
  assert.doesNotMatch(part('function drawExamples(){','function openIntro(){'),/https:\/\/example\.com|SAMPLE · YOUR WEBSITE LINK/);
 });
