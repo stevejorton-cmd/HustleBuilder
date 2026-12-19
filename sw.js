@@ -82,11 +82,8 @@ function usableImage(res) {
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then(async (cache) => {
     await cache.addAll(SHELL);
-    // An unavailable optional photo must not prevent the app from updating.
-    await Promise.allSettled(ARTWORK.map(async (path) => {
-      const res = await fetch(new Request(path, { cache: "reload" }));
-      if (usableImage(res)) await cache.put(path, res);
-    }));
+    // Artwork is cached lazily on first fetch below so cold /parents visits
+    // do not download ~3 MB of unused images in the background.
   }));
   self.skipWaiting();
 });

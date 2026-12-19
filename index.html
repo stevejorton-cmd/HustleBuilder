@@ -1812,6 +1812,20 @@ function siteMain(){
   var now=new Date();
   var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   var earliest=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);
+  if(C&&Array.isArray(C.days)){
+    for(var oi=0;oi<30;oi++){
+      var od=new Date(earliest.getFullYear(),earliest.getMonth(),earliest.getDate()+oi);
+      if(C.days[od.getDay()]){
+        var oLabel="Next open: "+FULL[od.getDay()].slice(0,3)+", "+MONTHS[od.getMonth()].slice(0,3)+" "+od.getDate();
+        document.querySelectorAll(".meta").forEach(function(m){
+          if(m.querySelector(".hb-next-open"))return;
+          var sp=document.createElement("span");sp.className="hb-next-open";sp.textContent=oLabel;
+          m.appendChild(sp);
+        });
+        break;
+      }
+    }
+  }
   var latest=new Date(today.getFullYear(),today.getMonth(),today.getDate()+120);
   var view=new Date(today.getFullYear(),today.getMonth(),1);
   function monthHasOpen(y,m){var dim=new Date(y,m+1,0).getDate();for(var n=1;n<=dim;n++){var d=new Date(y,m,n);if(d>=earliest&&d<=latest&&C.days[d.getDay()])return true;}return false;}

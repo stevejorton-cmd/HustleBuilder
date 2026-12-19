@@ -14,15 +14,21 @@ function harness(){
  async function dispatch(name,request){const work=[];let result;handlers[name]({request,waitUntil:p=>work.push(p),respondWith:p=>result=p});const res=await result;await Promise.all(work);return res;}
  return {context,stores,caches,dispatch,setOffline:v=>offline=v,setBad:p=>badImage=p};
 }
-test('installed artwork survives a network failure, including old and refreshed photo URLs',async()=>{
- const h=harness();await h.dispatch('install');h.setOffline(true);
+test('runtime-cached artwork survives a network failure, including old and refreshed photo URLs',async()=>{
+ const h=harness();await h.dispatch('install');
+ for(const path of ['/assets/refresh/prep.webp','/assets/hustle/prep.webp','/assets/jobs/prep.webp','/assets/scenes/dusk-lawn.jpg','/assets/pets/pet-hero.webp']){
+  const warm=await h.dispatch('fetch',{url:origin+path,method:'GET'});assert.equal(warm.body,'photo',path);
+ }
+ h.setOffline(true);
  for(const path of ['/assets/refresh/prep.webp','/assets/hustle/prep.webp','/assets/jobs/prep.webp','/assets/scenes/dusk-lawn.jpg','/assets/pets/pet-hero.webp']){
   const r=await h.dispatch('fetch',{url:origin+path,method:'GET'});assert.equal(r.body,'photo',path);
  }
  const shell=await h.dispatch('fetch',{url:origin+'/?account=1',method:'GET'});assert.equal(shell.body,'shell');
 });
 test('invalid image responses cannot replace a good offline photo',async()=>{
- const h=harness();await h.dispatch('install');h.setBad('/assets/refresh/prep.webp');
+ const h=harness();await h.dispatch('install');
+ await h.dispatch('fetch',{url:origin+'/assets/refresh/prep.webp',method:'GET'});
+ h.setBad('/assets/refresh/prep.webp');
  const r=await h.dispatch('fetch',{url:origin+'/assets/refresh/prep.webp',method:'GET'});assert.equal(r.body,'photo');
  h.setOffline(true);assert.equal((await h.dispatch('fetch',{url:origin+'/assets/refresh/prep.webp',method:'GET'})).body,'photo');
 });
