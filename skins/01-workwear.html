@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>01 · Workwear Skin — HustleBuilder Preview</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#EFECE4;color:#191714;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden;
+    background-image:repeating-linear-gradient(0deg,rgba(25,23,20,.03) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(25,23,20,.03) 0 1px,transparent 1px 4px);}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,4vw,48px);border-bottom:3px solid #191714;background:#EFECE4;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;letter-spacing:-.02em;text-transform:uppercase}
+  .patch{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:#E85D04;color:#fff;font-size:13px;font-weight:900;border:2px solid #191714;flex:none}
+  .nav-links{display:flex;align-items:center;gap:22px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+  .nav-cta{background:#191714;color:#EFECE4;padding:10px 16px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+  .hero{display:grid;grid-template-columns:1.05fr 1fr;border-bottom:3px solid #191714}
+  .hero-l{padding:clamp(28px,4vw,52px) clamp(18px,4vw,48px);border-right:3px solid #191714;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+  .lot{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5C5346;margin-bottom:14px}
+  .lot span{border:2px solid #E85D04;color:#E85D04;padding:3px 8px}
+  h1{font-size:clamp(42px,6vw,76px);line-height:.92;font-weight:900;letter-spacing:-.04em;text-transform:uppercase;margin-bottom:16px}
+  .lead{font-size:clamp(16px,1.4vw,18px);line-height:1.45;color:#3A342C;max-width:520px;margin-bottom:22px;font-weight:500}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .btn{background:#E85D04;color:#fff;border:3px solid #191714;padding:14px 24px;font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;text-decoration:none}
+  .btn2{background:transparent;color:#191714;border:2px solid #191714;padding:13px 20px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;text-decoration:none}
+  .ledger{display:grid;grid-template-columns:repeat(3,1fr);border:3px solid #191714;background:#191714;color:#EFECE4}
+  .ledger>div{padding:14px 12px;border-right:1px solid rgba(255,255,255,.16)}
+  .ledger>div:last-child{border-right:0}
+  .ledger small{display:block;font-size:10px;letter-spacing:.09em;color:#A89F91;text-transform:uppercase;margin-bottom:3px}
+  .ledger b{font-size:clamp(22px,2.4vw,30px);font-weight:900;color:#FF8C42}
+  .ledger .w{color:#EFECE4}
+  .hero-r{padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;justify-content:center;gap:14px;background:#E6E1D6}
+  .frame{border:3px solid #191714;background:#EFECE4;padding:10px;outline:1px dashed rgba(25,23,20,.45);outline-offset:-5px}
+  .frame img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;border:2px solid #191714}
+  .frame-cap{display:flex;justify-content:space-between;gap:8px;padding:8px 4px 2px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+  .nv-bar{display:grid;grid-template-columns:1fr 112px;gap:12px;align-items:center;border:3px solid #191714;background:#F7F5EF;padding:12px 14px}
+  .nv-bar strong{display:block;font-size:11px;letter-spacing:.08em;color:#E85D04;margin-bottom:3px}
+  .nv-bar span{font-size:12px;color:#3A342C;line-height:1.35;display:block}
+  .nv-bar img{width:112px;height:64px;object-fit:cover;border:2px solid #191714}
+  .ticker{background:#191714;color:#EFECE4;padding:12px clamp(16px,4vw,48px);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border-bottom:3px solid #191714}
+  .ticker em{color:#FF8C42;font-style:normal}
+  .sec{padding:clamp(28px,4vw,46px) clamp(16px,4vw,48px);border-bottom:3px solid #191714}
+  .sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:20px}
+  .sec-head h2{font-size:clamp(26px,3vw,38px);font-weight:900;text-transform:uppercase;letter-spacing:-.03em}
+  .jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .job{border:3px solid #191714;background:#F7F5EF;overflow:hidden;display:flex;flex-direction:column}
+  .job-art{border-bottom:3px solid #191714;background:#EFECE4;padding:8px}
+  .job-art img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;border:2px solid #191714}
+  .job-body{padding:16px 18px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+  .job-top{display:flex;justify-content:space-between;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#5C5346;margin-bottom:8px}
+  .job h3{font-size:22px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:6px}
+  .job p{font-size:14px;color:#4A4238;line-height:1.4;margin-bottom:14px}
+  .job-price{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;color:#E85D04;padding-top:10px;border-top:1px dashed #191714}
+  .parent{background:#FAF9F5;padding:clamp(28px,4vw,42px) clamp(16px,4vw,48px);display:grid;grid-template-columns:1.3fr .7fr;gap:28px;align-items:center}
+  .parent h2{font-size:clamp(22px,2.4vw,30px);font-weight:900;letter-spacing:-.02em;margin-bottom:6px;color:#1E2420}
+  .parent p{font-size:15px;color:#4A554E;line-height:1.5;max-width:640px}
+  .checks{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;font-weight:700;color:#263029}
+  .p-box{border:2px solid #191714;background:#fff;padding:18px 22px;text-align:right}
+  .p-box .big{font-size:32px;font-weight:900;color:#191714}
+  .p-box small{display:block;font-size:12px;color:#5B665F;margin-top:2px}
+  @media(max-width:860px){
+    .nav-links span{display:none}
+    .hero{grid-template-columns:1fr}
+    .hero-l{border-right:0;border-bottom:3px solid #191714}
+    .jobs{grid-template-columns:1fr}
+    .parent{grid-template-columns:1fr}
+    .p-box{text-align:left}
+    .ticker em{display:none}
+  }
+</style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand"><span class="patch">HB</span> Hustle Builder</div>
+    <div class="nav-links mono"><span>How it works</span><span>Flyers</span><span>For parents</span><span class="nav-cta">Start a page →</span></div>
+  </nav>
+  <section class="hero">
+    <div class="hero-l">
+      <div>
+        <div class="lot mono">LOT 01 · MIDWEST EDITION <span>KEEP 100%</span></div>
+        <h1>Build your rig.<br>Own your<br>weekend.</h1>
+        <p class="lead">Your own booking link, printable door flyers, and real neighborhood customers. No app fees. No boss. Just show up and get paid.</p>
+        <div class="cta-row">
+          <a href="/" class="btn mono">Build my page free →</a>
+          <a href="/parents" class="btn2 mono">I’m a parent</a>
+        </div>
+      </div>
+      <div class="ledger mono">
+        <div><small>Driveway</small><b class="w">$40</b></div>
+        <div><small>6-job wknd</small><b>$240</b></div>
+        <div><small>App cut</small><b class="w">$0</b></div>
+      </div>
+    </div>
+    <div class="hero-r">
+      <div class="frame">
+        <img src="/assets/skins/workwear-snow.jpg" alt="Workwear snow shovel screenprint">
+        <div class="frame-cap mono"><span>FIG 01 · SNOW SHOVELING</span><span>EST. $40 / 45 MIN</span></div>
+      </div>
+      <div class="nv-bar mono">
+        <div><strong>NEIGHBOR VIEW (/TAYLOR)</strong><span>Published booking pages show real v5 documentary photos so homeowners trust who’s showing up.</span></div>
+        <img src="/assets/v5/snow.jpg" alt="Real neighbor photo">
+      </div>
+    </div>
+  </section>
+  <div class="ticker mono">
+    <span>01. PICK YOUR WORK</span><em>★</em><span>02. SET YOUR PRICE</span><em>★</em><span>03. PRINT 40 FLYERS</span><em>★</em><span>04. KEEP EVERY DOLLAR</span>
+  </div>
+  <section class="sec">
+    <div class="sec-head">
+      <h2>Start with one job you can crush.</h2>
+      <span class="mono" style="font-size:11px;font-weight:800;color:#5C5346">MATCHING WORKWEAR SCREENPRINT ART · 11 TEMPLATES</span>
+    </div>
+    <div class="jobs">
+      <div class="job"><div class="job-art"><img src="/assets/skins/workwear-snow.jpg" alt="Snow"></div><div class="job-body"><div><div class="job-top mono"><span>NO. 01</span><span>WINTER</span></div><h3>Snow shoveling</h3><p>Driveways, walkways, brick steps. First storm pays for a whole month.</p></div><div class="job-price mono"><span>AVG $35–$55</span><span>45 MIN →</span></div></div></div>
+      <div class="job"><div class="job-art"><img src="/assets/skins/workwear-lawn.jpg" alt="Lawn"></div><div class="job-body"><div><div class="job-top mono"><span>NO. 02</span><span>SPRING–FALL</span></div><h3>Lawn care</h3><p>Mow, trim, edge, blow off the drive. Lock in 6 weekly regulars.</p></div><div class="job-price mono"><span>AVG $30–$50</span><span>40 MIN →</span></div></div></div>
+      <div class="job"><div class="job-art"><img src="/assets/skins/workwear-pet.jpg" alt="Pets"></div><div class="job-body"><div><div class="job-top mono"><span>NO. 03</span><span>YEAR-ROUND</span></div><h3>Pet care</h3><p>Walks, feeding, yard cleanup. Real photos earn instant neighbor trust.</p></div><div class="job-price mono"><span>AVG $20–$30</span><span>30 MIN →</span></div></div></div>
+    </div>
+  </section>
+  <section class="parent">
+    <div>
+      <p class="mono" style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#4A554E;text-transform:uppercase;margin-bottom:5px">Built for parents to trust</p>
+      <h2>You own the account. Every booking comes to you first.</h2>
+      <p>Kids build a free draft in 3 minutes. A parent signs in to approve the page before it goes live — and your real phone and email never appear publicly.</p>
+      <div class="checks mono"><span>✓ First name + town only</span><span>✓ Parent-approved bookings</span><span>✓ $19.99 full year option</span></div>
+    </div>
+    <div class="p-box mono">
+      <div class="big">$9.99</div>
+      <small>for the whole season · never auto-renews</small>
+      <small style="margin-top:6px;color:#191714;font-weight:800">14 days free after publishing</small>
+    </div>
+  </section>
+  
+<style>
+  body{padding-bottom:68px!important}
+  .hb-skin-bar{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(15,17,20,.96);backdrop-filter:blur(8px);border-top:1px solid rgba(255,255,255,.16);padding:10px 12px;display:flex;align-items:center;justify-content:center;gap:8px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .hb-skin-bar a{color:#D5DCE2;text-decoration:none;font-size:12px;font-weight:700;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);white-space:nowrap;flex:none}
+  .hb-skin-bar a.on{background:#F4F2EC;color:#111316;border-color:#F4F2EC}
+  .hb-skin-bar a.back{background:transparent;color:#FF8C69;border-color:rgba(255,140,105,.4)}
+</style>
+<nav class="hb-skin-bar" aria-label="Skin preview switcher">
+  <a href="/skins/01-workwear.html" class="on">01 Workwear</a>
+  <a href="/skins/02-zine.html" class="">02 Skate Zine</a>
+  <a href="/skins/03-grit.html" class="">03 ESPN Grit</a>
+  <a href="/skins/04-industrial.html" class="">04 Industrial</a>
+  <a href="/" class="back">← Live Site</a>
+</nav>
+</body></html>
