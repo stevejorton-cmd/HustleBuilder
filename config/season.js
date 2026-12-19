@@ -25,7 +25,7 @@ const LAWN_SNAPSHOT = {
 const FALL_WINTER_IDEAS = [
   { type: "snow", emoji: "❄️", name: "Snow shoveling", service: "Snow shoveling, about 45 minutes", blurb: "Driveways, sidewalks, and steps.", price: "12", minutes: 45 },
   { type: "prep", emoji: "🍂", name: "Leaf raking", service: "Leaf raking", blurb: "Rake and bag a yard.", price: "12", minutes: 45 },
-  { type: "prep", emoji: "🧹", name: "Yard and gutter cleanup", service: "Yard and gutter cleanup", blurb: "Yard cleanup and gutters you can reach from the ground.", price: "15", minutes: 60 },
+  { type: "prep", emoji: "🧹", name: "Yard and leaf cleanup", service: "Yard and leaf cleanup", blurb: "Rake leaves, clear sticks, and tidy the yard from the ground.", price: "15", minutes: 60 },
   { type: "snow", emoji: "🧂", name: "De-ice and salt the walks", service: "De-ice and salt the walks", blurb: "Salt and de-ice sidewalks and steps.", price: "4", minutes: 20 },
   { type: "help", emoji: "💡", name: "Holiday light help", service: "Holiday light help, 1 hour", blurb: "About 1 hour. A parent approves the tools.", price: "10", minutes: 60 },
   { type: "help", emoji: "🎁", name: "Gift wrapping", service: "Gift wrapping, 30 minutes", blurb: "About 30 minutes indoors.", price: "8", minutes: 30 },
@@ -70,7 +70,7 @@ const SEASON_PACKS = {
     payNote: "“Thanks for the yard cleanup!”",
     sampleType: "prep",
     ideaLead: "Fall and winter ideas. Snow shoveling is for driveways, sidewalks, and steps.",
-    safety: "For gutter cleanup, stay on the ground. A parent approves the tools. Babysitting help means a parent is home.",
+    safety: "For yard cleanup, stay on the ground. A parent approves the tools. Babysitting help means a parent is home.",
     ideas: FALL_WINTER_IDEAS
   }, SEASON_PRICE),
   snow: {
@@ -89,7 +89,7 @@ const SEASON_PACKS = {
     payNote: "“Thanks for shoveling!”",
     sampleType: "snow",
     ideaLead: "Winter ideas. Snow shoveling comes first.",
-    safety: "For gutter cleanup, stay on the ground. A parent approves the tools. Babysitting help means a parent is home.",
+    safety: "For yard cleanup, stay on the ground. A parent approves the tools. Babysitting help means a parent is home.",
     ideas: FALL_WINTER_IDEAS,
     priceLead: "$9.99 for the whole winter, never auto-renews.",
     priceMeta: "A parent puts a kid's neighborhood business online. $9.99 for the whole winter, or $19.99 for a year. It never auto-renews.",

@@ -7,7 +7,7 @@
   },
   "redirects": [
     {
-      "source": "/(host|tests|stress|scripts|node_modules)/(.*)",
+      "source": "/(host|tests|stress|scripts|docs|node_modules)/(.*)",
       "destination": "/",
       "permanent": false
     },
@@ -45,6 +45,10 @@
         {
           "key": "X-Robots-Tag",
           "value": "noai, noimageai"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
         }
       ]
     },
@@ -70,6 +74,10 @@
         {
           "key": "X-Robots-Tag",
           "value": "noai, noimageai"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
         }
       ]
     },
@@ -95,6 +103,10 @@
         {
           "key": "X-Robots-Tag",
           "value": "noai, noimageai"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
         }
       ]
     },

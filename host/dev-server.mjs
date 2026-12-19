@@ -155,7 +155,7 @@ const server = createServer(async (req, res) => {
   }
   const body=await readBody(req);
   let reqPath = url.pathname;
-  if (req.method === "GET" && /^\/[a-z0-9][a-z0-9-]{1,40}$/.test(reqPath) && reqPath !== "/admin") reqPath = "/api/site" + reqPath;
+  if (req.method === "GET" && /^\/[a-zA-Z0-9][a-zA-Z0-9-]{1,40}$/.test(reqPath) && reqPath.toLowerCase() !== "/admin") reqPath = "/api/site" + reqPath;
   const reqHost = String(req.headers.host || "").trim().toLowerCase();
   const reqOrigin = reqHost === "localhost:" + port || reqHost === "127.0.0.1:" + port
     ? "http://" + reqHost

@@ -25,7 +25,7 @@
   animation: hbgear-enter .2s ease-out both;
   -webkit-text-size-adjust: 100%;
 }
-.hbgear::backdrop { background: #102218a8; backdrop-filter: blur(6px); }
+.hbgear::backdrop { background: rgba(14, 22, 18, 0.78); backdrop-filter: blur(8px); }
 .hbgear *, .hbgear *::before, .hbgear *::after { box-sizing: border-box; }
 .hbgear-inner { padding: 20px 28px 28px; }
 .hbgear header, .hbgear section, .hbgear figure, .hbgear fieldset { margin: 0; }
@@ -58,8 +58,10 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
-  padding: 10px 0 12px;
+  margin: -20px -28px 16px;
+  padding: 20px 28px 14px;
   background: var(--gear-paper);
+  border-bottom: 1px solid var(--gear-line);
 }
 .hbgear-header > div { min-width: 0; }
 .hbgear .hbgear-eyebrow { font-size: 11px; font-weight: 800; line-height: 1.4; letter-spacing: .12em; color: var(--gear-muted); }
@@ -182,7 +184,7 @@
 @media (max-width: 650px) {
   .hbgear { width: calc(100vw - 16px); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); border-radius: 17px; }
   .hbgear-inner { padding: 10px 16px 23px; }
-  .hbgear-header { gap: 10px; padding-top: 9px; }
+  .hbgear-header { gap: 10px; margin: -10px -16px 14px; padding: 14px 16px 12px; }
   .hbgear .hbgear-title { font-size: 31px; }
   .hbgear .hbgear-business { font-size: 16px; }
   .hbgear .hbgear-intro { margin: 3px 0 17px; font-size: 15px; line-height: 1.4; }
@@ -194,18 +196,18 @@
   .hbgear-preview-caption strong { font-size: 14px; }
   .hbgear-preview-caption span { font-size: 11px; }
   .hbgear-preview-note { font-size: 11px !important; }
-  .hbgear-style-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .hbgear-style { display: block; min-height: 113px; padding: 9px 10px; }
-  .hbgear-style-icon { display: flex; justify-content: flex-start; height: 32px; width: 36px; margin-bottom: 8px; background: transparent; }
-  .hbgear-style strong { font-size: 14px; }
-  .hbgear-style small { font-size: 11px; }
+  .hbgear-style-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .hbgear-style { display: flex; min-height: 60px; padding: 10px 12px; }
+  .hbgear-style-icon { display: grid; place-items: center; height: 34px; width: 34px; margin-bottom: 0; background: #f6f7ef; }
+  .hbgear-style strong { font-size: 15px; }
+  .hbgear-style small { font-size: 12px; }
   .hbgear-field + .hbgear-field { margin-top: 21px; }
   .hbgear-segment button { min-height: 48px; font-size: 13px; }
   .hbgear-controls > .hbgear-check { margin-top: 12px; }
   .hbgear-downloads { margin-top: 22px !important; padding-top: 21px; }
   .hbgear-download-grid { grid-template-columns: minmax(0, 1fr); }
   .hbgear-download-card { padding: 15px; }
-  .hbgear-download-actions > button { flex: 1; }
+  .hbgear-download-actions > button { flex: 1 1 130px; }
   .hbgear-handoff { grid-template-columns: 1fr; gap: 16px; padding: 17px; }
   .hbgear-print-links { grid-template-columns: 1fr 1fr; }
   .hbgear-vendor-link { padding: 10px; font-size: 12px !important; }

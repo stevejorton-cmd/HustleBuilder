@@ -230,16 +230,17 @@ test("snow shoveling is a first-class fall idea with a price and a duration", ()
   assert.equal(snow.minutes, 45);
   assert.equal(snow.service, "Snow shoveling, about 45 minutes");
   const names = fall.ideas.map((idea) => idea.name);
-  for (const name of ["Leaf raking", "Yard and gutter cleanup", "De-ice and salt the walks", "Holiday light help", "Gift wrapping", "Pet sitting over the holidays", "Stack firewood", "Brush snow off the car", "Indoor tutoring", "Babysitting help"]) {
+  for (const name of ["Leaf raking", "Yard and leaf cleanup", "De-ice and salt the walks", "Holiday light help", "Gift wrapping", "Pet sitting over the holidays", "Stack firewood", "Brush snow off the car", "Indoor tutoring", "Babysitting help"]) {
     assert.equal(names.includes(name), true, name);
   }
   assert.match(fall.safety, /on the ground/);
-  assert.match(fall.ideas.find((idea) => idea.name === "Yard and gutter cleanup").blurb, /from the ground/);
-  assert.equal(/ladder/i.test(fall.safety), false);
+  assert.match(fall.ideas.find((idea) => idea.name === "Yard and leaf cleanup").blurb, /from the ground/);
+  assert.equal(/gutter|ladder/i.test(fall.safety), false);
+  assert.equal(fall.ideas.some((idea) => /gutter/i.test(idea.name + " " + idea.blurb + " " + idea.service)), false);
   assert.match(html, /name:"Snow shoveling"/);
   assert.match(html, /\["Snow shoveling, about 45 minutes",\[12,13,15,16,18\]\]/);
-  assert.match(html, /Yard and gutter cleanup/);
-  assert.equal(/ladder/i.test(html), false);
+  assert.match(html, /Yard and leaf cleanup/);
+  assert.equal(/gutter|ladder/i.test(html), false);
   const summerNames = seasonView("summer").ideas.map((idea) => idea.name);
   assert.equal(summerNames.includes("Lawn mowing"), true);
   assert.equal(summerNames.includes("Snow shoveling"), true);

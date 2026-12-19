@@ -5,6 +5,7 @@
 /tests
 /stress
 /scripts
+/docs
 /.github
 *.md
 booking-inbox-script-template.gs.txt

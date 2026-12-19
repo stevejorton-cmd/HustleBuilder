@@ -168,24 +168,31 @@ function html(status, markup) {
 // One look for the small pages the host writes itself (taking a break, cancel
 // a request, a receipt, the privacy notice ...). Inline styles only: these are
 // also served under the published-page sandbox, which allows nothing else.
-const SHELL_CSS = "body{margin:0;background:#f4f1ec;color:#1d2226;font:18px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}"
-  + ".hb-top{background:#14181d;border-bottom:3px solid #d94b3d;padding:12px 16px}"
-  + ".hb-top a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em}"
-  + "main{max-width:38rem;margin:1.5rem auto;padding:1.5rem 1.25rem 2rem;background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.12)}"
-  + "main.wide{max-width:46rem}"
-  + "h1{font-size:1.6rem;line-height:1.2;margin:0 0 .75rem}h2{font-size:1.15rem;margin:1.6rem 0 .4rem}"
-  + "a{color:#a33128}p{margin:.6rem 0}"
-  + "button,.hb-btn{font:700 18px system-ui,sans-serif;padding:13px 18px;border-radius:10px;border:2px solid #14181d;background:#14181d;color:#fff;cursor:pointer;margin:6px 8px 6px 0;text-decoration:none;display:inline-block}"
-  + "button.alt{background:#fff;color:#14181d}"
-  + "textarea,input[type=text],input[type=email],input[type=number],input[type=datetime-local],select{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:18px system-ui,sans-serif;padding:10px;border:1px solid #8a949e;border-radius:8px}fieldset{margin:12px 0;border:1px solid #8a949e;border-radius:8px}summary{cursor:pointer;font-weight:700;padding:12px 0}button:disabled{opacity:.55;cursor:not-allowed}"
-  + ".hb-foot{max-width:38rem;margin:0 auto 2rem;padding:0 1.25rem;font-size:14px;color:#5a6672}.hb-foot a{color:#5a6672}"
-  + "@media (max-width:480px){main{margin:0;border-radius:0;box-shadow:none}}";
+const SHELL_CSS = "body{margin:0;background:#F7F4EE;color:#16201C;font:16px/1.6 'Barlow',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}"
+  + ".hb-top{background:#FFFFFF;border-bottom:1px solid #E5E0D6;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}"
+  + ".hb-top a{color:#16201C;text-decoration:none;font-weight:800;font-size:18px;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:8px}"
+  + ".hb-top a::before{content:'';width:10px;height:18px;border-radius:4px;background:#D94B3D;display:inline-block}"
+  + "main{max-width:40rem;margin:2rem auto;padding:2rem 1.75rem 2.25rem;background:#FFFFFF;border:1px solid #E5E0D6;border-radius:20px;box-shadow:0 12px 32px -12px rgba(22,32,28,.1)}"
+  + "main.wide{max-width:48rem}"
+  + "h1{font-size:clamp(1.55rem,3vw,1.95rem);line-height:1.15;letter-spacing:-.02em;font-weight:800;margin:0 0 .85rem;color:#16201C}"
+  + "h2{font-size:1.2rem;line-height:1.25;letter-spacing:-.01em;font-weight:700;margin:1.75rem 0 .5rem;color:#16201C}"
+  + "a{color:#245B45;font-weight:600;text-underline-offset:3px}p{margin:.65rem 0;color:#2C3A33}"
+  + "button,.hb-btn{font:700 16px 'Barlow',system-ui,sans-serif;min-height:44px;padding:11px 20px;border-radius:12px;border:1.5px solid #245B45;background:#245B45;color:#FFFFFF;cursor:pointer;margin:8px 8px 6px 0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s ease,background .15s ease}"
+  + "button:hover,.hb-btn:hover{background:#1D4A38;transform:translateY(-1px)}"
+  + "button.alt,.hb-btn.alt{background:#FFFFFF;color:#16201C;border-color:#D4CFC4}button.alt:hover,.hb-btn.alt:hover{background:#F4F1EA}"
+  + "textarea,input[type=text],input[type=email],input[type=number],input[type=datetime-local],select{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:44px;font:16px 'Barlow',system-ui,sans-serif;padding:10px 12px;border:1.5px solid #D4CFC4;border-radius:12px;background:#FFFFFF;color:#16201C}"
+  + "textarea:focus,input:focus,select:focus{outline:none;border-color:#245B45;box-shadow:0 0 0 3px rgba(36,91,69,.18)}"
+  + "fieldset{margin:14px 0;padding:14px 16px;border:1px solid #E5E0D6;border-radius:14px;background:#FAF8F4}summary{cursor:pointer;font-weight:700;padding:12px 0;color:#16201C}button:disabled{opacity:.55;cursor:not-allowed;transform:none}"
+  + ".hb-foot{max-width:40rem;margin:0 auto 2.5rem;padding:0 1.25rem;font-size:14px;color:#53625A;text-align:center}.hb-foot a{color:#53625A;font-weight:500}"
+  + "@media (max-width:520px){main{margin:.75rem;padding:1.35rem 1.15rem 1.75rem;border-radius:16px}}";
 function shell(status, title, inner, opts = {}) {
-    return html(status, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${mailEscape(title)}</title><style>${SHELL_CSS}</style></head><body>
+    const res = html(status, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${mailEscape(title)}</title><style>${SHELL_CSS}</style></head><body>
 <div class="hb-top"><a href="/">Hustle Builder</a></div>
 <main${opts.wide ? ' class="wide"' : ""}>${inner}</main>
 <p class="hb-foot">© 2026 Hustle Builder · <a href="/privacy">Privacy</a> · <a href="/security">Security</a> · <a href="/retention">Retention</a> · <a href="/terms">Terms</a> · <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p>
 </body></html>`);
+    res.headers["content-security-policy"] = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+    return res;
 }
 const SUPPORT_EMAIL = "support@hustlebuilder.org";
 
@@ -290,21 +297,27 @@ async function dropSignInLink(account) {
   if (account && account.signinLinkHash) await (await store()).del("signinlinks/" + account.signinLinkHash + ".json");
   if (account) delete account.signinLinkHash;
 }
-async function issueSignInLink(account, expiresAt) {
+async function issueSignInLink(account, expiresAt, draftCode = "") {
   await dropSignInLink(account);
   const token = rand(24);
   account.signinLinkHash = sha(token);
-  await writeJson("signinlinks/" + account.signinLinkHash + ".json", { accountId: account.id, exp: expiresAt });
+  const cleanDraft = /^[a-z0-9]{8}$/.test(String(draftCode || "").trim().toLowerCase()) ? String(draftCode).trim().toLowerCase() : "";
+  await writeJson("signinlinks/" + account.signinLinkHash + ".json", { accountId: account.id, exp: expiresAt, ...(cleanDraft ? { draft: cleanDraft } : {}) });
   return token;
 }
-async function accountBySignInLink(token) {
+async function signInLinkRecord(token) {
   if (!SIGNIN_LINK.test(String(token || ""))) return null;
   const h = sha(token);
   const rec = await readJson("signinlinks/" + h + ".json");
   if (!rec || !(Number(rec.exp) > Date.now()) || !/^[a-f0-9]{8,32}$/.test(String(rec.accountId || ""))) return null;
   const account = await readJson("accounts/" + rec.accountId + ".json");
   if (!account || !account.signinLinkHash || !safeEqual(account.signinLinkHash, h)) return null;
-  return account;
+  const draft = /^[a-z0-9]{8}$/.test(String(rec.draft || "")) ? String(rec.draft) : "";
+  return { account, draft };
+}
+async function accountBySignInLink(token) {
+  const hit = await signInLinkRecord(token);
+  return hit ? hit.account : null;
 }
 function maskEmail(email) {
   const [user, domain] = String(email || "").split("@");
@@ -429,12 +442,20 @@ async function familyBuilds(account) {
   const s = await store();
   let changed = false;
   if (!account.buildsIndexed) {
-    for (const key of await s.list("draftby/" + account.id + "/")) {
-      const code = key.split("/").pop();
+    const candidateCodes = new Set();
+    if (typeof s.list === "function") {
+      for (const key of await s.list("draftby/" + account.id + "/")) candidateCodes.add(key.split("/").pop());
+    }
+    if (/^[a-z0-9]{8}$/.test(String(account.draftCode || ""))) candidateCodes.add(String(account.draftCode));
+    for (const slug of slugsOf(account)) {
+      const meta = await readJson("pages/" + slug + ".json");
+      if (meta && meta.accountId === account.id && /^[a-z0-9]{8}$/.test(String(meta.draftCode || ""))) candidateCodes.add(String(meta.draftCode));
+    }
+    for (const code of candidateCodes) {
       if (account.builds && account.builds[code]) continue;
       const rec = await readJson("drafts/" + code + ".json");
       if (!rec || !draftOwnedBy(rec, account, code) || !(await draftFresh(code, rec))) continue;
-      noteBuild(account, code, rec.draft, { at: rec.updatedAt });
+      noteBuild(account, code, rec.draft, { at: rec.updatedAt, ...(rec.pageSlug ? { slug: rec.pageSlug } : {}) });
     }
     account.buildsIndexed = true;
     changed = true;
@@ -725,13 +746,14 @@ function applyPlan(account, planId, now = new Date()) {
 }
 
 async function trialCount(email) {
-  const rec = await readJson("trials/" + sha(email) + ".json");
+  const rec = (await readJson(trialKey(email))) || (await readJson("trials/" + sha(email) + ".json"));
   const n = rec && Number(rec.used);
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
 async function setTrialCount(email, used) {
-  await writeJson("trials/" + sha(email) + ".json", { ...(await readJson("trials/"+sha(email)+".json")||{}), used, at: new Date().toISOString() });
+  const key = trialKey(email);
+  await writeJson(key, { ...(await readJson(key) || {}), used, at: new Date().toISOString() });
 }
 
 async function rememberAccount(account) {
@@ -910,10 +932,11 @@ async function releasePlaytest(account) {
   await transaction(async () => {
     const rec = await readJson(playtestKey());
     if (!rec) return;
-    const emailHash = sha(account.email || "");
+    const emailHash = sha(canonicalEmail(account.email || "") || account.email || "");
+    const rawHash = sha(account.email || "");
     let changed = false;
     for (const row of playtestRows(rec)) {
-      if (!row.voided && (row.accountId === account.id || (emailHash && row.emailHash === emailHash))) {
+      if (!row.voided && (row.accountId === account.id || (emailHash && row.emailHash === emailHash) || (rawHash && row.emailHash === rawHash))) {
         row.voided = true;
         row.voidedAt = new Date().toISOString();
         changed = true;
@@ -932,8 +955,9 @@ async function redeemPlaytest(account, rawCode, now = Date.now()) {
     if (!Array.isArray(rec.redemptions)) rec.redemptions = [];
     const fresh = await readJson("accounts/" + account.id + ".json");
     if (!fresh || !fresh.emailVerifiedAt) return { ok: false, error: "auth", message: PLAYTEST_MESSAGES.auth };
-    const emailHash = sha(fresh.email);
-    if (fresh.playtestCode || rec.redemptions.some((row) => row && (row.accountId === fresh.id || row.emailHash === emailHash))) {
+    const emailHash = sha(canonicalEmail(fresh.email) || fresh.email);
+    const rawHash = sha(fresh.email);
+    if (fresh.playtestCode || rec.redemptions.some((row) => row && (row.accountId === fresh.id || row.emailHash === emailHash || row.emailHash === rawHash))) {
       return { ok: false, error: "already", message: PLAYTEST_MESSAGES.already };
     }
     if (comped(fresh) || paid(fresh)) return { ok: false, error: "plan", message: PLAYTEST_MESSAGES.plan };
@@ -1262,10 +1286,14 @@ async function releaseHeld(account, origin) {
     if(mailed.ok)row.status="new";
     if (mailed.ok && row.calJob) {
       if (row.slug && !row.calJob.slug) row.calJob.slug = row.slug;
-      const jobs = await loadJobs(account.id);
+      const jobs = await loadJobs(account.id, tzOf(account));
       jobs.push(row.calJob);
-      await saveJobs(account.id, jobs);
+      await saveJobs(account.id, jobs, tzOf(account));
       row.calJob = null;
+    }
+    const reply = emailOk(row.replyTo || (row.fields && row.fields.contact));
+    if (mailed.ok && reply) {
+      await notifyNeighbor({ origin, reply, fields: row.fields || {}, account, requestId: row.id, slug: row.slug, event: row.publicEvent, venmo: venmoBits(account, row, { afterJob: true }) });
     }
   }
   if (changed) await saveRequests(account.id, rows);
@@ -1410,6 +1438,15 @@ function parentBookingMail(row, origin, account, token) {
   const action = (origin || "") + "/api/job/" + row.actionToken;
   const pitch = calendarPitch(origin, token || (account && account.calToken));
   const identity = bookingIdentity(row);
+  const petExtras = [
+    fields.petKind ? "Pet: " + fields.petKind : "",
+    fields.petCount ? "How many: " + fields.petCount : "",
+    fields.petNames ? "Pet names: " + fields.petNames : "",
+    fields.petSize ? "Pet size: " + fields.petSize : "",
+    fields.dayPart ? "Time of day: " + fields.dayPart : "",
+    fields.awayFrom && fields.awayTo ? "Away dates: " + fields.awayFrom + " to " + fields.awayTo : "",
+    fields.access ? "Home access: " + fields.access : ""
+  ].filter(Boolean);
   const text = [
     "New booking request. Nothing is booked until you reply to the customer.",
     identity,
@@ -1419,12 +1456,15 @@ function parentBookingMail(row, origin, account, token) {
     "Reach them at: " + (fields.contact || ""),
     "Job: " + (fields.service || row.service),
     "When: " + (fields.when || row.when),
+    fields.size ? "Size: " + fields.size : "",
+    fields.freq ? "How often: " + fields.freq : "",
     "Address: " + (fields.address || ""),
+    ...petExtras,
     "Note: " + (fields.note || "none"),
     "",
     eventMailBits(origin, row.publicEvent?{...row.publicEvent,manageUrl:action}:null).text,
     pitch.text
-  ].filter((line, i, arr) => !(line === "" && arr[i - 1] === "")).join("\n");
+  ].filter((line, i, arr) => line !== "" || (i > 0 && arr[i - 1] !== "")).join("\n");
   const htmlMail = "<div style=\"font:18px/1.45 system-ui,sans-serif\">"
     + "<p>New booking request. Nothing is booked until you reply to the customer.</p>"
     + (identity ? "<p>" + mailEscape(identity) + "</p>" : "")
@@ -1432,7 +1472,9 @@ function parentBookingMail(row, origin, account, token) {
     + "<p>Name: " + mailEscape(fields.name || row.firstName) + "<br>Reach them at: " + mailEscape(fields.contact || "")
     + "<br>Job: " + mailEscape(fields.service || row.service) + "<br>When: " + mailEscape(fields.when || row.when)
     + "<br>Size: " + mailEscape(fields.size || "not sure") + "<br>How often: " + mailEscape(fields.freq || "not specified")
-    + "<br>Address: " + mailEscape(fields.address || "") + "</p>"
+    + "<br>Address: " + mailEscape(fields.address || "")
+    + (petExtras.length ? "<br>" + petExtras.map(mailEscape).join("<br>") : "")
+    + (fields.note ? "<br>Note: " + mailEscape(fields.note) : "") + "</p>"
     + eventMailBits(origin, row.publicEvent?{...row.publicEvent,manageUrl:action}:null).html
     + pitch.html + "</div>";
   return {
@@ -1887,7 +1929,7 @@ async function adminDashboardPage(origin, query) {
     const n = Number(parseOr(raw, {}).used);
     trialUsed.set(key.slice(7, -5), Number.isFinite(n) && n > 0 ? n : 0);
   }
-  const usedBy = (account) => trialUsed.get(sha(account.email)) || 0;
+  const usedBy = (account) => trialUsed.get(sha(canonicalEmail(account.email) || account.email)) || trialUsed.get(sha(account.email)) || 0;
   const byAccount = new Map();
   for (const meta of metas.values()) {
     if (!meta.accountId) continue;
@@ -2108,7 +2150,7 @@ const BELT_MARKER = 'id="hb-belt"';
 function beltHtml(slug) {
   const ref = /^[a-z0-9][a-z0-9-]{1,40}$/.test(String(slug || "")) ? encodeURIComponent(slug) : "";
   const href = "https://hustlebuilder.org/?for=parents" + (ref ? "&ref=" + ref : "");
-  return `<div id="hb-belt" style="margin:28px 0 0;padding:14px 12px;background:#14181d;border-top:3px solid #ff5b14;text-align:center;font:13px/1.4 system-ui,sans-serif;color:#aeb8c2"><a href="${href}" target="_top" style="color:#e8ecf0;text-decoration:none;font-weight:600"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-1px;margin-right:5px"><polygon points="9,1 3,9 7,9 6,15 13,7 9,7" fill="#ff5b14"/></svg>Make one for your kid, free for 14 days</a></div>`;
+  return `<div id="hb-belt" style="margin:28px 0 0;padding:16px 14px;background:var(--card,#181f26);border-top:1px solid var(--line,rgba(255,255,255,.12));text-align:center;font:14px/1.4 system-ui,sans-serif;color:var(--mute,#aeb8c2)"><a href="${href}" target="_top" style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:var(--bg2,rgba(255,255,255,.06));border:1px solid var(--line,rgba(255,255,255,.14));color:var(--bone,#f4f1eb);text-decoration:none;font-weight:700"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><polygon points="9,1 3,9 7,9 6,15 13,7 9,7" fill="var(--accent,#D94B3D)"/></svg>Make one for your kid, free for 14 days</a></div>`;
 }
 function withBelt(pageHtml, slug) {
   if (typeof pageHtml !== "string" || pageHtml.includes(BELT_MARKER)) return pageHtml;
@@ -2119,10 +2161,10 @@ function withBelt(pageHtml, slug) {
     : pageHtml + belt;
 }
 
-async function serveSlug(slug, view) {
+async function serveSlug(slug, view, reqOrigin) {
   const res = await serveSlugInner(slug, view);
   if (res && res.headers && String(res.headers["content-type"] || "").includes("text/html")) {
-    const origin=await publicOrigin();
+    const origin=await publicOrigin(reqOrigin);
     res.headers = {...res.headers,"content-security-policy":"sandbox allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation; default-src 'none'; script-src 'unsafe-inline'; connect-src "+(origin?new URL(origin).origin+"/api/book":"'self'")+"; img-src "+(origin?new URL(origin).origin:"'self'")+" data: blob:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",'referrer-policy':'no-referrer'};
     if(slug === "taylor-demo") res.headers["content-security-policy"] = res.headers["content-security-policy"].replace(/connect-src [^;]+;/,"connect-src 'none';");
   }
@@ -2130,14 +2172,15 @@ async function serveSlug(slug, view) {
 }
 
 async function serveSlugInner(slug, view) {
-  if (slug === "privacy") return privacyPage();
+  const lower = String(slug || "").toLowerCase();
+  if (lower === "privacy") return privacyPage();
   // Easy addresses to type or say: hustlebuilder.org/account and /login go
-  // straight to the parent account screen.
-  if (slug === "account" || slug === "login" || slug === "signin") return redirect("/?account=1");
-  if (slug === "security") return securityPage();
-  if (slug === "retention") return retentionPage();
-  if (slug === "terms") return termsPage();
-  if (slug === "taylor-demo") return html(200,await taylorDemoHtml());
+  // straight to the parent account screen (case-insensitive for mobile keyboards).
+  if (lower === "account" || lower === "login" || lower === "signin") return redirect("/?account=1");
+  if (lower === "security") return securityPage();
+  if (lower === "retention") return retentionPage();
+  if (lower === "terms") return termsPage();
+  if (lower === "taylor-demo") return html(200,await taylorDemoHtml());
   const why = checkSlug(slug);
   if (why) return missingPage(slug, false);
   const meta = await readJson("pages/" + slug + ".json");
@@ -2943,7 +2986,7 @@ async function routeRequest(req) {
 
   if ((method === "GET" || method === "HEAD") && (route.startsWith("site/") || path.startsWith("/api/site/"))) {
     const slug = decodeURIComponent((route || path.replace(/^\/api\//, "")).slice(5));
-    const page = await serveSlug(slug, { method, headers: req.headers || {} });
+    const page = await serveSlug(slug, { method, headers: req.headers || {} }, req.origin);
     if (method === "HEAD" && page) {
       delete page.viewEvent;
       page.body = "";
@@ -3039,7 +3082,7 @@ async function routeRequest(req) {
       if (await countKey(counterKey("codemiss", clientIp(req)), CODE_MISS_LIMIT)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
       return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
     }
-    return withCors(json(200, { ok: true, code: draftGet[1], draft: rec.draft, updatedAt: rec.updatedAt }), req.headers && req.headers.origin);
+    return withCors(json(200, { ok: true, code: draftGet[1], draft: rec.draft, updatedAt: rec.updatedAt, pageSlug: rec.pageSlug || "" }), req.headers && req.headers.origin);
   }
 
   const bookingGet=route.match(/^(?:booking|cancel)\/([a-f0-9]{20,80})(\/calendar\.ics)?$/i);
@@ -3154,9 +3197,15 @@ async function routeRequest(req) {
     const oldViews = await readJson("views/" + from + ".json");
     if (oldViews && !(await readJson("views/" + next + ".json"))) await writeJson("views/" + next + ".json", oldViews);
     await renameGearBusiness(account,from,next);
-    account.formerSlugs.push(from);
+    if (!account.formerSlugs.includes(from)) account.formerSlugs.push(from);
     retargetCalFeed(account, from, next);
     swapAccountSlug(account, from, next);
+    const existingReqs = await loadRequests(account.id);
+    let reqMoved = false;
+    for (const row of existingReqs) {
+      if (row && row.slug === from) { row.slug = next; reqMoved = true; }
+    }
+    if (reqMoved) await saveRequests(account.id, existingReqs);
     // The build behind the page follows it to the new address.
     if (prev.draftCode) {
       const built = await readJson("drafts/" + prev.draftCode + ".json");
@@ -3181,7 +3230,9 @@ async function routeRequest(req) {
     account.verifyHash = sha(code + ":" + email);
     account.verifyExpires = Date.now() + 20 * 60 * 1000;
     account.verifyTries = 0;
-    const linkToken = await issueSignInLink(account, account.verifyExpires);
+    const wantDraft = String(body.draft || "").trim().toLowerCase();
+    const validDraft = /^[a-z0-9]{8}$/.test(wantDraft) ? wantDraft : "";
+    const linkToken = await issueSignInLink(account, account.verifyExpires, validDraft);
     const signInUrl = (origin || "") + "/api/auth/link/" + linkToken;
     await saveAccount(account);
     const reply = supportReply();
@@ -3204,12 +3255,14 @@ async function routeRequest(req) {
 
   const signInLink = route.match(/^auth\/link\/([a-f0-9]{48})$/);
   if ((method === "GET" || method === "POST") && signInLink) {
-    const account = await accountBySignInLink(signInLink[1]);
+    const hit = await signInLinkRecord(signInLink[1]);
+    const account = hit && hit.account;
+    const targetDraft = hit && hit.draft;
     if (!account) return shell(404, "This sign-in link is finished", `<h1>This sign-in link is finished</h1><p>Sign-in links work once and expire after 20 minutes.</p><p><a class="hb-btn" href="/?account=1">Get a new code</a></p>`);
     if (method === "GET") {
       // "same-origin" (not the usual no-referrer) so the browser sends this
       // site's Origin with the button's POST; no-referrer makes it "null".
-      const page = shell(200, "Sign in", `<h1>Sign in to Hustle Builder</h1><p>As <b>${mailEscape(maskEmail(account.email))}</b>, on this phone or computer.</p><form method="post" action="/api/auth/link/${signInLink[1]}"><button type="submit">Sign in</button></form><p style="font-size:15px;color:#5a6672">Not you? Close this page. Nothing changes until the button is tapped.</p>`);
+      const page = shell(200, "Sign in", `<h1>Sign in to Hustle Builder</h1><p>As <b>${mailEscape(maskEmail(account.email))}</b>, on this phone or computer.${targetDraft ? " Your saved build will open right after you sign in." : ""}</p><form method="post" action="/api/auth/link/${signInLink[1]}"><button type="submit">Sign in</button></form><p style="font-size:15px;color:#53625A">Not you? Close this page. Nothing changes until the button is tapped.</p>`);
       page.headers = { ...page.headers, "referrer-policy": "same-origin" };
       return page;
     }
@@ -3220,7 +3273,8 @@ async function routeRequest(req) {
     if (from !== await publicOrigin(req.origin) && !((from === "" || from === "null") && fetchSite === "same-origin")) return shell(403, "Sign in", `<h1>Open the link again</h1><p>Open the sign-in link from your email, then tap Sign in.</p>`);
     account.verifyHash = "";
     const signedIn = await completeSignIn(account, origin);
-    return { status: 303, headers: { location: "/?account=1&signedin=1", "cache-control": "no-store", "set-cookie": sessionCookieHeader(signedIn.token), "referrer-policy": "no-referrer" }, body: "" };
+    const dest = targetDraft ? "/?draft=" + targetDraft + "&signedin=1" : "/?account=1&signedin=1";
+    return { status: 303, headers: { location: dest, "cache-control": "no-store", "set-cookie": sessionCookieHeader(signedIn.token), "referrer-policy": "no-referrer" }, body: "" };
   }
 
   if (method === "POST" && route === "auth/verify") {
@@ -3230,7 +3284,7 @@ async function routeRequest(req) {
     const account = await accountByEmail(email);
     if (!account || !account.verifyHash || Date.now() > account.verifyExpires) return withCors(json(400, { ok: false, error: "code" }), req.headers && req.headers.origin);
     account.verifyTries = (account.verifyTries || 0) + 1;
-    if (account.verifyTries > 8) { account.verifyHash = ""; await saveAccount(account); return withCors(json(400, { ok: false, error: "code" }), req.headers && req.headers.origin); }
+    if (account.verifyTries > 8) { account.verifyHash = ""; await dropSignInLink(account); await saveAccount(account); return withCors(json(400, { ok: false, error: "code" }), req.headers && req.headers.origin); }
     if (!safeEqual(account.verifyHash, sha(code + ":" + email))) { await saveAccount(account); return withCors(json(400, { ok: false, error: "code" }), req.headers && req.headers.origin); }
     account.verifyHash = "";
     const { token } = await completeSignIn(account, origin);
@@ -3259,6 +3313,8 @@ async function routeRequest(req) {
     const asked = String((req.query && req.query.get && req.query.get("slug")) || "").trim().toLowerCase();
     const picked = calendars.find((item) => item.slug === asked) || calendars.find((item) => item.slug === String(account.slug || "").trim().toLowerCase()) || null;
     const used = await trialCount(account.email);
+    const builds = await familyBuilds(account);
+    if (builds.changed) await saveAccount(account);
     const season = seasonOffer();
     const year = yearOffer();
     return withCors(json(200, {
@@ -3274,6 +3330,7 @@ async function routeRequest(req) {
       slug: account.slug || "", slugs: slugsOf(account), url: account.slug && base ? base + "/" + account.slug : "", venmo: account.venmo || "", testMode: testMode(),
       payMode: paywallMode(), indexable: !!account.indexable, draftCode: account.draftCode || "",
       playtest: account.playtestCode === PLAYTEST_CODE,
+      builds: builds.list,
       ...(picked ? { calUrl: picked.calUrl, calWebcal: picked.calWebcal, calGoogle: picked.calGoogle, calSubscribe: picked.calSubscribe, calName: picked.name, calSlug: picked.slug } : { ...feedLinks(base, account.calToken), calName: "Hustle Jobs", calSlug: "" }),
       ...(allFeed ? { calAllUrl: allFeed.calUrl, calAllWebcal: allFeed.calWebcal, calAllGoogle: allFeed.calGoogle, calAllSubscribe: allFeed.calSubscribe, calAllName: allFeed.name } : {}),
       calendars
@@ -4230,6 +4287,8 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
       const held = await sendMail({
         to: account.email,
         replyTo: supportReply(),
+        forParent: true,
+        origin,
         subject: "You have a new request waiting",
         text: heldText,
         html: "<div style=\"font:18px/1.45 system-ui,sans-serif\"><p><b>You have a new request waiting. Pay to unlock it.</b></p>" + (identity ? "<p>" + mailEscape(identity) + "</p>" : "") + "<p>" + mailEscape(row.firstName) + " asked for " + mailEscape(titled) + (fields.when ? " on " + mailEscape(fields.when) : "") + ".</p><p><a href=\"" + mailEscape(links.season) + "\">Pay " + PLANS.season.label + " for the season</a><br><a href=\"" + mailEscape(links.year) + "\">Pay " + PLANS.year.label + " for the year</a></p></div>"
@@ -4246,6 +4305,8 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     const mailed = await sendMail({
       to: account.email,
       replyTo: reply || supportReply(),
+      forParent: true,
+      origin,
       subject: (hitsWords.flag ? "Check this booking: " : "Booking request: ") + (titled || "a job"),
       text: fullText, html: fullHtml, ics
     });
@@ -4274,8 +4335,8 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     if (method === "DELETE") {
       const id = String(body.id || "");
       if (!/^[A-Za-z0-9_-]{6,80}$/.test(id)) return withCors(json(400, { ok: false, error: "id" }), req.headers && req.headers.origin);
-      const jobs = (await loadJobs(account.id)).filter((j) => j.id !== id);
-      await saveJobs(account.id, jobs);
+      const jobs = (await loadJobs(account.id, tzOf(account))).filter((j) => j.id !== id);
+      await saveJobs(account.id, jobs, tzOf(account));
       return withCors(json(200, { ok: true }), req.headers && req.headers.origin);
     }
     if (body.replaceDevice === true) {
@@ -4363,6 +4424,8 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
             await sendMail({
               to: account.email,
               replyTo: supportReply() || "support@hustlebuilder.org",
+              forParent: true,
+              origin,
               subject: "We hid the page while we check a report",
               text: "A few people asked us to look at the page.\n\nWe hid it for now. The page and the draft are still saved. Nothing new will be booked while it is hidden.\n\nIf this was a mistake, reply to this email.\n",
               html: "<div style=\"font:18px/1.5 system-ui,sans-serif\"><p>A few people asked us to look at the page.</p><p>We hid it for now. The page and the draft are still saved. Nothing new will be booked while it is hidden.</p><p>If this was a mistake, reply to this email.</p></div>"
@@ -4716,7 +4779,7 @@ async function remindAccount(id, origin, dry, due) {
         const meta = await readJson("pages/" + s + ".json");
         if (meta && meta.accountId === account.id && meta.status === "live") {
           liveSlug = s;
-          liveBiz = String(meta.business || meta.title || "").trim();
+          liveBiz = String((meta.names && meta.names.biz) || (meta.card && meta.card.title) || meta.business || meta.title || "").trim();
           break;
         }
       }
@@ -5027,6 +5090,7 @@ async function requestLocks(req) {
   }
   if(route==='report')keys.push('quota:report:'+sha(clientIp(req)));
   if(route==='my-jobs/cancel-request')keys.push('quota:kidcancel:'+sha(clientIp(req)));
+  if(route==='playtest'||(req.method==='DELETE'&&route==='account'))keys.push('playtest:'+PLAYTEST_CODE);
   keys.push(...[...accountIds].map(id=>'account:'+id));
   const readOnly=/^(GET|HEAD)$/.test(String(req.method).toUpperCase())&&(/^(site\/|card\/|qr\/|slug$|plans$|test\/outbox$|book$)/.test(route));
   // Each of these used to take the site-wide exclusive lock (pausing every
@@ -5050,7 +5114,7 @@ const STATIC_GET_PATHS = new Set([
 function isStorageFreeRequest(req, method, pathname) {
   if (method === "OPTIONS") return true;
   if (method !== "GET") return false;
-  if (STATIC_GET_PATHS.has(pathname) || /^\/api\/qr\/[a-z0-9][a-z0-9-]{1,40}\.png$/.test(pathname)) return true;
+  if (STATIC_GET_PATHS.has(pathname) || STATIC_GET_PATHS.has(pathname.toLowerCase()) || /^\/api\/qr\/[a-z0-9][a-z0-9-]{1,40}\.png$/.test(pathname)) return true;
   if (pathname !== "/api/me" && pathname !== "/api/account") return false;
   // The browser probes /api/me even for a first-time guest. Headers with
   // possible credentials go through the normal locked authorization path.

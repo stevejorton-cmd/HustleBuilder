@@ -2479,7 +2479,7 @@ test("the home screen app can install and keep the builder offline", async () =>
   assert.ok(manifest.icons.some((icon) => icon.purpose === "any" && icon.sizes === "512x512"));
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
   assert.match(sw, /pathname\.startsWith\("\/api\/"\)/);
-  assert.match(sw, /hustle-shell-5/);
+  assert.match(sw, /hustle-shell-6/);
   assert.match(sw, /\/config\/season\.js/);
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /rel="manifest"/);
@@ -3389,8 +3389,8 @@ test("yard cleanup and winter prep is a bookable job with parent-approved tools"
   assert.match(src, /\{id:"prep",name:"Winter prep"/);
   assert.match(src, /A parent approves the tools for each job\./);
   assert.doesNotMatch(src, /hand tools only/i);
-  assert.match(src, /Yard and gutter cleanup/);
-  assert.equal(/ladder/i.test(src), false);
+  assert.match(src, /Yard and leaf cleanup/);
+  assert.equal(/gutter|ladder/i.test(src), false);
   assert.match(src, /flyerStyle:"ink"/);
   const { genSite } = extractBuilderParts(src);
   const html = genSite(demoCfg({
