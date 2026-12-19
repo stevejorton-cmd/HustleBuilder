@@ -382,8 +382,9 @@ img.scene{object-fit:cover;object-position:60% 45%;display:block}
 
 @media (min-width:960px){
   .shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(480px,46%)}
-  .edit{padding:28px 44px 136px;margin:0 0 0 auto;width:100%}
-  .nav{right:auto;width:calc(100% - max(46%,480px));justify-content:flex-end;padding-right:44px}
+  .edit{max-width:860px;padding:28px clamp(24px,3.5vw,44px) 136px;margin:0 auto;width:100%}
+  .nav{right:auto;width:calc(100% - max(46%,480px));justify-content:center;padding:12px clamp(24px,3.5vw,44px)}
+  .nav .btn{max-width:300px}
   .nav .btn.peek{display:none}
   .stage,.shell.sheet .stage{display:flex;position:sticky;inset:auto;top:62px;height:calc(100vh - 62px);flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:1;border-left:1px solid var(--line);
     background:radial-gradient(ellipse at 50% 24%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 62%),var(--stage)}
