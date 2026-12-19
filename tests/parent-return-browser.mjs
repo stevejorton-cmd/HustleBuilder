@@ -49,7 +49,7 @@ try {
   const code = await tablet.$eval("#acctCodeMsg", (e) => e.textContent.match(/\d{6}/)[0]);
   await tablet.type("#acctCode", code);
   await tablet.click("#acctVerify");
-  await tablet.waitForFunction(() => /Signed in/.test(document.getElementById("accountMsg").textContent), { timeout: 15000 });
+  await tablet.waitForFunction(() => /Signed in/.test(document.getElementById("accountMsg").textContent) && document.getElementById("acctSignIn").hidden, { timeout: 15000 });
   s = await state(tablet);
   check("the code signs in and shows the account", s.signIn === null && s.header === "Your account", JSON.stringify(s));
   const published = await tablet.evaluate(async () => {
@@ -76,9 +76,9 @@ try {
   await phone.click("#acctSend");
   await phone.waitForFunction(() => /code is \d{6}/.test(document.getElementById("acctCodeMsg").textContent));
   const outbox = await phone.evaluate(async (email) => (await (await fetch("/api/test/outbox?email=" + encodeURIComponent(email))).json()).messages, email);
-  const codeMail = outbox.filter((m) => m.subject === "Your Hustle Builder code").pop();
+  const codeMail = outbox.filter((m) => m.subject === "Open your kids’ pages — Hustle Builder sign-in").pop();
   const link = (codeMail.text.match(/https?:\/\/\S+\/api\/auth\/link\/[a-f0-9]{48}/) || [])[0];
-  check("the code email has a one-tap sign-in link", !!link && /Sign in on this device/.test(codeMail.html));
+  check("the code email has a one-tap sign-in link", !!link && /Open my kids’ pages/.test(codeMail.html));
   await phone.goto(link, { waitUntil: "networkidle2" });
   check("opening the link only shows a button", /Sign in to Hustle Builder/.test(await phone.evaluate(() => document.body.innerText)) && (await phone.evaluate(async () => (await fetch("/api/me")).status)) === 401);
   await Promise.all([phone.waitForNavigation({ waitUntil: "networkidle2" }), phone.click("form button")]);

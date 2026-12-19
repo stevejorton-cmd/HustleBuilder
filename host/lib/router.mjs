@@ -3345,10 +3345,18 @@ async function routeRequest(req) {
       replyTo: reply,
       forParent: true,
       origin,
-      subject: "Your Hustle Builder code",
+      subject: "Open your kids’ pages — Hustle Builder sign-in",
       expiresAt:account.verifyExpires,
-      text: "Your code is " + code + ".\n\nOr tap this link to sign in on the phone or computer you open it on:\n" + signInUrl + "\n\nThe code and the link expire in 20 minutes and work once. If you did not ask for this, ignore this email.\n\nPublishing a page shows a child’s first name and a town. A booked job’s name, address, and time are saved until about 30 days after the scheduled job for the family calendar." + unread,
-      html: "<p style=\"font:18px/1.45 system-ui,sans-serif\">Your code is <b style=\"font-size:22px;letter-spacing:2px\">" + code + "</b></p><p style=\"font:18px/1.45 system-ui,sans-serif\"><a href=\"" + mailEscape(signInUrl) + "\" style=\"display:inline-block;background:#14181d;color:#ffffff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:700\">Sign in on this device</a></p><p style=\"font:16px/1.45 system-ui,sans-serif;color:#5a6672\">The button signs in the phone or computer you open this email on. The code and the button expire in 20 minutes and work once. If you did not ask for this, ignore this email.</p>" + (reply ? "" : "<p style=\"font:18px/1.45 system-ui,sans-serif\">Replies to this email aren't read.</p>")
+      text: "Open your kids’ pages on this phone or computer:\n" + signInUrl + "\n\nYour code is " + code + ".\n\nThe button and code expire in 20 minutes and work once. Signing in on a new phone keeps your other devices signed in.\n\nBookmark hustlebuilder.org/account to come back anytime — no password needed.\n\nIf you did not ask for this, ignore this email.\n\nPublishing a page shows a child’s first name and a town. A booked job’s name, address, and time are saved until about 30 days after the scheduled job for the family calendar." + unread,
+      html: "<div style=\"font:16px/1.55 system-ui,-apple-system,sans-serif;color:#16201C;max-width:480px\">"
+        + "<h2 style=\"margin:0 0 12px;font-size:22px;line-height:1.2\">Your Hustle Builder sign-in</h2>"
+        + "<p style=\"margin:0 0 16px\"><a href=\"" + mailEscape(signInUrl) + "\" style=\"display:inline-block;background:#D94B3D;color:#FFFFFF;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:700;font-size:17px\">Open my kids’ pages</a></p>"
+        + "<p style=\"margin:0 0 8px;color:#4F6358\">Or type this 6-digit code on the other screen:</p>"
+        + "<p style=\"margin:0 0 18px\"><b style=\"display:inline-block;padding:10px 16px;border-radius:10px;background:#F4F1EA;border:1px solid #E5E0D6;font-size:24px;letter-spacing:3px;color:#16201C\">" + code + "</b></p>"
+        + "<p style=\"margin:0 0 10px;font-size:14.5px;color:#4F6358\"><b>Coming back later?</b> Bookmark <b>hustlebuilder.org/account</b> — no password needed. Signing in on a new phone keeps your other devices signed in.</p>"
+        + "<p style=\"margin:0;font-size:14px;color:#6B7280\">The button and code expire in 20 minutes and work once. If you did not ask for this, ignore this email.</p>"
+        + (reply ? "" : "<p style=\"margin:12px 0 0;font-size:13.5px;color:#6B7280\">Replies to this email aren't read.</p>")
+        + "</div>"
     });
     if (!mailed.ok) return withCors(json(503, { ok: false, error: "mail" }), req.headers && req.headers.origin);
     const out = { ok: true, test: !!mailed.test };

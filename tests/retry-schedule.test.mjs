@@ -109,7 +109,7 @@ test('parent signup code and welcome send immediately at night; repeat signin st
     assert.equal(JSON.parse(verified.body).ok, true);
     assert.match(verified.headers['set-cookie'], /HttpOnly/);
   }
-  assert.equal(messages.filter(m => /Hustle Builder code/.test(m.subject)).length, 2);
+  assert.equal(messages.filter(m => /Hustle Builder (code|sign-in)/.test(m.subject)).length, 2);
   assert.equal(messages.filter(m => /Welcome to Hustle Builder/.test(m.subject)).length, 1);
   assert.deepEqual(messages.flatMap(m => m.to), [email, email, email]);
   assert.deepEqual(await base.list('mailqueue/'), []);

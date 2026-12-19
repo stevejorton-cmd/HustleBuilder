@@ -1236,7 +1236,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
       <summary>How do I get back into my account and let my kids edit?</summary>
       <p><b>1. Get back in anytime:</b> Go to <b>hustlebuilder.org/account</b>, enter your parent email, and tap the link or enter the 6-digit code. You can stay signed in on more than one phone or computer at once.</p>
       <p><b>2. Add more than one kid:</b> Inside your account, tap <b>+ Add another kid's page</b>. One family plan covers every kid, and each kid gets their own card with <b>Edit website</b>, <b>Flyers</b>, and <b>Jobs</b>.</p>
-      <p><b>3. Let kids edit safely:</b> On a shared device, tap <b>Edit website</b> on that kid's card. The <b>Editing: [Name]</b> bar at the top always shows whose page is open so siblings never overwrite each other. Or share the 8-character <b>Family jobs code</b> from <b>My jobs</b> so a kid can view booking requests on their own phone without signing in as you.</p>
+      <p><b>3. Let kids edit safely:</b> On each kid’s card, tap <b>Send edit link to [Name]</b> so they can update services, prices, schedule, flyers, and their own jobs from their own phone or Chromebook — without access to billing, Venmo, or siblings’ pages. You can revoke the link anytime.</p>
       <p><b>4. Start a brand-new draft:</b> A kid can also visit <b>hustlebuilder.org/?build=1</b> without signing in, build their draft, and tap <b>Email my parent an invitation</b> on Step 8 for you to approve.</p>
     </details>
     <button type="button" class="btn ghost block" id="parentsKid" onclick="hbCloseParents(true)">I'm a kid, let me build</button>
@@ -1423,9 +1423,13 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
           <div id="acctCodeBox" hidden>
             <label class="field" for="acctCode"><span>Code from the email</span><input type="text" id="acctCode" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" maxlength="8"></label>
             <button type="button" class="btn block" id="acctVerify">Sign in</button>
-            <p class="small2">Or tap <b>Sign in on this device</b> in the email to log in directly from that phone or computer.</p>
+            <p class="small2">Or tap <b>Open my kids’ pages</b> in the email to sign in directly on that phone or computer.</p>
           </div>
-          <p class="small2">Tip: <b>hustlebuilder.org/account</b> always brings you back here. Signing in on a new phone keeps your other devices signed in.</p>
+          <p class="small2">Tip: <b>hustlebuilder.org/account</b> always brings you back here — no password needed. Signing in on a new phone keeps your other devices signed in.</p>
+          <details class="help" id="acctFindHelp" style="margin-top:12px">
+            <summary>Can’t find your kid’s page?</summary>
+            <p class="small2" style="margin-top:6px">Search your inbox (or a co-parent’s inbox) for <b>Hustle Builder</b> to see which email received your page-live link, then enter that address above.</p>
+          </details>
         </div>
         <label class="field" id="accountVenmoField" for="acctVenmo" hidden><span>Family Venmo</span><input type="text" id="acctVenmo" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="parent-business"><small>Neighbors will see this Venmo name. Enter it once. Pay links use it on every job.</small></label>
         <p class="status" id="venmoMsg" role="status"></p>
@@ -1438,7 +1442,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
           <summary>How to access your account &amp; let your kids edit</summary>
           <p class="small2" style="margin-top:8px"><b>Bookmark your link:</b> <b>hustlebuilder.org/account</b> always brings you back here. Multiple phones and computers can stay signed in at the same time.</p>
           <p class="small2"><b>Multiple kids:</b> Tap <b>+ Add another kid's page</b> above. Each kid gets their own card with <b>Edit website</b>, <b>Flyers</b>, and <b>Jobs</b>, and one family plan covers everyone.</p>
-          <p class="small2"><b>Editing safely:</b> Tap <b>Edit website</b> on a kid's card — the <b>Editing: [Name]</b> bar at the top always shows whose page is open so siblings never overwrite each other.</p>
+          <p class="small2"><b>Editing safely:</b> Tap <b>Send edit link to [Name]</b> on a kid’s card to text them a private, revocable link scoped strictly to their own page — billing, Venmo, and siblings stay locked to you.</p>
           <p class="small2"><b>Kid-only booking view:</b> Share the 8-character <b>Family jobs code</b> from the <b>My jobs</b> tab so a kid can check requests on their own phone (they can view requests and ask you to cancel, not confirm/cancel or change billing).</p>
         </details>
       </section>
@@ -7872,20 +7876,26 @@ async function showAccount(message){
   if(box)box.innerHTML="";
   if(otherOwnerNotice&&box){
     const notice=document.createElement("p"); notice.className="acct-other-owner"; notice.id="acctOtherOwnerNotice";
-    notice.textContent="Heads up: This device had a draft saved under a different parent email, so it was kept separate from "+(data.email||"this account")+". Sign out below if you meant to open that parent’s account instead.";
+    notice.textContent="Heads up: This device has a saved draft linked to a different parent email, so it was kept separate from "+(data.email||"this account")+". Tap Sign out at the top if you meant to open that parent’s account instead.";
     box.appendChild(notice);
   }
   if(!data.sites||!data.sites.length){
     if(box){
-      const p=document.createElement("p"); p.textContent="No published pages on this email yet. Tap Build a kid's page above to create one, or sign out below to try another parent email."; box.appendChild(p);
-      /* The most common reason a returning parent sees nothing: they set
-         the page up with a different email. Signing in with any email
-         works, so say so instead of leaving them at an empty account. */
+      const card=document.createElement("div"); card.className="acct"; card.id="acctFindKid";
+      const h=document.createElement("h3"); h.textContent="Find your kid’s page"; card.appendChild(h);
+      const p=document.createElement("p"); p.textContent="No published pages are linked to "+(data.email||"this email")+" yet. Tap Build a kid’s page above to start one, or check if you signed up with a different email."; card.appendChild(p);
       if(!(data.builds&&data.builds.length)){
+        const hasOtherLocal=!!(otherOwnerNotice||(typeof draftOwner!=="undefined"&&draftOwner&&typeof draftBelongsTo==="function"&&!draftBelongsTo(draftOwner,data.email||"")));
         const hint=document.createElement("p"); hint.className="small2"; hint.id="acctOtherEmail";
-        hint.textContent="Expected to see your kid’s page? It may be on a different email. You are signed in as "+(data.email||"this email")+". Sign out below, then sign in with the email you used when you set it up.";
-        box.appendChild(hint);
+        hint.textContent=hasOtherLocal
+          ?"Good news: this device has a saved draft under a different parent email (hidden for privacy). Try another email below — like a spouse’s or work email — or search your inbox for “Hustle Builder”."
+          :"Try another email you might have used (like a spouse’s or work email), or search your inbox for “Hustle Builder” to see which email got your page-live link.";
+        card.appendChild(hint);
       }
+      const tryBtn=document.createElement("button"); tryBtn.type="button"; tryBtn.className="btn ghost"; tryBtn.textContent="Try another email"; tryBtn.style.marginTop="8px";
+      tryBtn.onclick=()=>{const out=$("#acctSignOut");if(out&&out.onclick)out.onclick();};
+      card.appendChild(tryBtn);
+      box.appendChild(card);
     }
     return;
   }

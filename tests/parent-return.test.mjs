@@ -122,10 +122,10 @@ test("the code email carries a one-tap sign-in link that works once", async () =
   const email = "link@example.com";
   await signIn(email); // an existing parent, coming back
   const start = await json(await call("POST", "/api/auth/start", { body: { email } }));
-  const mail = (await outbox(email)).filter((m) => m.subject === "Your Hustle Builder code").pop();
+  const mail = (await outbox(email)).filter((m) => m.subject === "Open your kids’ pages — Hustle Builder sign-in").pop();
   const link = new URL(start.body.devLink);
   assert.match(mail.text, new RegExp(link.pathname.replace(/\//g, "\\/")));
-  assert.match(mail.html, /Sign in on this device/);
+  assert.match(mail.html, /Open my kids’ pages/);
   // Opening the link (a mail scanner, a preview) only shows a button.
   const view = await call("GET", link.pathname);
   assert.equal(view.status, 200);
