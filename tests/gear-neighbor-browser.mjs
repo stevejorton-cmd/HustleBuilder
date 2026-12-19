@@ -151,8 +151,12 @@ try{
   await parent.waitForSelector('[data-gear-download="badge-svg"]:not([disabled])');
   assert.match(await parent.$eval('.hbgear-milestone',el=>el.textContent),/Operator unlocked/);
   assert.match(await parent.$eval('.hbgear-free-pill',el=>el.textContent),/Free logo & print files/);
-  assert.match(await parent.$eval('.hbgear-intro',el=>el.textContent),/printed ordering comes later/);
-  assert.equal(await parent.$('dialog.hbgear a[href]'),null);
+  assert.match(await parent.$eval('.hbgear-intro',el=>el.textContent),/Download free print-ready PNG & SVG files anytime/);
+  assert.ok(await parent.$('.hbgear-handoff'));
+  const printLinks=await parent.$$eval('dialog.hbgear a[href]',els=>els.map(a=>({href:a.getAttribute('href'),target:a.getAttribute('target'),rel:a.getAttribute('rel')})));
+  assert.equal(printLinks.length,4);
+  for(const l of printLinks){assert.match(l.href,/^https:\/\/(?:www\.)?(?:printful|printify)\.com\//);assert.equal(l.target,'_blank');assert.equal(l.rel,'noopener noreferrer');}
+  assert.ok(await parent.$('[data-gear-copy-specs="true"]'));
   assert.ok(await parent.$('.hbgear-preview-cap'));
   assert.ok(await parent.$('[data-gear-download="cap-png"]'));
   pass('three parent-Done jobs unlock free Operator artwork and queue one opted-in parent email, with sibling progress unchanged');

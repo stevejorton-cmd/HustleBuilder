@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {
   normalizeGearBrand, gearMonogram, gearInkColors, gearFontFaces,
   buildGearArtworkSVG, buildGearPreviewSVG, gearFilename, gearExportSize,
-  GEAR_COLORS, GEAR_STYLES
+  GEAR_COLORS, GEAR_STYLES, GEAR_PRINT_LINKS
 } from '../assets/gear-studio.mjs';
 
 const base = Object.freeze({ businessName: 'Drew’s Reading Corner', firstName: 'Drew', accent: '#245B45', font: 'workwear', tagline: 'A little practice. A lot of progress.', completedJobs: 3 });
@@ -206,4 +206,16 @@ test('font readiness resolves the real builder import stylesheet into embedded b
   assert.equal(calls[0].url, new URL('../assets/barlow.css', import.meta.url).href);
   assert.equal(merged.loaded.length, 3, 'fallback merge does not duplicate a supplied face');
   assert.equal(gearFontFaces(merged.css, 'anton', fontData).length, 3);
+});
+
+test('parent-only print links use clean HTTPS provider URLs without tracking or kid data', () => {
+  const urls = Object.values(GEAR_PRINT_LINKS);
+  assert.ok(urls.length >= 3);
+  for (const raw of urls) {
+    const u = new URL(raw);
+    assert.equal(u.protocol, 'https:');
+    assert.match(u.hostname, /^(?:www\.)?(?:printful|printify)\.com$/);
+    assert.equal(u.search, '');
+    assert.equal(u.hash, '');
+  }
 });

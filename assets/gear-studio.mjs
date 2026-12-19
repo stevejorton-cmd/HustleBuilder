@@ -1,5 +1,5 @@
 /* My Business Gear receives public brand data. It never reads an account, draft,
-   job store, or contact details. Printed gear is not offered in the preview. */
+   job store, or contact details. Printing links appear only for signed-in parents. */
 
 export const GEAR_STYLES = Object.freeze([
   Object.freeze({ id: 'classic', name: 'Classic', detail: 'A clean, everyday mark' }),
@@ -13,6 +13,13 @@ export const GEAR_COLORS = Object.freeze([
   Object.freeze({ id: 'navy', name: 'Navy', hex: '#263D56' }),
   Object.freeze({ id: 'white', name: 'White', hex: '#FFFFFF' })
 ]);
+// Verified official pages (200 OK). Zero artwork, identity, or checkout data is sent.
+export const GEAR_PRINT_LINKS = Object.freeze({
+  shirt: 'https://www.printful.com/make-your-own-shirt',
+  hoodie: 'https://www.printful.com/custom-hoodies',
+  cap: 'https://www.printful.com/custom-embroidered-hats',
+  printify: 'https://printify.com/custom-hoodies/'
+});
 const FONTS = Object.freeze({
   workwear: { family: 'Barlow Condensed', weight: 900, italic: true },
   bebas: { family: 'HB-bebas', weight: 400, copyright: 'Bebas Neue. Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue).' },
@@ -298,7 +305,7 @@ export function openGearStudio(props = {}) {
   const business = element('p', 'hbgear-business', brand.businessName); heading.append(title, business);
   const closeButton = button('×', 'hbgear-close'); closeButton.setAttribute('aria-label', 'Close My Business Gear');
   header.append(heading, closeButton); inner.append(header);
-  inner.append(element('p', 'hbgear-intro', 'Preview your logo on real gear. Download free print-ready PNG & SVG files anytime — printed ordering comes later.'));
+  inner.append(element('p', 'hbgear-intro', props.canShop === true && !brand.previewOnly ? 'Preview your logo on real gear. Download free print-ready PNG & SVG files anytime — parents can print them below.' : 'Preview your logo on real gear. Download free print-ready PNG & SVG files anytime.'));
   if (brand.previewOnly) inner.append(element('p', 'hbgear-draft-note', 'Preview from this device’s draft. A parent can open My Business Gear from their account for saved job milestones.'));
 
   const content = element('div', 'hbgear-content');
@@ -383,8 +390,53 @@ export function openGearStudio(props = {}) {
     }
     box.append(actions); downloadGrid.append(box);
   }
-  downloads.append(downloadGrid);
+  downloads.append(downloadGrid, element('p', 'hbgear-print-note', 'Cap files use one solid ink and bold lettering. PNG and SVG files are print artwork, not embroidery stitch files — ask your printer to digitize and check letter size before ordering.'));
   const status = element('p', 'hbgear-status', 'Preparing your print fonts…'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); downloads.append(status); inner.append(downloads);
+
+  if (props.canShop === true && !brand.previewOnly) {
+    const handoff = element('section', 'hbgear-handoff');
+    const handoffHeading = element('div', 'hbgear-section-heading');
+    handoffHeading.append(element('h3', '', 'Print this design'), element('p', '', 'Parent-only options · zero kid data sent'));
+    handoff.append(handoffHeading);
+    handoff.append(element('p', 'hbgear-handoff-copy', 'Download the PNG or SVG above, then upload it yourself at a local print shop or print-on-demand service. Hustle Builder sells nothing printed, adds no markup, and sends no account or child data when you open these links.'));
+    const links = element('div', 'hbgear-print-links');
+    for (const [key, label] of [['shirt', 'Tees at Printful ↗'], ['hoodie', 'Hoodies at Printful ↗'], ['printify', 'Youth blanks at Printify ↗'], ['cap', 'Embroidered caps at Printful ↗']]) {
+      const link = document.createElement('a');
+      link.className = 'hbgear-print-link';
+      link.href = GEAR_PRINT_LINKS[key];
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.dataset.gearPrintLink = key;
+      link.textContent = label;
+      links.append(link);
+    }
+    const copyBtn = button('Copy print shop specs', 'hbgear-secondary');
+    copyBtn.dataset.gearCopySpecs = 'true';
+    const copyStatus = element('p', 'hbgear-handoff-status');
+    copyStatus.setAttribute('role', 'status');
+    copyBtn.addEventListener('click', async () => {
+      const cloth = GEAR_COLORS.find(c => c.id === selection.color) || GEAR_COLORS[0];
+      const styleObj = GEAR_STYLES.find(s => s.id === selection.style) || GEAR_STYLES[0];
+      const specs = [
+        `Business: ${brand.businessName}`,
+        `Style: ${styleObj.name} · Garment color: ${cloth.name} (${cloth.hex})`,
+        `Placement: ${selection.placement === 'back' ? 'Large back print (tee/hoodie)' : 'Left chest mark (tee) / Center chest (hoodie)'} · Cap: front crown, single-ink embroidery`,
+        `Artwork files: Transparent PNG (4,500×4,500 px tee/hoodie, 4,800×2,400 px cap) or embedded-font Vector SVG`,
+        `Note: Please review sizing, color contrast, and embroidery digitization before production.`
+      ].join('\n');
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(specs);
+        else throw new Error('no clipboard');
+        if (!closed) copyStatus.textContent = 'Print specs copied. Paste into an email or message to your print shop.';
+      } catch {
+        if (!closed) copyStatus.textContent = 'Could not copy automatically. Specs: ' + specs.replace(/\n/g, ' | ');
+      }
+    });
+    const handoffActions = element('div', 'hbgear-handoff-actions');
+    handoffActions.append(copyBtn);
+    handoff.append(links, handoffActions, copyStatus);
+    inner.append(handoff);
+  }
 
   if (props.canManagePreference === true && !brand.previewOnly && typeof props.onPreferenceChange === 'function') {
     const preference = element('section', 'hbgear-preference'), label = element('label', 'hbgear-check'), input = document.createElement('input');
