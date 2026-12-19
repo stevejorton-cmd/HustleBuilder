@@ -101,10 +101,11 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
-  const isBuilder = url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/parents";
+  const isBuilder = url.pathname === "/" || url.pathname === "/index.html";
+  const isParents = url.pathname === "/parents" || url.pathname === "/parents.html";
   const isImage = imagePaths.has(url.pathname);
-  if (!isBuilder && !isImage && SHELL.indexOf(url.pathname) < 0) return;
-  const key = isBuilder ? "/" : url.pathname;
+  if (!isBuilder && !isParents && !isImage && SHELL.indexOf(url.pathname) < 0) return;
+  const key = isBuilder ? "/" : isParents ? "/parents" : url.pathname;
   event.respondWith(
     fetch(event.request).then((res) => {
       const good = isImage ? usableImage(res) : res.ok && res.type === "basic";

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#245B45">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/barlow.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/barlow.css"></noscript>
+<link rel="icon" href="/favicon.svg?v=hustle-slashes-1" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="canonical" href="https://hustlebuilder.org/parents">
+<title>For parents — Hustle Builder</title>
+<meta name="description" content="A parent puts a kid's neighborhood business online. $9.99 for the season, or $19.99 for a year. It never auto-renews.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hustle Builder">
+<meta property="og:title" content="Your kid's first neighborhood business">
+<meta property="og:description" content="$9.99 for the season. Never auto-renews.">
+<meta property="og:url" content="https://hustlebuilder.org/parents">
+<meta property="og:image" content="https://hustlebuilder.org/assets/og-home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your kid's first neighborhood business">
+<meta name="twitter:description" content="$9.99 for the season. Never auto-renews.">
+<meta name="twitter:image" content="https://hustlebuilder.org/assets/og-home.png">
+<script src="/config/season.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#F7F4EE;color:#16201C;font:16.5px/1.55 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+button,a{font:inherit}
+:focus-visible{outline:3px solid #1E6FD9;outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid transparent;border-radius:12px;background:#245B45;color:#FFFFFF;font-weight:700;font-size:16px;line-height:1.2;padding:10px 22px;min-height:48px;cursor:pointer;text-decoration:none;transition:background .15s ease,transform .12s ease}
+.btn.block{width:100%}
+.btn:active{transform:scale(.98)}
+a.link{color:#245B45;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#forParents{min-height:100vh;background:#F7F4EE;color:#16201C;padding:32px 20px 64px}
+#forParents .parents-wrap{max-width:1100px;margin:0 auto}
+.parents-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:44px;align-items:start;margin-bottom:32px}
+#forParents h1{font-family:"Barlow",system-ui,sans-serif;font-weight:800;font-size:clamp(34px,4.2vw,52px);line-height:1.06;letter-spacing:-.03em;margin:10px 0 14px;color:#16201C}
+.parents-kicker{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#FFFFFF;border:1px solid #E3DFD6;font-size:12.5px;font-weight:700;letter-spacing:.03em;margin:0;color:#245B45}
+.parents-price{font-size:20px;font-weight:800;margin:12px 0 4px;color:#16201C}
+.parents-year{margin:0 0 18px;color:#3E4F45;font-size:16px}
+.parents-note{color:#53625A;font-size:15px;margin:12px 0 0;line-height:1.5}
+#parentsStart{background:#245B45;color:#FFFFFF;border-radius:14px;min-height:54px;font-size:17px;box-shadow:0 10px 24px -8px rgba(36,91,69,.48)}
+#parentsStart:hover{background:#1D4A38}
+.parents-trust{margin:10px 0 4px;font-size:13.5px;font-weight:600;color:#2E5947;line-height:1.45}
+#forParents h2{font-family:"Barlow",system-ui,sans-serif;font-weight:800;font-size:24px;letter-spacing:-.02em;margin:32px 0 12px;color:#16201C}
+.parents-steps{margin-top:24px;background:#FFFFFF;border:1px solid #E5E0D6;border-radius:20px;padding:20px 22px;box-shadow:0 10px 28px -12px rgba(22,32,28,.09)}
+#forParents .parents-steps h2{margin:0 0 10px;font-size:20px}
+.parents-steps ol{margin:0;padding-left:20px}
+#forParents li{margin:0 0 8px;color:#2B3A33}
+#forParents p,#forParents li{font-size:16px;line-height:1.55}
+#forParents > .parents-wrap > ul{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+#forParents > .parents-wrap > ul li{background:#FFFFFF;border:1px solid #E5E0D6;border-radius:16px;padding:18px;margin:0;box-shadow:0 8px 22px -12px rgba(22,32,28,.08);font-weight:600;color:#16201C}
+#forParents details{background:#FFFFFF;border:1px solid #E5E0D6;border-radius:14px;padding:14px 18px;margin:0 0 10px;box-shadow:0 4px 14px -8px rgba(22,32,28,.06)}
+#forParents summary{font-weight:700;font-size:16px;cursor:pointer;min-height:28px;color:#16201C}
+#forParents details p{margin:10px 0 2px;color:#4D5C54}
+#forParents .parents-demo h2{margin-top:0;font-size:20px}
+.parents-example{background:#20262C;color:#F6F4EF;border:1px solid #303942;border-radius:22px;padding:0;margin-top:10px;overflow:hidden;box-shadow:0 24px 56px -18px rgba(15,23,20,.38)}
+.parents-example-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#161B20;border-bottom:1px solid rgba(255,255,255,.08)}
+.parents-example-dots{display:inline-flex;gap:5px;flex:none}
+.parents-example-dots i{width:9px;height:9px;border-radius:999px;background:rgba(255,255,255,.22);display:block}
+.parents-example-url{flex:1;min-width:0;text-align:center;font-size:12px;font-weight:600;color:#B8C2CC;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.parents-example-hero{position:relative;overflow:hidden;background:#20262C}
+.parents-example-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center 46%}
+.parents-example-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(32,38,44,.04) 0%,rgba(32,38,44,.12) 48%,rgba(32,38,44,.86) 84%,#20262C 100%);pointer-events:none}
+.parents-example-body{position:relative;margin-top:-44px;padding:0 22px 20px}
+.parents-example b#parentsExampleName{display:block;font-size:clamp(28px,3.2vw,36px);font-weight:800;line-height:1.05;letter-spacing:-.028em;margin:0 0 10px;color:#FFFFFF;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+.parents-example .parents-example-tag{margin:0 0 16px;padding-left:12px;border-left:3.5px solid #D94B3D;font-size:15px;font-weight:500;line-height:1.35;color:#E2E6EA}
+.parents-example-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:#D94B3D;color:#FFFFFF;font-family:"Barlow",system-ui,sans-serif;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:0 10px 24px -8px rgba(217,75,61,.6);transition:filter .15s,transform .12s}
+.parents-example-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.parents-example-pills{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px}
+.parents-example-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#2C3640;border:1px solid rgba(255,255,255,.11);font-size:12.5px;font-weight:600;color:#E8ECEF}
+.parents-example-pill::before{content:"";width:6px;height:6px;border-radius:999px;background:#D94B3D;flex:none}
+.parents-example-rates-head{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9BA7B4;margin:0 0 8px}
+.parents-example-rates{display:grid;gap:8px;margin:0}
+.parents-example-rate{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:12px;background:#2C3640;border:1px solid rgba(255,255,255,.1)}
+.parents-example-rate span{font-size:14.5px;font-weight:700;color:#F6F4EF}
+.parents-example-rate strong{font-size:18px;font-weight:800;color:#FF7B6E;font-variant-numeric:tabular-nums;white-space:nowrap}
+.parents-demo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:14px}
+.parents-preview-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;background:#245B45;color:#FFFFFF;font-weight:700;font-size:15.5px;border:0;border-radius:12px;cursor:pointer;text-decoration:none;box-shadow:0 8px 18px -6px rgba(36,91,69,.45);transition:background .15s,transform .12s}
+.parents-preview-link:hover{background:#1D4A38;transform:translateY(-1px)}
+.parents-demo-live{font-weight:700;font-size:15px;color:#245B45;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.parents-demo-live:hover{color:#163B2C}
+#parentsKid{margin-top:20px;background:#FFFFFF;color:#16201C;border:1.5px solid #D5D0C5;box-shadow:0 4px 12px -4px rgba(22,32,28,.08)}
+#parentsKid:hover{background:#F0EDE6}
+@media(max-width:760px){.parents-hero{grid-template-columns:1fr;gap:24px}.parents-demo .parents-example-photo{aspect-ratio:16/9}}
+</style>
+</head>
+<body>
+<section id="forParents" aria-label="For parents">
+  <div class="parents-wrap">
+    <div class="parents-hero">
+      <div class="parents-pitch">
+        <p class="parents-kicker">For parents</p>
+        <h1>Your kid's first business, live this weekend.</h1>
+        <p class="parents-note">A parent owns the account and runs the page. Your kid can help build it.</p>
+        <p class="parents-price" id="parentsPrice">$9.99 for the season, never auto-renews.</p>
+        <p class="parents-year">$19.99 covers a full year. Same promise: one payment, then it stops.</p>
+        <a class="btn block" id="parentsStart" href="/?build=1">Build a free draft</a>
+        <p class="parents-trust">First name &amp; town only · Your phone &amp; email stay private · You approve every booking</p>
+        <p class="parents-note"><a class="link" href="/?account=1">Already started? Sign in to your parent account</a></p>
+        <p class="parents-note">Free for 14 days once you publish. After that, choose a one-time plan only if you want to keep it live — no automatic charges, ever.</p>
+        <div class="parents-steps" role="group" aria-labelledby="parentsStepsTitle">
+          <h2 id="parentsStepsTitle">Three steps</h2>
+          <ol>
+            <li><b>Your kid can help build.</b> They pick the work, the prices, and the look of the page.</li>
+            <li><b>You own it.</b> The account is yours. You check your email and say yes before it goes online.</li>
+            <li><b>Neighbors book.</b> A request comes to you first. Nothing is booked until you reply.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="parents-demo">
+        <h2>A website they can make their own</h2>
+        <article class="parents-example" aria-label="Example neighbor website preview">
+          <div class="parents-example-bar" aria-hidden="true">
+            <span class="parents-example-dots"><i></i><i></i><i></i></span>
+            <span class="parents-example-url" id="parentsExampleUrl">hustlebuilder.org/taylor</span>
+          </div>
+          <div class="parents-example-hero">
+            <img class="parents-example-photo" id="parentsExamplePhoto" src="/assets/v5/prep.jpg" alt="Brown paper lawn bags, a metal leaf rake, and work gloves in a neighborhood yard" width="1280" height="720">
+          </div>
+          <div class="parents-example-body">
+            <b id="parentsExampleName">Taylor's Yard Cleanup</b>
+            <p class="parents-example-tag" id="parentsExampleTag">Leaves raked. Dead plants cleared.</p>
+            <a class="parents-example-cta" href="/taylor-demo">Request a job</a>
+            <div class="parents-example-pills">
+              <span class="parents-example-pill" id="parentsExampleTown">Elkhorn</span>
+              <span class="parents-example-pill">Parent-backed. Every job confirmed.</span>
+            </div>
+            <p class="parents-example-rates-head">Rates</p>
+            <div class="parents-example-rates">
+              <div class="parents-example-rate" data-example-pair><span>Yard cleanup, small</span><strong>$15</strong></div>
+              <div class="parents-example-rate" data-example-pair><span>Leaf raking</span><strong>$15</strong></div>
+            </div>
+          </div>
+        </article>
+        <div class="parents-demo-actions">
+          <a class="parents-preview-link" href="/?build=1">Make a website like this</a>
+          <a class="parents-demo-live" href="/taylor-demo">Try the live demo →</a>
+        </div>
+      </div>
+    </div>
+    <h2>Kept small on purpose</h2>
+    <ul>
+      <li>The public page shows a first name and a town.</li>
+      <li>Your email and phone stay off the page. Neighbors use the booking form.</li>
+      <li>Every booking request comes to you.</li>
+    </ul>
+    <h2>Questions</h2>
+    <details>
+      <summary>Is it safe?</summary>
+      <p>The public page shows a first name and a town. A parent’s email and phone stay off the page. Every booking request goes to the parent.</p>
+    </details>
+    <details>
+      <summary>What does it cost?</summary>
+      <p id="parentsCost">$9.99 for the season, or $19.99 for a year. The first 14 days after publish are free.</p>
+    </details>
+    <details>
+      <summary>Does it auto-renew?</summary>
+      <p>No. A plan is a one-time payment. You are never charged automatically.</p>
+    </details>
+    <details>
+      <summary>What is the $0.50 charge and refund?</summary>
+      <p>Starting the free trial includes a $0.50 card charge. We request a full refund through Stripe right away, back to the same card. Your bank may take time to show the credit, or the original charge may disappear. This helps us confirm that an adult is approving and managing the child’s page. Buying a plan or using an eligible playtester code completes parent verification without a separate $0.50 charge.</p>
+    </details>
+    <details>
+      <summary>Who gets paid for a job?</summary>
+      <p>Neighbors pay the family directly. Hustle Builder does not collect, hold, or guarantee job payments.</p>
+    </details>
+    <details>
+      <summary>Can we stop or get a refund?</summary>
+      <p>A parent can take the page down at any time. A plan can be refunded within 14 days of the payment.</p>
+    </details>
+    <details id="parentsHowToEdit">
+      <summary>How do I get back into my account and let my kids edit?</summary>
+      <p><b>1. Get back in anytime:</b> Go to <b>hustlebuilder.org/account</b>, enter your parent email, and tap the link or enter the 6-digit code. You can stay signed in on more than one phone or computer at once.</p>
+      <p><b>2. Add more than one kid:</b> Inside your account, tap <b>+ Add another kid's page</b>. One family plan covers every kid, and each kid gets their own card with <b>Edit website</b>, <b>Flyers</b>, and <b>Jobs</b>.</p>
+      <p><b>3. Let kids edit safely:</b> On each kid’s card, tap <b>Send edit link to [Name]</b> so they can update services, prices, schedule, flyers, and their own jobs from their own phone or Chromebook — without access to billing, Venmo, or siblings’ pages. You can revoke the link anytime.</p>
+      <p><b>4. Start a brand-new draft:</b> A kid can also visit <b>hustlebuilder.org/?build=1</b> without signing in, build their draft, and tap <b>Email my parent an invitation</b> on Step 8 for you to approve.</p>
+    </details>
+    <a class="btn block" id="parentsKid" href="/?build=1">I'm a kid, let me build</a>
+  </div>
+</section>
+<script>
+(function(){
+  try{
+    var f=window.HB_SEASON_FILE;
+    if(!f||typeof f.seasonView!=="function")return;
+    var v=f.seasonView();
+    if(!v)return;
+    var $=function(id){return document.getElementById(id);};
+    if($("parentsExampleName"))$("parentsExampleName").textContent=v.parentsBiz;
+    if($("parentsExampleTown"))$("parentsExampleTown").textContent=v.parentsTown;
+    if($("parentsExampleTag")&&v.tagline)$("parentsExampleTag").textContent=v.tagline;
+    if($("parentsExampleUrl"))$("parentsExampleUrl").textContent="hustlebuilder.org/"+(String(v.parentsBiz||"taylor").toLowerCase().split(/[^a-z0-9]+/)[0]||"taylor");
+    if($("parentsPrice")&&v.priceLead)$("parentsPrice").textContent=v.priceLead;
+    if($("parentsCost")&&v.priceFaq)$("parentsCost").textContent=v.priceFaq;
+    var p=$("parentsExamplePhoto");
+    if(p){
+      if(v.sampleType==="snow"){p.src="/assets/v5/snow.jpg";p.alt="Snow shovel leaning against brick steps beside a freshly shoveled neighborhood driveway";}
+      else if(v.sampleType==="lawn"){p.src="/assets/v5/lawn.jpg";p.alt="Push lawn mower parked beside a freshly mowed neighborhood yard";}
+      else{p.src="/assets/v5/prep.jpg";p.alt="Brown paper lawn bags, a metal leaf rake, and work gloves in a neighborhood yard";}
+    }
+    var rows=document.querySelectorAll("[data-example-pair]");
+    for(var i=0;i<rows.length;i++){
+      var r=v.rates&&v.rates[i];if(!r)continue;
+      var nm=rows[i].querySelector("span"),pr=rows[i].querySelector("strong");
+      if(nm)nm.textContent=r.n;
+      if(pr)pr.textContent="$"+r.p;
+    }
+  }catch(e){}
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}
+})();
+</script>
+</body>
+</html>

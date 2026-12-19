@@ -34,7 +34,13 @@ const server = createServer(async (req, res) => {
     res.end(file);
     return;
   }
-  if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/parents")) {
+  if (req.method === "GET" && (url.pathname === "/parents" || url.pathname === "/parents.html")) {
+    const file = await readFile(new URL("../parents.html", import.meta.url));
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+    res.end(file);
+    return;
+  }
+  if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
     const file = await readFile(indexUrl);
     res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
     res.end(file);

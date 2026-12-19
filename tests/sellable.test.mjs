@@ -597,7 +597,7 @@ test("server source and internal notes are not served to the public", async () =
   for (const p of ["/", "/sam-yard", "/privacy", "/terms", "/admin", "/api/book", "/sw.js", "/icons/icon-192.png", "/assets/pets/pet-dog.webp", "/assets/heic2any.js", "/manifest.webmanifest"]) assert.equal(hidden(p), false, p);
   assert.deepEqual(cfg.crons.map((c) => c.path), ["/api/cron/renewals", "/api/cron/mail"]);
   assert.equal(cfg.rewrites.length, 6);
-  assert.ok(cfg.rewrites.some((r) => r.source === "/parents" && r.destination === "/index.html"));
+  assert.ok(cfg.rewrites.some((r) => r.source === "/parents" && r.destination === "/parents.html"));
   assert.ok(cfg.rewrites.some((r) => r.source === "/calendar/subscribe/:token" && r.destination === "/api/handler?hbpath=calendar/subscribe/:token"));
   for (const source of ["/", "/index.html", "/parents"]) {
     const csp = (cfg.headers.find((h) => h.source === source).headers.find((h) => h.key === "Content-Security-Policy") || {}).value || "";

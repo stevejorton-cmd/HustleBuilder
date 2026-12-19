@@ -476,6 +476,11 @@ body:not(.account-view) .acct-head-row{display:none}
 .kid-link-row .btn{min-height:40px;padding:0 13px;font-size:13.5px}
 .kid-link-status{font-size:12.5px;color:var(--muted);font-weight:600;margin-right:auto}
 @media (max-width:680px){.kid-link-row .btn{min-height:44px;flex:1 1 auto}}
+.kid-print-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 10px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--raised) 55%,transparent)}
+.kid-print-row .kid-quick-btn{min-height:36px}
+@media (max-width:680px){.kid-print-row .kid-quick-btn{min-height:44px;flex:1 1 auto}}
+.kidjob .mbtns a.btn{flex:1 1 130px;min-width:0;min-height:44px;padding:8px 10px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.kidjob .sms-note{margin:6px 0 0;color:var(--muted)}
 body.kid-edit-mode #parentsLink,
 body.kid-edit-mode #headerSignIn,
 body.kid-edit-mode #headerSignOut,
@@ -6723,10 +6728,9 @@ function accentInkFor(hex){
 }
 function applyBrandShell(){
   const root=document.documentElement,neighbor=siteTheme(S.theme)==="neighbor";
-  const accent=(RIGS[S.palette]||(neighbor?RIGS.forest:RIGS.mower)).c;
   root.dataset.businessStyle=neighbor?"neighbor":"hustle";
-  root.style.setProperty("--accent",accent);
-  root.style.setProperty("--on-accent",accentInkFor(accent));
+  root.style.setProperty("--accent","#D94B3D");
+  root.style.setProperty("--on-accent","#FFFFFF");
 }
 function applyLook(){const root=document.documentElement;if(LOOK.mode==="light"||LOOK.mode==="dark")root.setAttribute("data-theme",LOOK.mode);else root.removeAttribute("data-theme");document.body.classList.toggle("soft",LOOK.shape==="soft");applyBrandShell();
   const f=(LOOK.font&&FONT_META[LOOK.font]&&LOOK.font!=="workwear")?LOOK.font:"",bd=document.body;
@@ -6734,7 +6738,7 @@ function applyLook(){const root=document.documentElement;if(LOOK.mode==="light"|
   if(f){bd.style.setProperty("--display",FONT_META[f].fb);loadFont(f);}else bd.style.removeProperty("--display");}
 function saveLook(){try{localStorage.setItem(LK,JSON.stringify(LOOK));}catch(e){}}
 function openLook(){
-  openModal('<h3>Make it yours</h3><div class="mf"><label>Pictures</label><div class="chips" id="lkSky"></div><small class="help2">Two picture styles for the front page, your website, and your posters.</small></div><div class="mf"><label>Page design</label><div class="themes" id="lkThemes"></div><small class="help2" id="lkThemeHelp"></small></div><div class="mf"><label>App display</label><div class="chips" id="lkMode"></div><small class="help2">Auto follows Energy or Neighbor. A light or dark override changes this app only.</small></div><div class="mf"><label>Shapes</label><div class="chips" id="lkShape"></div></div><div class="mf"><label>Font</label><div class="chips" id="lkFont"></div><small class="help2">The big headings in the app and on your website. Your posters start with it too.</small></div><div class="mf"><label>Business color</label><div class="swatches" id="lkAcc"></div><small class="help2">Your builder, website, and color flyers use this color.</small></div><div class="mfoot"><div class="mbtns"><button type="button" class="btn" id="lk-done">Done</button></div></div>');
+  openModal('<h3>Make it yours</h3><div class="mf"><label>Pictures</label><div class="chips" id="lkSky"></div><small class="help2">Two picture styles for the front page, your website, and your posters.</small></div><div class="mf"><label>Page design</label><div class="themes" id="lkThemes"></div><small class="help2" id="lkThemeHelp"></small></div><div class="mf"><label>App display</label><div class="chips" id="lkMode"></div><small class="help2">Auto follows Energy or Neighbor. A light or dark override changes this app only.</small></div><div class="mf"><label>Shapes</label><div class="chips" id="lkShape"></div></div><div class="mf"><label>Font</label><div class="chips" id="lkFont"></div><small class="help2">The big headings in the app and on your website. Your posters start with it too.</small></div><div class="mf"><label>Business color</label><div class="swatches" id="lkAcc"></div><small class="help2">Your website preview, live site, and color flyers use this color. The Hustle Builder bar stays red.</small></div><div class="mfoot"><div class="mbtns"><button type="button" class="btn" id="lk-done">Done</button></div></div>');
   const draw=()=>{
     paintThemeCards(mbody.querySelector("#lkThemes"),mbody.querySelector("#lkThemeHelp"));
     const chips=(id,items,cur,fn)=>{const w=mbody.querySelector(id);w.innerHTML="";items.forEach(it=>{const b=document.createElement("button");b.type="button";b.textContent=it[1];b.setAttribute("aria-pressed",String(cur===it[0]));b.onclick=()=>{fn(it[0]);saveLook();applyLook();draw();};w.appendChild(b);});};
@@ -8063,6 +8067,15 @@ async function showAccount(message){
         quickEdit.appendChild(qb);
       });
       card.appendChild(quickEdit);
+      const printRow=document.createElement("div"); printRow.className="kid-print-row"; printRow.setAttribute("role","group"); printRow.setAttribute("aria-label","Quick print "+(site.kid||site.business||site.slug));
+      const pLbl=document.createElement("span"); pLbl.className="kid-quick-lbl"; pLbl.textContent="Quick print:";
+      printRow.appendChild(pLbl);
+      [["QR business card","cards"],["Door hanger","hanger"]].forEach(([label,fmt])=>{
+        const pb=document.createElement("button"); pb.type="button"; pb.className="kid-quick-btn"; pb.textContent=label;
+        pb.onclick=async()=>{pb.disabled=true;try{await openSiteBuild(site,"flyers",undefined,{fmt,autoPrint:true});}finally{pb.disabled=false;}};
+        printRow.appendChild(pb);
+      });
+      card.appendChild(printRow);
       const linkRow=document.createElement("div"); linkRow.className="kid-link-row";
       const kidLabel=String(site.kid||"").trim()||"your kid";
       const sendBtn=document.createElement("button"); sendBtn.type="button"; sendBtn.className="btn ghost"; sendBtn.textContent=site.kid?"Send edit link to "+site.kid:"Send edit link";
@@ -8567,6 +8580,22 @@ function renderFilteredJobs(){
         repeating='<div class="job-change"><p><b>'+esc(hint.label||"Repeating visits requested")+'</b></p><p class="small2">This request is one appointment until a parent approves the repeating visits.</p>'+choice+((!counted||max>=2)?'<div class="mbtns"><button type="button" class="btn ghost" data-job="'+esc(j.action)+'" data-st="approve-series" data-start="'+esc(hint.start||"")+'" data-series-when="'+esc(j.when||hint.start||"")+'" data-series-label="'+esc(hint.label||"Repeating visits")+'" data-count-id="'+(counted?esc(countId):'')+'"'+quoteGate+'>Approve repeating visits</button></div>':'<p class="small2">No additional visits are available. Agree on a new schedule first.</p>')+'</div>';
       }
       const pay=j.action&&j.status==="done"&&j.venmoUrl?'<button type="button" class="link" data-pay-link="'+esc(j.venmoUrl)+'">Copy customer payment link</button>':'';
+      let smsRow="";
+      if(j.action&&!terminal&&j.customerPhone){
+        const tel=String(j.customerPhone).replace(/[^\d+]/g,"");
+        if(/^\+?\d{10,15}$/.test(tel)){
+          const who=String(j.firstName||"Neighbor").replace(/\s+/g," ").trim();
+          const kidName=String(j.kid||"").replace(/\s+/g," ").trim();
+          const bizName=String(j.business||((kidName||"our")+" neighborhood business")).replace(/\.$/,"").trim();
+          const svc=String(j.service||"your job").trim();
+          const when=String(j.when||"").trim();
+          const confirmTxt="Hi "+who+", this is "+(kidName?kidName+"’s parent":"the parent")+" from "+bizName+". Your "+svc+(when?" ("+when+")":"")+" is confirmed!";
+          const omwTxt="Hi "+who+", it’s "+(kidName||bizName)+(kidName?" from "+bizName:"")+". I’m on my way for "+svc+"!";
+          const confirmLink=j.status!=="confirmed"?'<a class="btn ghost" data-sms-btn="confirmed" href="sms:'+esc(tel)+'?&amp;body='+esc(encodeURIComponent(confirmTxt))+'">Text confirmed</a>':'';
+          const omwLink='<a class="btn ghost" data-sms-btn="omw" href="sms:'+esc(tel)+'?&amp;body='+esc(encodeURIComponent(omwTxt))+'">Text on my way</a>';
+          smsRow='<div class="mbtns sms-quick-row">'+confirmLink+omwLink+'</div><p class="small2 sms-note">Phone-only neighbor — tap to open a pre-filled text.</p>';
+        }
+      }
       let bridge="";
       if(canBridge&&bridgeForOpenKid(j)&&j.id&&(j.status==="confirmed"||j.status==="done")){
         const inLog=(B.jobs||[]).some(x=>x&&x.bookingId===j.id);
@@ -8577,7 +8606,7 @@ function renderFilteredJobs(){
           bridge='<div class="bridge-row">'+(inLog?'<span class="bridge-done">Logged in earnings ✓</span>':'<button type="button" data-bridge-log="'+esc(j.id)+'">+ Log to earnings</button>')+'</div>';
         }
       }
-      return '<div class="kidjob">'+(owner?'<span class="job-owner">'+esc(owner)+'</span>':'')+'<b>'+esc(j.service)+'</b><span>'+esc(j.when||"")+'</span><span>'+esc(j.firstName)+' · '+esc(j.place)+'</span><span class="jobst">'+esc(jobLabel(j.status))+'</span>'+quote+details+series+cancelNote+proposed+repeating+acts+cancelSeries+ask+pay+bridge+'</div>';
+      return '<div class="kidjob">'+(owner?'<span class="job-owner">'+esc(owner)+'</span>':'')+'<b>'+esc(j.service)+'</b><span>'+esc(j.when||"")+'</span><span>'+esc(j.firstName)+' · '+esc(j.place)+'</span><span class="jobst">'+esc(jobLabel(j.status))+'</span>'+quote+details+series+cancelNote+proposed+repeating+acts+cancelSeries+ask+pay+smsRow+bridge+'</div>';
     }).join("");
   const empty=$("#jobEmpty");if(empty){const authed=!!((typeof sessionEmail!=="undefined"&&sessionEmail)||(typeof pubSession==="function"&&pubSession()&&pubSession().email)||(typeof kidJobsCode==="function"&&kidJobsCode())||jobsFilterRows.length||jobsFilterChoices.length);empty.hidden=visible.length>0;empty.textContent=!authed?"Sign in with the parent account to see booking requests. Your local job log is below.":(jobsKidFilter?"No booking requests for "+label+" yet. Share their live link or drop 10 flyers — new requests land right here.":"No booking requests yet. Share your link in a neighborhood group or drop 10 flyers — your first request lands right here.");}
   const inquiries=visible.filter(j=>j.inquiry).length,bookings=visible.length-inquiries;
@@ -9196,9 +9225,9 @@ async function startNewPage(){
   go(0);
   toast("New blank page started.");
 }
-async function openSiteBuild(site,mode,targetStep){
+async function openSiteBuild(site,mode,targetStep,flyerOpts){
   if(!site)return;
-  if(site.buildCode){await openKidBuild(site.buildCode,mode,targetStep);return;}
+  if(site.buildCode){await openKidBuild(site.buildCode,mode,targetStep,flyerOpts);return;}
   const msg=$("#accountMsg");
   if(msg)msg.textContent="Opening editable copy of this page…";
   try{
@@ -9214,14 +9243,14 @@ async function openSiteBuild(site,mode,targetStep){
       familyBuilds.unshift({code:res.code,first:site.kid||"",business:site.business||"",slug:site.slug,updatedAt:res.updatedAt||new Date().toISOString()});
     }
     if(typeof toast==="function"&&res.recovered)toast("Loaded from your saved page — ready to edit!");
-    await openKidBuild(res.code,mode,targetStep);
+    await openKidBuild(res.code,mode,targetStep,flyerOpts);
   }catch(_){
     const err="Could not reach the server. Check your connection and try again.";
     if(msg)msg.textContent=err;
     if(typeof toast==="function")toast(err);
   }
 }
-async function openKidBuild(code,mode,targetStep){
+async function openKidBuild(code,mode,targetStep,flyerOpts){
   const switched=code!==currentDraftCode();
   if(switched){
     await openBuild(code);
@@ -9229,10 +9258,24 @@ async function openKidBuild(code,mode,targetStep){
   }
   const wasDirty=draftDirty;
   leaveAccountView();
+  if(mode==="flyers"&&flyerOpts&&flyerOpts.fmt){
+    S.flyerFmt=flyerOpts.fmt;
+    if(typeof normUrl==="function"&&typeof flyerUrlForDraft==="function"&&normUrl(flyerUrlForDraft(S.siteUrl||"",currentDraftCode(),siteDraftsLoad(),legacySiteDraft(),(pubSession()&&pubSession().slug)||"")))S.flyerQr="web";
+  }
   setMode(mode==="flyers"?"flyers":"build");
   if(mode!=="flyers"){
     const dest=(typeof targetStep==="number"&&isFinite(targetStep))?targetStep:0;
     go(dest);
+  }else if(flyerOpts&&flyerOpts.fmt){
+    syncLiveUrlFields();renderFlyerChips();refreshFlyers();
+    if(flyerOpts.autoPrint){
+      const ready=()=>{
+        const c=typeof flyerCfg==="function"?flyerCfg():null;
+        const problem=typeof flyerCopyProblem==="function"?flyerCopyProblem():"";
+        if(c&&c.ok&&!problem&&typeof printFlyer==="function")printFlyer();
+      };
+      Promise.resolve().then(()=>typeof ensureFonts==="function"?ensureFonts():null).then(()=>typeof ensurePetImages==="function"?ensurePetImages():null).then(()=>{drawFlyerPreview();ready();}).catch(ready);
+    }
   }
   if(switched&&!wasDirty){savedRaw=JSON.parse(JSON.stringify(S));draftDirty=false;}
   if(typeof liveBaseCode!=="undefined"&&liveBaseCode!==currentDraftCode()&&!wasDirty){liveBaseSig=livePayloadSig();liveBaseCode=currentDraftCode();}

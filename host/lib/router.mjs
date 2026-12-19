@@ -821,6 +821,15 @@ async function activeCancel(token){
   return Number(rec.expiresAt||0)>Date.now()?rec:null;
 }
 
+function customerPhoneOnly(row) {
+  const raw = String((row && row.fields && row.fields.contact) || "").trim();
+  const hasReplyEmail = !!(row && row.replyTo && row.replyTo !== supportReply() && emailOk(row.replyTo));
+  const hasContactEmail = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(raw);
+  if (hasReplyEmail || hasContactEmail) return "";
+  const match = raw.match(/(?:\+?1[\s.\-]?)?\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}\b/);
+  const digits = (match ? match[0] : raw).replace(/[^\d+]/g, "");
+  return /^\+?\d{10,15}$/.test(digits) ? digits : "";
+}
 function kidJob(row, account) {
   const held = row && row.status === "held";
   const place = !held && account && account.shareStreet ? (streetOnly(row.address) || "In your neighborhood") : "In your neighborhood";
@@ -4103,6 +4112,8 @@ async function routeRequest(req) {
         job.unreadMessages=parentUnread(row);
         const hint=repeatOffer(row);
         if(hint&&!row.reschedule)job.recurrence={...hint,start:row.invite.start};
+        const phoneOnly=customerPhoneOnly(row);
+        if(phoneOnly){job.customerPhone=phoneOnly;job.phoneOnly=true;}
       }
       return job;
     });
