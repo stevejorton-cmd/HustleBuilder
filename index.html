@@ -3447,7 +3447,7 @@ function pickType(id){
 function tileHtml(t){
   const tick='<span class="tick" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0B0C0D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>';
   const scene=t.id==="prep"&&!t.img?sceneArt("both",artStyle()).replace(/<circle class="flake"[^>]*\/>/g,"").replace("xMidYMax","xMidYMid"):t.img?`<img class="scene" src="${t.id==="prep"?"assets/refresh/prep.webp":t.img}" alt="" width="1280" height="720">`:t.emoji?`<span class="emo" style="background:${t.color}">${t.emoji}</span>`:sceneArt(t.id,artStyle()).replace(/<circle class="flake"[^>]*\/>/g,"").replace("xMidYMax","xMidYMid");
-  const petArtHtml=t.id==="pet"?petHero("",typeof petSelection==="function"?petSelection():S.pets):"";
+  const petArtHtml=t.id==="pet"?petHero("",typeof petList==="function"?petList():[]):"";
   const art=t.id==="pet"?petArtHtml:`<img class="scene" src="assets/v5/${t.id}.jpg" alt="" width="1280" height="720">`;
   const fit=String(t.name||"").length>10?" fit":"";
   return (brandArt(t.id,S.theme,"")||art)+`<span class="cap"><strong class="${fit.trim()}">${t.name}</strong><span>${t.blurb}</span></span>`+tick;
