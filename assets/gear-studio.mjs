@@ -47,6 +47,7 @@ export function normalizeGearBrand(input = {}) {
     businessName: sample ? 'Taylor’s Yard Crew' : name,
     firstName: first, tagline: cleanText(input.tagline),
     accent: color(input.accent, input.theme === 'neighbor' ? '#245B45' : '#D94B3D'),
+    theme: input.theme === 'neighbor' ? 'neighbor' : (input.theme === 'hustle' ? 'hustle' : (color(input.accent, '') === '#245B45' ? 'neighbor' : 'hustle')),
     font: Object.hasOwn(FONTS, input.font) ? input.font : 'workwear',
     completedJobs: previewOnly ? 0 : Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0,
     operatorUnlocked: !previewOnly && (input.operatorUnlocked === true || (Number.isFinite(count) && count >= 3)),
@@ -79,7 +80,10 @@ export function gearInkColors(accent, garmentColor) {
   return { ink, accent: highlight };
 }
 export function gearMonogram(name) {
-  const words = cleanText(name).replace(/['’]s\b/gi, '').match(/[\p{L}\p{N}]+/gu) || [];
+  const all = cleanText(name).replace(/['’]s\b/gi, '').match(/[\p{L}\p{N}]+/gu) || [];
+  const drop = new Set(['the', 'a', 'an']);
+  const meaningful = all.filter(w => !drop.has(w.toLowerCase()));
+  const words = meaningful.length >= 2 ? meaningful : all;
   return words.slice(0, 2).map(word => [...word][0]).join('').toLocaleUpperCase() || 'HB';
 }
 function wrapName(name, limit = 22) {
@@ -113,12 +117,12 @@ function star(x, y, radius, fill) {
 function mark(brand, style, x, y, size, ink, accent, operator) {
   const initials = gearMonogram(brand.businessName);
   const frame = style === 'work-crew'
-    ? `<path d="M-100-88H100V35L0 112-100 35Z" fill="none" stroke="${accent}" stroke-width="14" stroke-linejoin="round"/>`
+    ? `<path d="M-98-90H98V26L0 112-98 26Z" fill="none" stroke="${accent}" stroke-width="14" stroke-linejoin="round"/><path d="M-76-68H76V18L0 84-76 18Z" fill="none" stroke="${accent}" stroke-width="4" stroke-linejoin="round"/>`
     : style === 'bold'
       ? `<path d="M-105 84 12-106H69L-48 84Z M-38 106 72-72H119L9 106Z" fill="${accent}"/>`
-      : `<circle r="100" fill="none" stroke="${accent}" stroke-width="13"/>`;
+      : `<circle r="100" fill="none" stroke="${accent}" stroke-width="13"/><circle r="80" fill="none" stroke="${accent}" stroke-width="3.5" stroke-dasharray="10 7"/>`;
   // Bold initials sit below the diagonal mark, keeping a single solid ink usable.
-  return `<g transform="translate(${x} ${y}) scale(${size / 220})">${frame}${style === 'bold' ? '' : textNode(initials, 0, 31, 107, ink, BODY_FONT, 164)}${operator ? star(86, -84, 26, accent) : ''}</g>`;
+  return `<g transform="translate(${x} ${y}) scale(${size / 220})">${frame}${style === 'bold' ? '' : textNode(initials, 0, style === 'work-crew' ? 18 : 31, style === 'work-crew' ? 92 : 102, ink, BODY_FONT, 148)}${operator ? star(86, -84, 26, accent) : ''}</g>`;
 }
 function operatorRibbon(y, ink, accent) {
   return `<path d="M275 ${y - 27}H725M275 ${y + 28}H725" fill="none" stroke="${accent}" stroke-width="5"/>${star(320, y, 16, accent)}${textNode('OPERATOR', 500, y + 15, 43, ink, BODY_FONT, 290)}${star(680, y, 16, accent)}`;
@@ -285,30 +289,37 @@ export function openGearStudio(props = {}) {
   const selection = { style: 'classic', color: brand.accent === '#245B45' ? 'natural' : 'charcoal', placement: 'compact', operator: brand.operatorUnlocked };
   let closed = false, busy = false, preferenceBusy = false, emailOptIn = props.emailOptIn === true, fontAssets = null;
   const ownedFonts = [];
-  const dialog = element('dialog', 'hbgear'); dialog.setAttribute('aria-labelledby', uid + '-title');
+  const dialog = element('dialog', 'hbgear'); dialog.dataset.gearTheme = brand.theme; dialog.setAttribute('aria-labelledby', uid + '-title');
   const inner = element('div', 'hbgear-inner'), header = element('header', 'hbgear-header'), heading = element('div');
-  heading.append(element('p', 'hbgear-eyebrow', 'YOUR BUSINESS. YOUR LOOK.'));
+  const eyebrowRow = element('div', 'hbgear-eyebrow-row');
+  eyebrowRow.append(element('p', 'hbgear-eyebrow', 'YOUR BUSINESS. YOUR LOOK.'), element('span', 'hbgear-free-pill', 'Free logo & print files'));
+  heading.append(eyebrowRow);
   const title = element('h2', 'hbgear-title', 'My Business Gear'); title.id = uid + '-title';
   const business = element('p', 'hbgear-business', brand.businessName); heading.append(title, business);
   const closeButton = button('×', 'hbgear-close'); closeButton.setAttribute('aria-label', 'Close My Business Gear');
   header.append(heading, closeButton); inner.append(header);
-  const teaser = element('div', 'hbgear-coming-soon');
-  teaser.append(element('strong', '', 'Coming Soon'), element('span', '', 'Printed T-shirts and hoodies aren’t available to order yet.'));
-  inner.append(teaser);
-  inner.append(element('p', 'hbgear-intro', 'Make it yours. Try a look, then keep the artwork — every preview and download is free.'));
-  if (brand.previewOnly) inner.append(element('p', 'hbgear-draft-note', 'Preview from this device’s draft. A parent can open My Business Gear for saved job milestones.'));
+  inner.append(element('p', 'hbgear-intro', 'Preview your logo on real gear. Download free print-ready PNG & SVG files anytime — printed ordering comes later.'));
+  if (brand.previewOnly) inner.append(element('p', 'hbgear-draft-note', 'Preview from this device’s draft. A parent can open My Business Gear from their account for saved job milestones.'));
 
   const content = element('div', 'hbgear-content');
   const previewArea = element('section', 'hbgear-preview-area'); previewArea.setAttribute('aria-label', 'Gear previews');
   const previewGrid = element('div', 'hbgear-preview-grid'), previewCards = {};
-  for (const garment of ['shirt', 'hoodie']) {
-    const card = element('figure', 'hbgear-preview-card hbgear-preview-' + garment), stage = element('div', 'hbgear-garment');
+  const photoBase = garment => garment === 'shirt' ? 'tee' : garment;
+  for (const garment of ['shirt', 'hoodie', 'cap']) {
+    const card = element('figure', 'hbgear-preview-card hbgear-preview-' + garment), stage = element('div', 'hbgear-garment hbgear-photo-stage');
+    const photo = document.createElement('img');
+    photo.className = 'hbgear-garment-photo';
+    photo.alt = '';
+    photo.decoding = 'async';
+    photo.width = 720; photo.height = 720;
+    const overlay = element('div', 'hbgear-art-overlay');
+    stage.append(photo, overlay);
     const caption = element('figcaption', 'hbgear-preview-caption');
-    caption.append(element('strong', '', garment === 'shirt' ? 'The everyday tee' : 'The crew hoodie'));
+    caption.append(element('strong', '', garment === 'shirt' ? 'Heavyweight tee' : garment === 'hoodie' ? 'Pullover hoodie' : 'Work cap'));
     const placement = element('span', '', ''); caption.append(placement);
-    card.append(stage, caption); previewGrid.append(card); previewCards[garment] = { stage, placement };
+    card.append(stage, caption); previewGrid.append(card); previewCards[garment] = { card, photo, overlay, placement };
   }
-  previewArea.append(previewGrid, element('p', 'hbgear-preview-note', 'Design previews only. Actual garment colors and placement may vary.'));
+  previewArea.append(previewGrid, element('p', 'hbgear-preview-note', 'Studio mockup previews only. Actual garment dye and print placement vary slightly by print shop.'));
 
   if (!brand.previewOnly) {
     const milestone = element('section', 'hbgear-milestone');
@@ -328,7 +339,13 @@ export function openGearStudio(props = {}) {
   const styles = fieldset('1. Pick your style'), styleButtons = [], styleList = element('div', 'hbgear-style-list'); styles.append(styleList);
   for (const item of GEAR_STYLES) {
     const pick = button('', 'hbgear-style'); pick.dataset.gearStyle = item.id;
-    const icon = element('span', 'hbgear-style-icon', item.id === 'classic' ? '◯' : item.id === 'work-crew' ? '▱' : '↗'); icon.setAttribute('aria-hidden', 'true');
+    const icon = element('span', 'hbgear-style-icon'); icon.setAttribute('aria-hidden', 'true');
+    const iconSvg = item.id === 'classic'
+      ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6" stroke-dasharray="2.5 2"/></svg>'
+      : item.id === 'work-crew'
+        ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v10l-8 7-8-7Z"/></svg>'
+        : '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4 19 11 5h4L8 19Zm7 0 7-14h3.5l-7 14Z"/></svg>';
+    showSVG(icon, iconSvg);
     const words = element('span'); words.append(element('strong', '', item.name), element('small', '', item.detail)); pick.append(icon, words);
     pick.addEventListener('click', () => { selection.style = item.id; render(); }); styleList.append(pick); styleButtons.push(pick);
   }
@@ -354,9 +371,9 @@ export function openGearStudio(props = {}) {
   const downloads = element('section', 'hbgear-downloads'), downloadHeading = element('div', 'hbgear-section-heading');
   downloadHeading.append(element('h3', '', 'Keep your design'), element('p', '', 'Transparent artwork, ready to share with a printer.')); downloads.append(downloadHeading);
   const downloadGrid = element('div', 'hbgear-download-grid'), downloadButtons = [];
-  for (const garment of ['shirt', 'hoodie', ...(brand.operatorUnlocked ? ['badge'] : [])]) {
+  for (const garment of ['shirt', 'hoodie', 'cap', ...(brand.operatorUnlocked ? ['badge'] : [])]) {
     const box = element('div', 'hbgear-download-card');
-    box.append(element('h4', '', garment === 'shirt' ? 'Shirt artwork' : garment === 'hoodie' ? 'Hoodie artwork' : 'Your Operator badge'));
+    box.append(element('h4', '', garment === 'shirt' ? 'Shirt artwork' : garment === 'hoodie' ? 'Hoodie artwork' : garment === 'cap' ? 'Cap artwork' : 'Your Operator badge'));
     const size = gearExportSize(garment); box.append(element('p', '', `${size.width.toLocaleString('en-US')} × ${size.height.toLocaleString('en-US')} px · transparent PNG`));
     const actions = element('div', 'hbgear-download-actions');
     for (const extension of ['png', 'svg']) {
@@ -393,14 +410,38 @@ export function openGearStudio(props = {}) {
 
   function render() {
     if (closed) return;
-    for (const garment of ['shirt', 'hoodie']) {
-      showSVG(previewCards[garment].stage, buildGearPreviewSVG(brand, { ...selection, garment, idPrefix: uid }));
-      previewCards[garment].placement.textContent = selection.placement === 'back' ? 'Back · large design' : garment === 'hoodie' || (brand.previewOnly && brand.businessName === 'Taylor’s Yard Crew') ? 'Front · center chest' : 'Front · compact chest mark';
+    const lightCloth = selection.color === 'white' || selection.color === 'natural';
+    for (const garment of ['shirt', 'hoodie', 'cap']) {
+      const slot = previewCards[garment];
+      const nextSrc = new URL(`./v5/gear/${photoBase(garment)}-${selection.color}.webp`, import.meta.url).href;
+      if (slot.photo.getAttribute('src') !== nextSrc) slot.photo.src = nextSrc;
+      const clothObj = GEAR_COLORS.find(item => item.id === selection.color) || GEAR_COLORS[0];
+      slot.photo.alt = `${clothObj.name} ${garment === 'shirt' ? 'heavyweight tee' : garment === 'hoodie' ? 'pullover hoodie' : 'work cap'} with ${brand.businessName}`;
+      slot.overlay.className = 'hbgear-art-overlay is-' + garment + (garment !== 'cap' ? ' is-' + selection.placement : '') + (lightCloth ? ' is-light-fabric' : ' is-dark-fabric');
+      const art = artworkContent(brand, normalizeSelection({ ...selection, garment }));
+      showSVG(slot.overlay, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${art.viewBox}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${art.content}</svg>`);
+      slot.placement.textContent = garment === 'cap'
+        ? 'Front crown · single-ink embroidery'
+        : selection.placement === 'back'
+          ? 'Large back print'
+          : garment === 'hoodie'
+            ? 'Center chest print'
+            : 'Left chest mark';
     }
     for (const pick of styleButtons) pick.setAttribute('aria-pressed', String(pick.dataset.gearStyle === selection.style));
     for (const pick of colorButtons) pick.setAttribute('aria-pressed', String(pick.dataset.gearColor === selection.color));
     for (const pick of placementButtons) pick.setAttribute('aria-pressed', String(pick.dataset.gearPlacement === selection.placement));
-    const cloth = GEAR_COLORS.find(item => item.id === selection.color); colorName.textContent = cloth.name + ' · artwork contrast adjusts automatically';
+    const cloth = GEAR_COLORS.find(item => item.id === selection.color); colorName.textContent = cloth.name + ' · ink contrast adjusts automatically';
+  }
+  // Quietly warm other garment colors so switching swatches feels instant.
+  if (typeof Image === 'function') {
+    setTimeout(() => {
+      if (closed) return;
+      for (const g of ['tee', 'hoodie', 'cap']) for (const c of GEAR_COLORS) {
+        if (c.id === selection.color) continue;
+        const pre = new Image(); pre.decoding = 'async'; pre.src = new URL(`./v5/gear/${g}-${c.id}.webp`, import.meta.url).href;
+      }
+    }, 180);
   }
   async function download(garment, extension) {
     if (closed || busy || !fontAssets) return;
@@ -415,7 +456,7 @@ export function openGearStudio(props = {}) {
       const result = await saveDownload(gearFilename(brand, chosen, extension), blob, props.saveFile);
       if (closed) return;
       if (result?.ok === false) status.textContent = result.declined ? 'Download canceled. Your design is still here.' : 'The file could not be saved. Please try again.';
-      else status.textContent = `${garment === 'badge' ? 'Operator badge' : garment === 'hoodie' ? 'Hoodie artwork' : 'Shirt artwork'} download prepared. Check your downloads or save prompt.`;
+      else status.textContent = `${garment === 'badge' ? 'Operator badge' : garment === 'hoodie' ? 'Hoodie artwork' : garment === 'cap' ? 'Cap artwork' : 'Shirt artwork'} download prepared. Check your downloads or save prompt.`;
     } catch (error) { if (!closed) status.textContent = error instanceof Error ? error.message : 'The download could not be prepared. Please try again.'; }
     finally { busy = false; if (!closed) for (const action of downloadButtons) action.disabled = false; }
   }

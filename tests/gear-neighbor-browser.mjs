@@ -150,8 +150,11 @@ try{
   assert.doesNotMatch(await parent.$eval('dialog.hbgear',el=>el.textContent),/Quinn/);
   await parent.waitForSelector('[data-gear-download="badge-svg"]:not([disabled])');
   assert.match(await parent.$eval('.hbgear-milestone',el=>el.textContent),/Operator unlocked/);
-  assert.match(await parent.$eval('.hbgear-coming-soon',el=>el.textContent),/Coming Soon/);
-  assert.equal(await parent.$('dialog.hbgear a[href],.hbgear-preview-cap,[data-gear-download^="cap-"]'),null);
+  assert.match(await parent.$eval('.hbgear-free-pill',el=>el.textContent),/Free logo & print files/);
+  assert.match(await parent.$eval('.hbgear-intro',el=>el.textContent),/printed ordering comes later/);
+  assert.equal(await parent.$('dialog.hbgear a[href]'),null);
+  assert.ok(await parent.$('.hbgear-preview-cap'));
+  assert.ok(await parent.$('[data-gear-download="cap-png"]'));
   pass('three parent-Done jobs unlock free Operator artwork and queue one opted-in parent email, with sibling progress unchanged');
 
   const inquiry=await pageFor(customerContext,'/gear-quinn');await submit(inquiry,'a[href="/api/inquiry/gear-quinn"]');
@@ -171,8 +174,9 @@ try{
 
   await click(kid,'#mFlyers');await click(kid,'#previewBusinessGear');await kid.waitForSelector('dialog.hbgear[open]');
   assert.ok(await kid.$('.hbgear-preview-hoodie'));
-  assert.match(await kid.$eval('.hbgear-coming-soon',el=>el.textContent),/Coming Soon/);
-  assert.equal(await kid.$('dialog.hbgear a[href],.hbgear-preview-cap'),null);
+  assert.ok(await kid.$('.hbgear-preview-cap'));
+  assert.match(await kid.$eval('.hbgear-free-pill',el=>el.textContent),/Free logo & print files/);
+  assert.equal(await kid.$('dialog.hbgear a[href]'),null);
   assert.ok(await kid.$('.hbgear-draft-note'));assert.equal(await kid.$('.hbgear-handoff,[data-gear-email-opt-in],.hbgear-milestone'),null);await click(kid,'.hbgear-close');
   assert.equal(await kid.$eval('#previewBusinessGear',el=>document.activeElement===el),true);
   pass('draft preview offers free downloads, restores focus, and keeps parent shopping and email settings out of the child view');

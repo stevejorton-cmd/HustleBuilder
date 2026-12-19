@@ -29,6 +29,7 @@ test('every style prints the full business name safely, including punctuation, U
   assert.equal(gearMonogram('Drew’s Reading Corner'), 'DR');
   assert.equal(gearMonogram("Casey's Yard Crew"), 'CY');
   assert.equal(gearMonogram('Élodie & Milo'), 'ÉM');
+  assert.equal(gearMonogram('The Lawn Ranger / Snow Patrol'), 'LR');
 });
 
 test('art and preview generation cannot turn business text, colors or font names into active content', () => {

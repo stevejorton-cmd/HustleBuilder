@@ -96,11 +96,11 @@ const server = createServer(async (req, res) => {
     }
   }
   if (req.method === "GET" && url.pathname.startsWith("/assets/v5/")) {
-    const name = path.basename(url.pathname);
-    if (/^[a-z0-9-]+\.(jpg|webp)$/.test(name)) {
+    const rel = url.pathname.slice("/assets/v5/".length);
+    if (/^(?:gear\/)?[a-z0-9-]+\.(jpg|webp)$/.test(rel)) {
       try {
-        const file = await readFile(new URL("assets/v5/" + name, rootDir));
-        res.writeHead(200, { "content-type": name.endsWith(".webp") ? "image/webp" : "image/jpeg", "cache-control": "public, max-age=86400" });
+        const file = await readFile(new URL("assets/v5/" + rel, rootDir));
+        res.writeHead(200, { "content-type": rel.endsWith(".webp") ? "image/webp" : "image/jpeg", "cache-control": "public, max-age=86400" });
         res.end(file);
         return;
       } catch { /* fall through */ }
