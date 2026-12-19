@@ -3166,7 +3166,7 @@ test("page reskins: every theme stamps its marker and keeps the booking widget i
   const src = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const { genSite, SITE_THEMES } = extractBuilderParts(src);
   const ids = Object.keys(SITE_THEMES);
-  assert.deepEqual(ids, ["hustle", "neighbor", "bold", "clean", "paper", "sport", "friendly", "midnight", "retro"]);
+  assert.deepEqual(ids, ["hustle", "grit", "neighbor", "bold", "clean", "paper", "sport", "friendly", "midnight", "retro"]);
   const seen = new Set();
   for (const id of ids) {
     const html = genSite(demoCfg({ theme: id }));
