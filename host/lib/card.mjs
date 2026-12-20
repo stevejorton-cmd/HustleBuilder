@@ -85,8 +85,9 @@ function clean(text) {
 
 function fit(text, maxWidth, scale) {
   let t = clean(text);
-  while (t && textWidth(t, scale) > maxWidth) t = t.slice(0, -1).trim();
-  return t || "HUSTLE";
+  if (textWidth(t, scale) <= maxWidth) return t || "HUSTLE";
+  while (t && textWidth(t + "...", scale) > maxWidth) t = t.slice(0, -1).trim();
+  return t ? t + "..." : "HUSTLE";
 }
 
 function scaleToFit(text, maxWidth, preferred) {

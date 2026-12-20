@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import {
   normalizeGearBrand, gearMonogram, gearInkColors, gearFontFaces,
-  buildGearArtworkSVG, buildGearPreviewSVG, gearFilename, gearExportSize,
+  buildGearArtworkSVG, buildGearPreviewSVG, gearFilename, gearExportSize, gearRasterSize,
   GEAR_COLORS, GEAR_STYLES, GEAR_PRINT_LINKS
 } from '../assets/gear-studio.mjs';
 
@@ -217,5 +217,14 @@ test('parent-only print links use clean HTTPS provider URLs without tracking or 
     assert.match(u.hostname, /^(?:www\.)?(?:printful|printify)\.com$/);
     assert.equal(u.search, '');
     assert.equal(u.hash, '');
+  }
+});
+
+test('PNG raster sizes stay under iOS Safari 16.7 MP canvas limit while SVG keeps full export size', () => {
+  for (const garment of ['shirt', 'hoodie', 'cap', 'badge']) {
+    const svgSize = gearExportSize(garment);
+    const pngSize = gearRasterSize(svgSize);
+    assert.ok(pngSize.width <= 4000 && pngSize.height <= 4000, `${garment} max dim`);
+    assert.ok(pngSize.width * pngSize.height <= 16_000_000, `${garment} area`);
   }
 });

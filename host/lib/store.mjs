@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 const context = new AsyncLocalStorage();
-let override = null, cached = null;
+let override = null, cached = null, cachedPromise = null;
 const queues = new WeakMap();
 
 function validKey(key) {
@@ -39,7 +39,15 @@ export function setStore(value){override=value;}
 export async function store(){
   if(context.getStore())return context.getStore();
   if(override)return override;
-  if(!cached){if(process.env.DATABASE_URL){const {postgresStore}=await import('./postgres-store.mjs');cached=await postgresStore(process.env.DATABASE_URL);}else cached=process.env.BLOB_READ_WRITE_TOKEN?await blobStore():fileStore(process.env.HB_STORE_DIR||'.hb-data');}
+  if(!cached){
+    if(!cachedPromise){
+      cachedPromise=(async()=>{
+        if(process.env.DATABASE_URL){const {postgresStore}=await import('./postgres-store.mjs');return postgresStore(process.env.DATABASE_URL);}
+        return process.env.BLOB_READ_WRITE_TOKEN?await blobStore():fileStore(process.env.HB_STORE_DIR||'.hb-data');
+      })().then(v=>{cached=v;return v;},err=>{cachedPromise=null;throw err;});
+    }
+    return cachedPromise;
+  }
   return cached;
 }
 export async function transaction(fn, options={}) {

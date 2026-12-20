@@ -10,7 +10,7 @@ export const PREFIX_INDEX=`CREATE INDEX IF NOT EXISTS hb_kv_key_prefix ON hb_kv 
 const LEGACY_COUNTERS=['iplimit/','authem/','authip/','askem/','askip/','draftnew/','reportip/','adminip/'];
 export function postgresStore(connectionString, injectedPool) {
   const pool=injectedPool||new Pool({connectionString,max:5,connectionTimeoutMillis:5000,idleTimeoutMillis:10000});
-  pool.on?.('error',()=>{}); // Never log connection strings or credentials.
+  pool.on?.('error',err=>{try{console.error('[hb] pg pool error',err&&err.code||'');}catch{}}); // Never log connection strings or credentials.
   // A brand-new database (a preview branch, a restored backup) has no table
   // until the migration runs. Create it on first use so the app can boot
   // against an empty database; the statement is idempotent, and a failure
@@ -24,11 +24,11 @@ export function postgresStore(connectionString, injectedPool) {
     async incrementView(slug,day,cutoff){
       await client.query(`INSERT INTO hb_kv(key,value) VALUES($1,jsonb_build_object('total',1,'days',jsonb_build_object($2::text,1))::text)
         ON CONFLICT(key) DO UPDATE SET value=jsonb_build_object(
-          'total',COALESCE((hb_kv.value::jsonb->>'total')::bigint,0)+1,
-          'days',(SELECT COALESCE(jsonb_object_agg(e.key,e.value),'{}'::jsonb) FROM jsonb_each(COALESCE(hb_kv.value::jsonb->'days','{}'::jsonb)||jsonb_build_object($2::text,COALESCE((hb_kv.value::jsonb->'days'->>$2)::bigint,0)+1)) e WHERE e.key >= $3)
+          'total',(CASE WHEN hb_kv.value IS JSON OBJECT AND (hb_kv.value::jsonb->>'total') ~ '^[0-9]+$' THEN (hb_kv.value::jsonb->>'total')::bigint ELSE 0 END)+1,
+          'days',(SELECT COALESCE(jsonb_object_agg(e.key,e.value),'{}'::jsonb) FROM jsonb_each((CASE WHEN hb_kv.value IS JSON OBJECT AND jsonb_typeof(hb_kv.value::jsonb->'days')='object' THEN hb_kv.value::jsonb->'days' ELSE '{}'::jsonb END)||jsonb_build_object($2::text,(CASE WHEN hb_kv.value IS JSON OBJECT AND jsonb_typeof(hb_kv.value::jsonb->'days')='object' AND (hb_kv.value::jsonb->'days'->>$2) ~ '^[0-9]+$' THEN (hb_kv.value::jsonb->'days'->>$2)::bigint ELSE 0 END)+1)) e WHERE e.key >= $3)
         )::text, updated_at=now()`,['views/'+slug+'.json',day,cutoff]);
     },
-    async dueMail(limit=100,now=Date.now()){return (await client.query("SELECT key FROM hb_kv WHERE starts_with(key,'mailqueue/') AND COALESCE((value::jsonb->>'nextAttemptAt')::bigint,0)<=$1 ORDER BY COALESCE((value::jsonb->>'lastAttemptAt')::bigint,0), key LIMIT $2",[now,limit])).rows.map(r=>r.key);},
+    async dueMail(limit=100,now=Date.now()){return (await client.query("SELECT key FROM hb_kv WHERE starts_with(key,'mailqueue/') AND CASE WHEN value IS JSON OBJECT AND (value::jsonb->>'nextAttemptAt') ~ '^[0-9]+$' THEN (value::jsonb->>'nextAttemptAt')::bigint ELSE 0 END<=$1 ORDER BY CASE WHEN value IS JSON OBJECT AND (value::jsonb->>'lastAttemptAt') ~ '^[0-9]+$' THEN (value::jsonb->>'lastAttemptAt')::bigint ELSE 0 END, key LIMIT $2",[now,limit])).rows.map(r=>r.key);},
     async list(prefix=''){return (await client.query('SELECT key FROM hb_kv WHERE starts_with(key,$1) ORDER BY key',[prefix])).rows.map(r=>r.key);},
     // Many small records in one round trip (the admin view reads every
     // account and page record). suffix keeps large siblings out: page HTML
@@ -50,8 +50,8 @@ export function postgresStore(connectionString, injectedPool) {
         OR (starts_with(key,'signinlinks/') AND updated_at < now() - interval '1 day')
         OR ((starts_with(key,'asks/') OR starts_with(key,'askby/')) AND updated_at < now() - interval '7 days')
         OR (starts_with(key,'bookingids/') AND updated_at < now() - interval '30 days')
-        OR (starts_with(key,'cancels/') AND CASE WHEN value::jsonb->>'retentionVersion'='2'
-          THEN to_timestamp((value::jsonb->>'expiresAt')::numeric/1000)<now()
+        OR (starts_with(key,'cancels/') AND CASE WHEN value IS JSON OBJECT AND value::jsonb->>'retentionVersion'='2'
+          THEN CASE WHEN (value::jsonb->>'expiresAt') ~ '^[0-9]+$' THEN to_timestamp((value::jsonb->>'expiresAt')::numeric/1000)<now() ELSE FALSE END
           ELSE updated_at < now() - interval '150 days' END)
         OR (starts_with(key,'draftby/') AND updated_at < now() - interval '90 days')
         OR (starts_with(key,'drafts/') AND updated_at < now() - interval '90 days'
@@ -61,10 +61,10 @@ export function postgresStore(connectionString, injectedPool) {
             AND p.value IS JSON OBJECT
             AND p.value::jsonb->>'draftCode' = substring(hb_kv.key from 8 for 8)
             AND p.value::jsonb->>'accountId' = hb_kv.value::jsonb->>'accountId') ELSE TRUE END)
-        OR (starts_with(key,'events/') AND CASE WHEN (value::jsonb->>'expiresAt') ~ '^[0-9]+$'
+        OR (starts_with(key,'events/') AND CASE WHEN value IS JSON OBJECT AND (value::jsonb->>'expiresAt') ~ '^[0-9]+$'
           THEN to_timestamp((value::jsonb->>'expiresAt')::numeric/1000)<now()
-          ELSE GREATEST(updated_at,CASE WHEN (value::jsonb->>'start') ~ '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$'
-            THEN (value::jsonb->>'start')::timestamp AT TIME ZONE COALESCE(value::jsonb->>'tz','America/Chicago')
+          ELSE GREATEST(updated_at,CASE WHEN value IS JSON OBJECT AND (value::jsonb->>'start') ~ '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$'
+            THEN (value::jsonb->>'start')::timestamp AT TIME ZONE COALESCE((SELECT name FROM pg_timezone_names WHERE name = hb_kv.value::jsonb->>'tz'),'America/Chicago')
             ELSE updated_at END) < now() - interval '60 days' END)
         OR (starts_with(key,'sentmail/') AND updated_at < now() - interval '400 days')`,['counters/'+keepFrom,LEGACY_COUNTERS]);
       return r.rowCount||0;
@@ -85,6 +85,7 @@ export function postgresStore(connectionString, injectedPool) {
     async transaction(fn,{keys=[],maintenance=false,readOnly=false}={}){
       await ensureSchema();
       const client=await pool.connect();
+      let releaseErr;
       try{
         await client.query(readOnly?'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY':'BEGIN');
         await client.query("SET LOCAL lock_timeout = '5s'");
@@ -96,7 +97,7 @@ export function postgresStore(connectionString, injectedPool) {
         }
         const result=await fn(adapter(client));
         await client.query('COMMIT');return result;
-      }catch(error){try{await client.query('ROLLBACK');}catch{}throw error;}finally{client.release();}
+      }catch(error){try{await client.query('ROLLBACK');}catch(rbErr){releaseErr=rbErr;}throw error;}finally{client.release(releaseErr||undefined);}
     },
     async close(){await pool.end();}
   };
