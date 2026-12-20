@@ -5,7 +5,7 @@
 // so it is stored once under "/" — never once per link — and private links
 // never end up as cache keys. Only good same-origin responses are stored, so
 // an error page can never replace the working offline copy.
-const CACHE = "hustle-shell-9";
+const CACHE = "hustle-shell-10";
 const SHELL = ["/", "/config/season.js", "/manifest.webmanifest", "/assets/barlow.css", "/assets/print-libs.js", "/assets/gear-studio.css", "/assets/gear-studio.mjs", "/assets/parents.js", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-192.png", "/icons/maskable-512.png"];
 
 // Only bundled public artwork is cached. Uploaded photos and all API data stay out.
@@ -72,7 +72,23 @@ const ARTWORK = [
   "/assets/v5/sit.jpg",
   "/assets/v5/snow.jpg",
   "/assets/v5/tutor.jpg",
-  "/assets/v5/wash.jpg"
+  "/assets/v5/wash.jpg",
+  "/assets/og-home.png",
+  "/assets/v5/gear/cap-charcoal.webp",
+  "/assets/v5/gear/cap-forest.webp",
+  "/assets/v5/gear/cap-natural.webp",
+  "/assets/v5/gear/cap-navy.webp",
+  "/assets/v5/gear/cap-white.webp",
+  "/assets/v5/gear/hoodie-charcoal.webp",
+  "/assets/v5/gear/hoodie-forest.webp",
+  "/assets/v5/gear/hoodie-natural.webp",
+  "/assets/v5/gear/hoodie-navy.webp",
+  "/assets/v5/gear/hoodie-white.webp",
+  "/assets/v5/gear/tee-charcoal.webp",
+  "/assets/v5/gear/tee-forest.webp",
+  "/assets/v5/gear/tee-natural.webp",
+  "/assets/v5/gear/tee-navy.webp",
+  "/assets/v5/gear/tee-white.webp"
 ];
 const imagePaths = new Set(ARTWORK);
 function usableImage(res) {

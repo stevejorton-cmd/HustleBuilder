@@ -2731,7 +2731,7 @@ function robotsTxt(origin) {
 }
 async function sitemapXml(origin) {
   const base = siteOrigin(origin);
-  const urls = [base + "/", base + "/terms", base + "/privacy", base + "/security", base + "/retention"];
+  const urls = [base + "/", base + "/parents", base + "/terms", base + "/privacy", base + "/security", base + "/retention"];
   try {
     const keys = await (await store()).list("pages/");
     for (const key of keys) {

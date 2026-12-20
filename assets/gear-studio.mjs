@@ -392,7 +392,8 @@ export function openGearStudio(props = {}) {
   for (const garment of ['shirt', 'hoodie', 'cap', ...(brand.operatorUnlocked ? ['badge'] : [])]) {
     const box = element('div', 'hbgear-download-card');
     box.append(element('h4', '', garment === 'shirt' ? 'Shirt artwork' : garment === 'hoodie' ? 'Hoodie artwork' : garment === 'cap' ? 'Cap artwork' : 'Your Operator badge'));
-    const size = gearExportSize(garment); box.append(element('p', '', `${size.width.toLocaleString('en-US')} × ${size.height.toLocaleString('en-US')} px · transparent PNG`));
+    const size = gearExportSize(garment), rSize = gearRasterSize(size);
+    box.append(element('p', '', `${rSize.width.toLocaleString('en-US')} × ${rSize.height.toLocaleString('en-US')} px PNG · ${size.width.toLocaleString('en-US')} × ${size.height.toLocaleString('en-US')} px SVG`));
     const actions = element('div', 'hbgear-download-actions');
     for (const extension of ['png', 'svg']) {
       const action = button(extension === 'png' ? 'Download PNG' : 'Vector SVG', extension === 'png' ? 'hbgear-primary' : 'hbgear-secondary');
@@ -432,7 +433,7 @@ export function openGearStudio(props = {}) {
         `Business: ${brand.businessName}`,
         `Style: ${styleObj.name} · Garment color: ${cloth.name} (${cloth.hex})`,
         `Placement: ${selection.placement === 'back' ? 'Large back print (tee/hoodie)' : 'Left chest mark (tee) / Center chest (hoodie)'} · Cap: front crown, single-ink embroidery`,
-        `Artwork files: Transparent PNG (4,500×4,500 px tee/hoodie, 4,800×2,400 px cap) or embedded-font Vector SVG`,
+        `Artwork files: Transparent PNG (4,000×4,000 px tee/hoodie/badge, 4,000×2,000 px cap) or embedded-font Vector SVG (4,500×4,500 px tee/hoodie/badge, 4,800×2,400 px cap)`,
         `Note: Please review sizing, color contrast, and embroidery digitization before production.`
       ].join('\n');
       try {

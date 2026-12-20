@@ -43,6 +43,6 @@ test('private APIs, uploaded photos, cross-origin URLs, and writes bypass the ar
 });
 test('cache upgrade removes only old app caches and every precached photo exists',async()=>{
  const h=harness();await h.caches.open('hustle-shell-4');await h.caches.open('unrelated-cache');await h.dispatch('install');await h.dispatch('activate');
- assert.deepEqual(await h.caches.keys(),['unrelated-cache','hustle-shell-9']);
+ assert.deepEqual(await h.caches.keys(),['unrelated-cache','hustle-shell-10']);
  for(const path of vm.runInContext('ARTWORK',h.context))assert.ok((await stat(new URL('..'+path,import.meta.url))).isFile(),path);
 });
