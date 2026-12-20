@@ -1666,9 +1666,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
   <button type="button" class="studio-card" id="previewBusinessGear"><span class="sc-top"><b>My Business Gear</b><span class="sc-tag">Free logo &amp; files</span></span><span class="sc-sub">Preview your logo on a real tee, hoodie, or cap — free print-ready PNG &amp; SVG downloads.</span></button>
 
   <div class="flyer-workbench"><div class="flyer-controls">
-  <details class="help"><summary>Want more poster designs?</summary>
-  <button type="button" class="studio-card" id="openStudio"><span class="sc-top"><b>Poster Studio</b><span class="sc-tag">New</span></span><span class="sc-sub">Choose from 10 layouts. Change the colors, words, and stickers, then save or print.</span></button>
-  </details>
+  <button type="button" class="studio-card" id="openStudio"><span class="sc-top"><b>Poster Studio</b><span class="sc-tag">14 layouts</span></span><span class="sc-sub">Choose from 14 layouts. Change the colors, words, and stickers, then save or print.</span></button>
 
   <div class="mf"><label>Print it</label><div class="chips" id="fFmt"></div></div>
   <div class="mf"><label>Post it online</label><div class="chips" id="fFmt2"></div><small class="help2" id="fFmtHelp"></small></div>
@@ -5465,7 +5463,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[da
 
 /* ============ Poster Studio ============ */
 const PW=850,PH=1100,PM=56;
-const LAYOUT_NAMES=["Billboard","Worksite","Skyline","Split","Notice","Scoreboard","Sideline","Blueprint","Tape","Clean"];
+const LAYOUT_NAMES=["Billboard","Worksite","Skyline","Split","Notice","Scoreboard","Sideline","Blueprint","Tape","Clean","Polaroid","Ticket","Chalkboard","Pennant"];
 const HEADS={
   lawn:["Now booking.","Mowing season is on.","Your lawn, dialed in.","Book your day.","Fresh cuts. Fair prices.","Lawns done right."],
   snow:["Now booking.","Snow cleared with care.","Snow day? We’re on it.","Book your driveway.","Careful shoveling. Clear paths.","Winter, handled."],
@@ -5712,14 +5710,150 @@ function L_clean(ctx,p,t){
   const qs=160,qy=Math.min(y+24,H-110-qs),qx=l?W-100-qs:100;pQR(ctx,p,t,qx,qy,qs);
   const tx=l?100:100+qs+40,tw=W-200-qs-40;const e=pCaption(ctx,p,t,tx,qy+40,tw,"left",t.ink,40);pPhone(ctx,p,t.mute,tx,e+4,tw,"left");pFooter(ctx,p,t.mute,100,H-60,W-200,"left");pBadge(ctx,p,t,l?W-190:190,150,l?-8:8);
 }
-const LAYOUTS=[L_billboard,L_worksite,L_skyline,L_split,L_notice,L_scoreboard,L_sideline,L_blueprint,L_tape,L_clean];
+function L_polaroid(ctx,p,t){
+  const W=PW,H=PH,tilt=p.flip?.025:-.025;
+  // Crisp photo-first instant print card at the top
+  ctx.save();ctx.translate(W/2,272);ctx.rotate(tilt);
+  ctx.fillStyle="rgba(0,0,0,.18)";ctx.fillRect(-318,-212,650,452);
+  ctx.fillStyle="#FFFDF8";ctx.fillRect(-325,-224,650,452);
+  if(t.inkSaver){ctx.strokeStyle="#222";ctx.lineWidth=3;ctx.strokeRect(-325,-224,650,452);}
+  const pw=600,ph=354;
+  ctx.save();ctx.beginPath();ctx.rect(-300,-200,pw,ph);ctx.clip();
+  if(p.photo)pCover(ctx,p.photo,-300,-200,pw,ph);
+  else if(p.type==="pet")paintPetHero(ctx,-300,-200,pw,ph,p.pets||[],0.22);
+  else{const si=pSceneImg(p.type,p.art);if(si)pCover(ctx,si,-300,-200,pw,ph);else drawScene(ctx,-300,-200,pw,ph,p);}
+  ctx.restore();
+  // Two masking tape strips holding the instant photo
+  ctx.save();ctx.fillStyle=t.inkSaver?"rgba(0,0,0,.12)":"rgba(255,244,200,.78)";ctx.rotate(-.12);ctx.fillRect(-276,-238,108,30);ctx.restore();
+  ctx.save();ctx.fillStyle=t.inkSaver?"rgba(0,0,0,.12)":"rgba(255,244,200,.78)";ctx.rotate(.11);ctx.fillRect(172,-236,108,30);ctx.restore();
+  const cap=fitSize(ctx,p.headText,580,30,16,700,FFB,false);fnt(ctx,700,cap,FFB,false);ctx.fillStyle="#22282B";ctx.textAlign="center";
+  ctx.fillText(p.headText,0,198);
+  ctx.restore();
+  // Bold business name + rates + QR below
+  const nf=pName(ctx,p,W-120,2,94,38,118);
+  let y=pDrawName(ctx,nf,W/2,534,"center",t.ink,p)+8;
+  if(p.tag)y=pTag(ctx,p,W/2,y,W-160,t.mute,24,"center")+12;
+  const rows=rateRowsFor(p),qs=152,qy=H-qs-68,qx=p.flip?PM:W-PM-qs;
+  const lx=p.flip?PM+qs+36:PM,lw=W-2*PM-qs-36;
+  const rowGap=42,maxRowsY=qy-22;
+  rows.slice(0,5).forEach((r,i)=>{const ry=y+28+i*rowGap;if(ry>maxRowsY)return;rateRow(ctx,lx,ry,lw,r.n,r.p,23,30,t.ink,t.price,t.line);});
+  pQR(ctx,p,t,qx,qy,qs);
+  const e=pCaption(ctx,p,t,lx,qy+46,lw,"left",t.ink,36);pPhone(ctx,p,t.mute,lx,e+4,lw,"left");
+  pFooter(ctx,p,t.mute,W/2,H-48,W-2*PM,"center");
+  pBadge(ctx,p,t,p.flip?130:W-130,122,p.flip?-10:10);
+}
+function L_ticket(ctx,p,t){
+  const W=PW,H=PH,m=46,tw=W-2*m,th=H-2*m,stubY=750;
+  // Ticket body with semicircular side notches
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(m+26,m);ctx.lineTo(m+tw-26,m);ctx.quadraticCurveTo(m+tw,m,m+tw,m+26);
+  ctx.lineTo(m+tw,stubY-28);ctx.arc(m+tw,stubY,28,-Math.PI/2,Math.PI/2,true);
+  ctx.lineTo(m+tw,m+th-26);ctx.quadraticCurveTo(m+tw,m+th,m+tw-26,m+th);
+  ctx.lineTo(m+26,m+th);ctx.quadraticCurveTo(m,m+th,m,m+th-26);
+  ctx.lineTo(m,stubY+28);ctx.arc(m,stubY,28,Math.PI/2,-Math.PI/2,true);
+  ctx.lineTo(m,m+26);ctx.quadraticCurveTo(m,m,m+26,m);ctx.closePath();
+  ctx.fillStyle=t.panel;ctx.fill();
+  ctx.lineWidth=4;ctx.strokeStyle=t.inkSaver?"#111":t.acc;ctx.stroke();ctx.restore();
+  // Top ticket banner
+  ctx.fillStyle=t.inkSaver?"#111":t.acc;ctx.fillRect(m+18,m+18,tw-36,78);
+  fnt(ctx,800,26,FFB,false);ctx.fillStyle=t.inkSaver?"#FFF":t.onAcc;ctx.textAlign="center";
+  ctx.fillText("ADMIT ONE NEIGHBOR  ·  "+(p.town||"LOCAL CREW").toUpperCase(),W/2,m+66);
+  const nf=pName(ctx,p,tw-80,2,120,44,170);
+  let y=pDrawName(ctx,nf,W/2,190,"center",t.pInk,p)+14;
+  if(p.tag)y=pTag(ctx,p,W/2,y,tw-120,t.mute,28,"center")+16;
+  ctx.fillStyle=t.line;ctx.fillRect(m+48,y,tw-96,3);y+=24;
+  const rows=rateRowsFor(p);
+  rows.forEach((r,i)=>{
+    const yy=y+i*62;if(yy>stubY-40)return;
+    fnt(ctx,800,22,FFB,false);ctx.fillStyle=t.accText;ctx.textAlign="left";ctx.fillText("0"+(i+1),m+52,yy+28);
+    fnt(ctx,900,38,FFD,true);const pw=ctx.measureText(r.p).width;
+    const ns=fitSize(ctx,r.n,tw-180-pw,28,14,700,FFB,false);fnt(ctx,700,ns,FFB,false);ctx.fillStyle=t.pInk;ctx.fillText(r.n,m+104,yy+28);
+    fnt(ctx,900,38,FFD,true);ctx.fillStyle=t.pPrice;ctx.textAlign="right";ctx.fillText(r.p,m+tw-52,yy+30);
+  });
+  // Perforated dashed tear line
+  ctx.save();ctx.setLineDash([14,12]);ctx.strokeStyle=t.line;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(m+38,stubY);ctx.lineTo(m+tw-38,stubY);ctx.stroke();ctx.restore();
+  // Bottom stub with QR code + booking info
+  const qs=186,qx=p.flip?m+48:m+tw-qs-48,qy=stubY+44;
+  pQR(ctx,p,t,qx,qy,qs);
+  const tx=p.flip?qx+qs+36:m+48,tw2=tw-qs-132;
+  const e=pCaption(ctx,p,t,tx,qy+46,tw2,"left",t.pInk,42);
+  pPhone(ctx,p,t.mute,tx,e+6,tw2,"left");
+  pFooter(ctx,p,t.mute,W/2,m+th-26,tw-80,"center");
+  pBadge(ctx,p,t,p.flip?m+tw-108:m+108,stubY-52,p.flip?8:-8);
+}
+function L_chalkboard(ctx,p,t){
+  const W=PW,H=PH,ink=t.inkSaver?"#111111":"#F7F5EE",sub=t.inkSaver?"#444444":"#CBD4D0",accent=t.inkSaver?"#111111":t.acc;
+  if(!t.inkSaver){ctx.fillStyle="#1E2B26";ctx.fillRect(0,0,W,H);pGrit(ctx);}
+  // Double chalk border frame
+  ctx.strokeStyle=ink;ctx.lineWidth=5;ctx.strokeRect(36,36,W-72,H-72);
+  ctx.lineWidth=2;ctx.strokeRect(50,50,W-100,H-100);
+  // Corner chalk diamonds
+  [[62,62],[W-62,62],[62,H-62],[W-62,H-62]].forEach(([x,y])=>{ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(x,y-10);ctx.lineTo(x+10,y);ctx.lineTo(x,y+10);ctx.lineTo(x-10,y);ctx.closePath();ctx.fill();});
+  pLabel(ctx,p,W/2,118,accent,28,"center");
+  const nf=pName(ctx,p,W-160,2,126,46,184);
+  let y=pDrawName(ctx,nf,W/2,170,"center",ink,p)+14;
+  ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(140,y);ctx.lineTo(W-140,y);ctx.stroke();y+=24;
+  if(p.tag)y=pTag(ctx,p,W/2,y,W-180,sub,28,"center")+22;
+  const rows=rateRowsFor(p);
+  rows.forEach((r,i)=>{
+    const yy=y+i*62;if(yy>745)return;
+    fnt(ctx,900,40,FFD,true);const pw=ctx.measureText(r.p).width;
+    const ns=fitSize(ctx,r.n,W-200-pw-40,28,14,700,FFB,false);fnt(ctx,700,ns,FFB,false);const nw=ctx.measureText(r.n).width;
+    ctx.fillStyle=ink;ctx.textAlign="left";ctx.fillText(r.n,96,yy+30);
+    ctx.save();ctx.setLineDash([4,8]);ctx.strokeStyle=sub;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(108+nw,yy+24);ctx.lineTo(W-108-pw,yy+24);ctx.stroke();ctx.restore();
+    fnt(ctx,900,40,FFD,true);ctx.fillStyle=accent===ink?ink:"#F6D27C";ctx.textAlign="right";ctx.fillText(r.p,W-96,yy+32);
+  });
+  const qs=176,qy=H-qs-96,qx=p.flip?96:W-96-qs;
+  pQR(ctx,p,t,qx,qy,qs);
+  const tx=p.flip?qx+qs+36:96,tw=W-192-qs-36;
+  const e=pCaption(ctx,p,t,tx,qy+46,tw,"left",ink,44);
+  pPhone(ctx,p,sub,tx,e+6,tw,"left");
+  pFooter(ctx,p,sub,W/2,H-64,W-160,"center");
+  pBadge(ctx,p,t,p.flip?W-132:132,126,p.flip?9:-9);
+}
+function L_pennant(ctx,p,t){
+  const W=PW,H=PH,flagY=72,flagH=310,dir=p.flip?-1:1;
+  // Bold club pennant flag banner across the top
+  ctx.save();
+  ctx.beginPath();
+  if(dir>0){ctx.moveTo(PM,flagY);ctx.lineTo(W-PM,flagY+flagH/2);ctx.lineTo(PM,flagY+flagH);}
+  else{ctx.moveTo(W-PM,flagY);ctx.lineTo(PM,flagY+flagH/2);ctx.lineTo(W-PM,flagY+flagH);}
+  ctx.closePath();
+  ctx.fillStyle=t.inkSaver?"#111111":t.acc;ctx.fill();
+  ctx.lineWidth=8;ctx.strokeStyle=t.ink;ctx.stroke();
+  ctx.restore();
+  // Vertical pole stripe
+  ctx.fillStyle=t.ink;ctx.fillRect(dir>0?PM-12:W-PM,flagY-16,14,flagH+32);
+  const nf=pName(ctx,p,W-360,2,78,32,96);
+  pDrawName(ctx,nf,dir>0?PM+46:W-PM-46,flagY+flagH/2-nf.lines.length*nf.size*.48,dir>0?"left":"right",t.inkSaver?"#FFFFFF":t.onAcc,p);
+  let y=flagY+flagH+36;
+  pLabel(ctx,p,PM,y+16,t.accText,26,"left");y+=36;
+  if(p.tag)y=pTag(ctx,p,PM,y,W-2*PM,t.mute,28,"left")+20;
+  const rows=rateRowsFor(p),cw=(W-2*PM-20)/2;
+  rows.slice(0,6).forEach((r,i)=>{
+    const cx=PM+(i%2)*(cw+20),cy=y+Math.floor(i/2)*96;
+    ctx.fillStyle=t.panel;ctx.fillRect(cx,cy,cw,82);
+    ctx.fillStyle=t.inkSaver?"#111":t.acc;ctx.fillRect(cx,cy,cw,6);
+    fnt(ctx,900,44,FFD,true);const pw=ctx.measureText(r.p).width;
+    ctx.fillStyle=t.pPrice;ctx.textAlign="right";ctx.fillText(r.p,cx+cw-18,cy+56);
+    const ns=fitSize(ctx,r.n,cw-pw-54,24,12,700,FFB,false);fnt(ctx,700,ns,FFB,false);ctx.fillStyle=t.pInk;ctx.textAlign="left";ctx.fillText(r.n,cx+18,cy+50);
+  });
+  const qs=176,qy=H-qs-74,qx=dir>0?W-PM-qs:PM;
+  pQR(ctx,p,t,qx,qy,qs);
+  const tx=dir>0?PM:PM+qs+36,tw=W-2*PM-qs-36;
+  const e=pCaption(ctx,p,t,tx,qy+48,tw,"left",t.ink,44);
+  pPhone(ctx,p,t.mute,tx,e+6,tw,"left");
+  pFooter(ctx,p,t.mute,W/2,H-48,W-2*PM,"center");
+  pBadge(ctx,p,t,dir>0?W-140:140,flagY+54,dir>0?10:-10);
+}
+const LAYOUTS=[L_billboard,L_worksite,L_skyline,L_split,L_notice,L_scoreboard,L_sideline,L_blueprint,L_tape,L_clean,L_polaroid,L_ticket,L_chalkboard,L_pennant];
 function drawPoster(ctx,p){setPosterFont(p.font||"workwear");try{drawPoster2(ctx,p);}finally{setPosterFont("workwear");}}
 function drawPoster2(ctx,p){const t=pTheme(p);ctx.save();ctx.textBaseline="alphabetic";ctx.textAlign="left";ctx.fillStyle=t.bg;ctx.fillRect(0,0,PW,PH);if(t.grit)pGrit(ctx);pFlakes(ctx,p,t);LAYOUTS[p.layout](ctx,p,t);ctx.restore();}
 function renderPoster(scale){const cv=document.createElement("canvas");cv.width=Math.round(PW*scale);cv.height=Math.round(PH*scale);const ctx=cv.getContext("2d");ctx.scale(scale,scale);drawPoster(ctx,pcfg());if(typeof draftWatermarkNeeded==="function"&&draftWatermarkNeeded())drawDraftWatermark(ctx,PW,PH);return cv;}
 
 /* ---- Studio screen ---- */
 function stSnapshot(){return JSON.stringify(ensureStudio(false));}
-function stSet(patch,opt){opt=opt||{};const st=ensureStudio(false);if(!opt.noHist){stHist.push(stSnapshot());if(stHist.length>40)stHist.shift();}Object.assign(st,patch);save();drawStudio();if(opt.panel!==false)renderPanel();$("#stUndo").disabled=!stHist.length;}
+function stSet(patch,opt){opt=opt||{};const st=ensureStudio(false);if(!opt.noHist){stHist.push(JSON.stringify(st));if(stHist.length>40)stHist.shift();}Object.assign(st,patch);save();drawStudio();if(opt.panel!==false)renderPanel();$("#stUndo").disabled=!stHist.length;}
 function drawStudio(){const cv=$("#pCanvas");if(!cv)return;const ctx=cv.getContext("2d"),p=pcfg();if(p.font!=="workwear"&&!FONT_OK[p.font]){loadFont(p.font).then(()=>{if(stOpen){drawStudio();if(stTab===0)renderPanel();}});}drawPoster(ctx,p);const wm=typeof draftWatermarkNeeded==="function"&&draftWatermarkNeeded();if(wm)drawDraftWatermark(ctx,PW,PH);$("#pHint").textContent=!p.ok?p.why:(wm?"Draft preview includes a light watermark. Publish free for 14 days to remove it.":"");["#pPdf","#pPng","#pPrint","#pShop"].forEach(id=>{$(id).disabled=!p.ok;});}
 function stSurprise(){const r=n=>Math.floor(Math.random()*n),keys=Object.keys(RIGS),hs=HEADS[pKind()]||HEADS.lawn,st=ensureStudio(false);stSet({layout:(st.layout+1+r(LAYOUT_NAMES.length-1))%LAYOUT_NAMES.length,rig:keys[r(keys.length)],bg:BG_OPTS[r(BG_OPTS.length)][0],nameStyle:NS_OPTS[r(NS_OPTS.length)][0],trim:["stripes","waves","dots","bar"][r(4)],sky:SKY_OPTS[r(SKY_OPTS.length)][0],head:r(hs.length),custom:"",badge:r(BADGES.length),flip:Math.random()>.5});}
 function renderPanel(){
