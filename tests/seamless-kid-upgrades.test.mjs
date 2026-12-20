@@ -267,7 +267,7 @@ test("Parent inquiry banner uses theme CSS variables, sw.js caches /parents + 5x
   assert.match(html, /var\(--accent/);
   assert.match(html, /var\(--line/);
 
-  assert.match(swSource, /const CACHE = "hustle-shell-7"/);
+  assert.match(swSource, /const CACHE = "hustle-shell-8"/);
   assert.match(swSource, /\/assets\/barlow\.css/);
   assert.match(swSource, /\/assets\/print-libs\.js/);
   assert.match(swSource, /\/assets\/gear-studio\.mjs/);

@@ -134,6 +134,16 @@ function mark(brand, style, x, y, size, ink, accent, operator) {
 function operatorRibbon(y, ink, accent) {
   return `<path d="M275 ${y - 27}H725M275 ${y + 28}H725" fill="none" stroke="${accent}" stroke-width="5"/>${star(320, y, 16, accent)}${textNode('OPERATOR', 500, y + 15, 43, ink, BODY_FONT, 290)}${star(680, y, 16, accent)}`;
 }
+export function gearRasterSize(size = { width: 4500, height: 4500 }) {
+  // iOS Safari caps canvas area at 16,777,216 px (4096×4096). Keep PNG exports
+  // comfortably below that cap while leaving vector SVG dimensions full size.
+  const MAX_DIM = 4000, MAX_AREA = 16_000_000;
+  let w = Math.max(1, Math.round(Number(size.width) || MAX_DIM));
+  let h = Math.max(1, Math.round(Number(size.height) || MAX_DIM));
+  const scale = Math.min(1, MAX_DIM / Math.max(w, h), Math.sqrt(MAX_AREA / (w * h)));
+  if (scale < 1) { w = Math.max(1, Math.floor(w * scale)); h = Math.max(1, Math.floor(h * scale)); }
+  return { width: w, height: h };
+}
 export function gearExportSize(garment = 'shirt') {
   return garment === 'cap' ? { width: 4800, height: 2400 } : { width: 4500, height: 4500 };
 }
@@ -261,14 +271,15 @@ async function loadFonts(props, brand) {
   return { css, loaded };
 }
 export async function renderGearPNG(svg, size) {
+  const target = gearRasterSize(size);
   const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), url = URL.createObjectURL(blob);
   const image = new Image();
   try {
     await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject(new Error('The artwork image could not load. Please try again.')); image.src = url; });
-    const canvas = document.createElement('canvas'); canvas.width = size.width; canvas.height = size.height;
+    const canvas = document.createElement('canvas'); canvas.width = target.width; canvas.height = target.height;
     const context = canvas.getContext('2d');
     if (!context) throw new Error('This browser could not create a PNG. Try the SVG download.');
-    context.clearRect(0, 0, size.width, size.height); context.drawImage(image, 0, 0, size.width, size.height);
+    context.clearRect(0, 0, target.width, target.height); context.drawImage(image, 0, 0, target.width, target.height);
     const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     // Release the large drawing buffer, particularly on small mobile devices.
     canvas.width = 1; canvas.height = 1;

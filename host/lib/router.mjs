@@ -24,6 +24,11 @@ function allowBurst(bucket, ip, limit) {
   const min = Math.floor(Date.now() / 60000);
   if (BURST_HITS.size > 4000) {
     for (const [k, v] of BURST_HITS) if (v.min < min - 1) BURST_HITS.delete(k);
+    while (BURST_HITS.size > 4000) {
+      const oldest = BURST_HITS.keys().next().value;
+      if (oldest === undefined) break;
+      BURST_HITS.delete(oldest);
+    }
   }
   const key = bucket + ":" + String(ip || "unknown");
   const cur = BURST_HITS.get(key);
@@ -2331,12 +2336,12 @@ function parseBody(raw) {
 export function stripeSignatureOk(payload, header, secret, now = Date.now()) {
   const h = String(header || "");
   const t = (h.match(/(?:^|,)t=(\d+)/) || [])[1];
-  const v1 = (h.match(/(?:^|,)v1=([a-f0-9]+)/) || [])[1];
-  if (!t || !v1 || !secret) return false;
+  const v1s = [...h.matchAll(/(?:^|,)v1=([a-f0-9]+)/g)].map(m => m[1]);
+  if (!t || !v1s.length || !secret) return false;
   const ts = Number(t);
   if (!Number.isFinite(ts) || Math.abs(now - ts * 1000) > 5 * 60 * 1000) return false;
   const expect = createHmac("sha256", secret).update(t + "." + payload).digest("hex");
-  return safeEqual(expect, v1);
+  return v1s.some(v1 => safeEqual(expect, v1));
 }
 
 async function publicOrigin(reqOrigin) {
@@ -4409,7 +4414,11 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     if (priceRaw && Number.isFinite(priceNum) && priceNum > 0 && priceNum <= 999) fields.price = String(Math.round(priceNum * 100) / 100);
     const start = String(body.start || "").trim();
     if (!fields.name || !fields.address || !fields.contact || !fields.service || !(fields.when || start)) return withCors(json(400, { ok: false, error: "fields" }), req.headers && req.headers.origin);
-    const startOk = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start) && jobInstant(start, tzOf(account)) != null;
+    const startInstant = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start) ? jobInstant(start, tzOf(account)) : null;
+    if (start && startInstant != null && wallIn(startInstant, tzOf(account)) !== start) {
+      return withCors(json(400, { ok: false, error: "date", message: "That time doesn’t exist on the daylight-saving change day. Pick a different time." }), req.headers && req.headers.origin);
+    }
+    const startOk = startInstant != null;
     if (start && startOk && start.slice(0, 10) <= wallIn(Date.now(), tzOf(account)).slice(0, 10)) {
       return withCors(json(400, { ok: false, error: "date", message: "Pick a day that is tomorrow or later." }), req.headers && req.headers.origin);
     }
@@ -5072,7 +5081,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
 
   if (method === "GET" && route === "kid/jobs") {
     const ses = await kidEditSessionFromRequest(req);
-    if (!ses) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    if (!ses) return withCors(json(401, { ok: false, error: "auth", message: "This edit link is no longer active. Ask your parent to send you a new link." }), req.headers && req.headers.origin);
     const { account, slug } = ses;
     const onlyOne = slugsOf(account).length === 1;
     const rows = (await loadRequests(account.id))
@@ -5089,7 +5098,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
 
   if ((method === "POST" || method === "DELETE") && route === "kid/jobs") {
     const ses = await kidEditSessionFromRequest(req);
-    if (!ses) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    if (!ses) return withCors(json(401, { ok: false, error: "auth", message: "This edit link is no longer active. Ask your parent to send you a new link." }), req.headers && req.headers.origin);
     const { account, slug } = ses;
     if (method === "POST" && body.action === "ask-cancel") {
       if (await countKey(counterKey("kidcancel", clientIp(req)), 30)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
@@ -5616,7 +5625,9 @@ async function requestLocks(req) {
   if(route==='slug'&&req.method==='POST'){
     for(const id of accountIds){const account=await read('accounts/'+id+'.json');for(const owned of [...slugsOf(account),...(account?.formerSlugs||[])])keys.push('slug:'+owned);}
   }
-  if(route==='report')keys.push('quota:report:'+sha(clientIp(req)));
+  if (route.startsWith("draft/") && String(req.method || "GET").toUpperCase() === "GET") keys.push("quota:codemiss:" + sha(clientIp(req)));
+  if (route === "my-jobs" || route === "my-jobs/cancel-request") keys.push("quota:codemiss:" + sha(clientIp(req)));
+  if (route === "report") keys.push("quota:report:" + sha(clientIp(req)));
   if(route==='my-jobs/cancel-request')keys.push('quota:kidcancel:'+sha(clientIp(req)));
   if(route==='playtest'||(req.method==='DELETE'&&route==='account'))keys.push('playtest:'+PLAYTEST_CODE);
   keys.push(...[...accountIds].map(id=>'account:'+id));

@@ -2,8 +2,10 @@
 import {createCipheriv,createDecipheriv,createHash,randomBytes} from 'node:crypto';
 import {open,rm} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
 import pg from 'pg';
-import {SCHEMA} from '../host/lib/postgres-store.mjs';
+import {PREFIX_INDEX,SCHEMA} from '../host/lib/postgres-store.mjs';
 const MAGIC=Buffer.from('HBKV1');
 export function backupKey(value){const key=Buffer.from(value||'','base64');if(key.length!==32)throw Error('A 32-byte base64 HB_BACKUP_KEY is required');return key;}
 function validRecord(row){return row&&typeof row.key==='string'&&row.key.length>0&&row.key.length<1024&&!row.key.includes('\\')&&!row.key.includes('\0')&&!row.key.split('/').some(x=>!x||x==='.'||x==='..')&&typeof row.value==='string';}
@@ -41,7 +43,7 @@ async function* lines(file,key){
 export async function restore(client,file,key,{apply=false}={}){
  if(key.length!==32)throw Error('Invalid backup key');let count=0,header=false,footer=false,started=false;const hash=createHash('sha256'),seen=new Set();
  try{
-  if(apply){await client.query('BEGIN');started=true;await client.query(SCHEMA);await client.query('LOCK TABLE hb_kv IN ACCESS EXCLUSIVE MODE');if((await client.query('SELECT count(*)::int AS count FROM hb_kv')).rows[0].count!==0)throw Error('Destination must be empty');}
+  if(apply){await client.query('BEGIN');started=true;await client.query("SET LOCAL lock_timeout = '10s'");await client.query("SET LOCAL statement_timeout = '300s'");await client.query(SCHEMA);await client.query('LOCK TABLE hb_kv IN ACCESS EXCLUSIVE MODE');if((await client.query('SELECT count(*)::int AS count FROM hb_kv')).rows[0].count!==0)throw Error('Destination must be empty');}
   for await(const raw of lines(file,key)){
    const row=JSON.parse(raw);
    if(!header){if(row.format!=='hb-kv'||row.version!==1)throw Error('Unknown backup format');header=true;continue;}
@@ -52,16 +54,17 @@ export async function restore(client,file,key,{apply=false}={}){
   }
   // The generator must finish GCM authentication before the transaction can commit.
   if(!header||!footer)throw Error('Incomplete backup');
-  if(apply)await client.query('COMMIT');return {records:count,verified:true,applied:apply};
+  if(apply){await client.query(PREFIX_INDEX);await client.query('COMMIT');}return {records:count,verified:true,applied:apply};
  }catch(error){if(started)try{await client.query('ROLLBACK');}catch{}throw error;}
 }
-if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
+if(process.argv[1]&&path.resolve(fileURLToPath(import.meta.url))===path.resolve(process.argv[1])){
  let pool,client;
  try{
   const [command,file]=process.argv.slice(2);if(!['backup','verify','restore'].includes(command)||!file)throw Error('Usage: backup|verify|restore FILE [--apply]');
   const key=backupKey(process.env.HB_BACKUP_KEY),apply=process.argv.includes('--apply');
-  if(command!=='verify'&&(!process.env.DATABASE_URL||apply&&process.env.HB_MAINTENANCE_MODE!=='1'))throw Error('Database and maintenance configuration required');
-  if(command!=='verify'){pool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:1});client=await pool.connect();}
+  const needsDb=command==='backup'||(command==='restore'&&apply);
+  if(needsDb&&(!process.env.DATABASE_URL||(apply&&process.env.HB_MAINTENANCE_MODE!=='1')))throw Error('Database and maintenance configuration required');
+  if(needsDb){pool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:1,connectionTimeoutMillis:5000,query_timeout:30000});client=await pool.connect();}
   const result=command==='backup'?await backup(client,file,key):await restore(client,file,key,{apply:command==='restore'&&apply});console.log(JSON.stringify(result));
  }catch{console.error('Backup operation did not complete. Check command, key, permissions, database configuration and empty restore destination. No secrets or records are logged.');process.exitCode=1;}finally{client?.release();await pool?.end();}
 }

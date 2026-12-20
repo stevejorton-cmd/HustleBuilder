@@ -198,7 +198,8 @@ button,input,textarea{font:inherit;color:inherit}
 .field small{display:block;color:var(--muted);margin-top:6px;font-size:13.5px;line-height:1.4}
 input[type=text],input[type=tel],input[type=email],textarea{width:100%;min-height:48px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font-size:16px;transition:border-color .15s,box-shadow .15s,background .15s}
 textarea{resize:vertical;min-height:116px}
-input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media (max-width:520px){.two{grid-template-columns:1fr}}
 
@@ -309,7 +310,8 @@ img.scene{object-fit:cover;object-position:60% 45%;display:block}
 .hrow .dn{font-weight:700;font-size:15px}
 .hrow .to{color:var(--muted);font-weight:600;text-align:center}
 .hrow select{display:block;width:100%;min-height:46px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;font-weight:600;color:var(--ink)}
-.hrow select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+.hrow select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+.hrow select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .hours-quick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
 .hours-quick button{padding:8px 14px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;font-weight:700;font-size:13.5px;cursor:pointer;min-height:44px;transition:border-color .15s}
 .hours-quick button:hover{border-color:var(--accent)}
@@ -814,7 +816,7 @@ body.printing .studio{display:none}
 .board li::before{content:counter(b);font-family:var(--display);font-style:normal;font-weight:800;font-size:17px;min-width:24px;color:var(--muted)}
 .board li span{flex:1}
 .board li b{font-family:var(--display);font-style:normal;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
-textarea.code{min-height:110px;font-family:monospace;font-size:14px}
+textarea.code{min-height:110px;font-family:monospace;font-size:16px}
 
 .pcard,.rcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
 .pslots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
@@ -846,6 +848,7 @@ a.addr.map svg{flex:none;width:20px;height:20px;margin-top:1px;color:var(--accen
 a.addr.map span{overflow-wrap:anywhere}
 .job.sched{flex-wrap:wrap;align-items:stretch;cursor:default}
 .job .jobhit{display:flex;align-items:center;gap:12px;flex:1 1 100%;min-width:0;cursor:pointer;border-radius:8px}
+.job .job-edit-btn{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit;min-height:44px;border-radius:8px}
 .job .maprow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;flex:1 1 100%}
 .job .maprow a.addr.map{flex:1 1 auto;margin:0;min-width:min(100%,12em)}
 .job .maprow p.addr{flex:1 1 100%;margin:2px 0 4px;font-weight:600;font-size:14.5px;color:var(--muted)}
@@ -918,7 +921,7 @@ details.help li{margin-bottom:8px}
 #trialBox{padding:8px 12px 8px 16px}
 #myJobs{padding:4px}
 #myJobs h3{margin:0 0 8px}
-#jobFilters{margin:16px 0 8px}#jobFilters label{display:block;font-weight:700;margin-bottom:6px}#jobKidFilter{width:100%;max-width:100%;min-height:44px;font-size:15.5px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}#jobFilterSummary{margin:8px 0 0}
+#jobFilters{margin:16px 0 8px}#jobFilters label{display:block;font-weight:700;margin-bottom:6px}#jobKidFilter{width:100%;max-width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}#jobFilterSummary{margin:8px 0 0}
 .kidjob{display:block;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px;background:var(--bg);color:var(--ink)}
 .kidjob b,.kidjob span{display:block}
 .kidjob .job-owner{font-weight:700;font-size:13.5px;color:var(--muted);margin-bottom:6px}
@@ -1073,7 +1076,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
 .step-tools{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:0 0 20px}
 .step-tools .plabel{margin:0;white-space:nowrap}
 .step-jump{display:block;flex:none;width:auto;margin:0}
-.step-jump select{max-width:220px;min-height:44px;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font:600 14px Barlow,system-ui}
+.step-jump select{max-width:220px;min-height:44px;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font:600 16px Barlow,system-ui}
 .save-state{padding:12px 14px;background:var(--surface);border:1.5px solid var(--danger);border-radius:12px;color:var(--danger);font-weight:600;line-height:1.45}
 .save-state .save-unlock{display:inline-block;margin-left:8px;color:var(--danger);font-weight:800;text-decoration:underline;cursor:pointer;background:none;border:0;padding:2px 0;font:inherit}
 .builder-tools{margin-top:24px}.price-level .lvl{margin-top:14px;margin-bottom:0}
@@ -2791,6 +2794,17 @@ function renderSeasonMode(){
   });
 }
 
+let hbHistoryRestoring=false;
+function hbCurrentMode(){return document.body.classList.contains("boss-on")?"boss":document.body.classList.contains("flyers-on")?"flyers":"build";}
+function hbPushNavState(mode,stepNum){
+  if(hbHistoryRestoring||typeof history==="undefined"||!history.pushState)return;
+  try{
+    const cur=history.state||{};
+    if(cur.hbNav&&cur.mode===mode&&cur.step===stepNum)return;
+    const url=location.pathname+location.search;
+    history.pushState({hbNav:1,mode,step:stepNum},"",url);
+  }catch(_){}
+}
 function go(n){
   if(document.body&&document.body.classList&&document.body.classList.contains("modal-open")&&typeof closeModal==="function")closeModal();
   const tEl=$("#toast");if(tEl&&tEl.classList)tEl.classList.remove("show");
@@ -2816,6 +2830,7 @@ function go(n){
     if(slugEl&&!slugEl.readOnly&&!String(slugEl.value||"").trim())suggestSlug();
   }
   if(typeof renderEditingBar==="function")renderEditingBar();
+  if(typeof hbPushNavState==="function")hbPushNavState("build",step);
   window.scrollTo(0,0);
 }
 $("#stepJump").onchange=()=>{if(typeof leaveAccountView==="function")leaveAccountView();go(Number($("#stepJump").value));};
@@ -3846,7 +3861,7 @@ function renderBoss(){
   const segs=Array.from({length:10},(_,i)=>`<span class="${i<prog?"on":""}"></span>`).join("");
   const jobsSorted=B.jobs.slice().sort((a,b)=>{const ad=String(a.date||""),bd=String(b.date||"");return ad<bd?1:ad>bd?-1:(String(a.id||"")<String(b.id||"")?1:-1);});
   const shown=showAll?jobsSorted:jobsSorted.slice(0,8);
-  const jobRows=shown.map(j=>`<div class="job" role="button" tabindex="0" data-act="editJob" data-id="${esc(j.id)}"><div class="who"><b>${esc(j.customer||"Customer")}</b><span>${esc(j.service||"Job")} / ${fmtDate(j.date)}${num(j.hours)?" / "+num(j.hours)+" hr":""}</span></div><div class="amt">${money(jobTotal(j))}</div><button type="button" class="chip ${j.paid?"paid":"owed"}" data-act="togglePaid" data-id="${esc(j.id)}" aria-label="${j.paid?"Paid. Tap to mark not paid":"Not paid. Tap to mark paid"}">${j.paid?"Paid":"Owed"}</button></div>`).join("");
+  const jobRows=shown.map(j=>`<div class="job"><button type="button" class="job-edit-btn" data-act="editJob" data-id="${esc(j.id)}"><div class="who"><b>${esc(j.customer||"Customer")}</b><span>${esc(j.service||"Job")} / ${fmtDate(j.date)}${num(j.hours)?" / "+num(j.hours)+" hr":""}</span></div><div class="amt">${money(jobTotal(j))}</div></button><button type="button" class="chip ${j.paid?"paid":"owed"}" data-act="togglePaid" data-id="${esc(j.id)}" aria-label="${j.paid?"Paid. Tap to mark not paid":"Not paid. Tap to mark paid"}">${j.paid?"Paid":"Owed"}</button></div>`).join("");
   const unpaid=jobsSorted.filter(j=>!j.paid);
   const unpaidBox=unpaid.length?`<div class="owed-box"><p class="small2" style="margin:0 0 6px"><b>Waiting to be paid (${unpaid.length})</b></p>${unpaid.slice(0,4).map(j=>`<div class="owed-row"><span><b>${esc(j.customer||"Customer")}</b> · ${money(jobTotal(j))}</span><button type="button" class="chip" data-act="remindPay" data-id="${esc(j.id)}">Copy reminder</button><button type="button" class="chip paid" data-act="togglePaid" data-id="${esc(j.id)}">Mark paid</button></div>`).join("")}</div>`:"";
   const costsSorted=B.costs.slice().sort((a,b)=>{const ad=String(a.date||""),bd=String(b.date||"");return ad<bd?1:ad>bd?-1:0;});
@@ -4499,7 +4514,29 @@ function setMode(m){
   if(boss){lastProfit=0;renderBoss();loadMyJobs();}
   if(fl){const hadStyle=!!S.flyerStyle;if(!S.flyerStyle)S.flyerStyle="ink";const canSave=(typeof draftDirty!=="undefined"&&draftDirty)||(typeof savedRaw!=="undefined"&&savedRaw)||(typeof draftOwner!=="undefined"&&draftOwner)||(typeof anonymousDraft!=="undefined"&&anonymousDraft);if(!hadStyle&&canSave)save();syncLiveUrlFields();renderFlyerChips();refreshFlyers();}
   if(typeof renderKidBar==="function")renderKidBar();
+  if(typeof hbPushNavState==="function")hbPushNavState(m,step);
   window.scrollTo(0,0);
+}
+if(typeof window!=="undefined"&&window.addEventListener){
+  window.addEventListener("popstate",e=>{
+    const gearDlg=document.querySelector("dialog.hbgear[open]");
+    if(gearDlg){try{gearDlg.close();}catch(_){}return;}
+    if(typeof modalEl!=="undefined"&&modalEl&&modalEl.classList&&modalEl.classList.contains("open")){closeModal();return;}
+    if(typeof stOpen!=="undefined"&&stOpen&&typeof closeStudio==="function"){closeStudio();return;}
+    const st=e.state;
+    if(!st||!st.hbNav)return;
+    hbHistoryRestoring=true;
+    try{
+      if(st.mode&&st.mode!==hbCurrentMode())setMode(st.mode);
+      if((st.mode==="build"||!st.mode)&&Number.isInteger(st.step)&&st.step!==step)go(st.step);
+    }finally{hbHistoryRestoring=false;}
+  });
+  window.addEventListener("beforeunload",e=>{
+    if(typeof kidEditActive==="function"&&kidEditActive()&&typeof draftDirty!=="undefined"&&draftDirty){
+      e.preventDefault();
+      e.returnValue="";
+    }
+  });
 }
 $("#mBuild").onclick=()=>{const wasAcct=typeof accountViewOn==="function"&&accountViewOn();setMode("build");if(wasAcct&&step===7)go(0);};
 $("#mFlyers").onclick=()=>setMode("flyers");
@@ -5969,7 +6006,7 @@ function publishOrigin(){
 }
 function pubSession(){try{return JSON.parse(localStorage.getItem(PUB_KEY)||"null");}catch(e){return null;}}
 function pubSaveSession(s){
-  if(!s){localStorage.removeItem(PUB_KEY); refreshParentLink(); return;}
+  if(!s){try{localStorage.removeItem(PUB_KEY);}catch(_){} refreshParentLink(); return;}
   try{if(s.email)localStorage.setItem("hb-last-parent-email",String(s.email).trim().toLowerCase());}catch(e){}
   const keep={...s}; delete keep.token;
   /* Transition guard: a parent whose only credential is a token saved by an
@@ -5979,7 +6016,7 @@ function pubSaveSession(s){
     const prev=pubSession();
     if(prev&&prev.token)keep.token=prev.token;
   }
-  localStorage.setItem(PUB_KEY,JSON.stringify(keep));
+  try{localStorage.setItem(PUB_KEY,JSON.stringify(keep));}catch(_){}
   refreshParentLink();
 }
 function pubToken(){const s=pubSession(); return pubMemToken||(s&&s.token)||"";}
@@ -6611,9 +6648,10 @@ $("#pubSend").onclick=async()=>{
   $("#pubCodeMsg").textContent="Sending...";
   button.disabled=true;
   try{
-    const data=await pubApi("/api/auth/start", {body:{email:$("#pubEmail").value.trim()}});
+    const sentEmail=$("#pubEmail").value.trim();
+    const data=await pubApi("/api/auth/start", {body:{email:sentEmail}});
     if(!data.ok)$("#pubCodeMsg").textContent=data.message||(data.error==="limit"?"Too many code requests today. Use the latest valid code if you have it, or try again tomorrow.":data.error==="mail"?"Email is not set up yet.":"Enter a parent’s email.");
-    else $("#pubCodeMsg").textContent=data.devCode?("Test mode. The code is "+data.devCode+". A real setup emails it to the parent only."):"Code sent. Check the parent’s inbox and spam folder. The code expires in 20 minutes.";
+    else $("#pubCodeMsg").textContent=data.devCode?("Test mode. The code is "+data.devCode+" (for "+sentEmail+"). A real setup emails it to the parent only."):"Code sent to "+sentEmail+". Check the parent’s inbox and spam folder (expires in 20 minutes). Wrong email? Edit it above and send again.";
   }catch(e){ $("#pubCodeMsg").textContent=e.message==="no-host"?"Publish is not set up on this link yet.":"Could not reach the host. Try again."; }
   finally{button.disabled=false;}
 };
@@ -6841,8 +6879,8 @@ async function pubPush(){
     rememberExportDeadline(data);
     session.slug=data.slug; pubSaveSession(session); clearPending();
     recordSiteDraft(data.slug);
-    if(data.jobCode)localStorage.setItem("hb-job-code", data.jobCode);
-    const askTok=localStorage.getItem("hb-ask");
+    if(data.jobCode)try{localStorage.setItem("hb-job-code", data.jobCode);}catch(_){}
+    let askTok="";try{askTok=localStorage.getItem("hb-ask")||"";}catch(_){}
     if(askTok)pubApi("/api/ask/"+askTok+"/done",{body:{url:data.url}}).catch(function(){});
     $("#pubSlug").value=data.slug; $("#pubSlug").readOnly=true; $("#pubGo").hidden=true;
     const slugNote=$("#slugStatus"); if(slugNote)slugNote.textContent="";
@@ -8872,10 +8910,12 @@ if(otherBtn)otherBtn.onclick=async()=>{
   if(st)st.textContent="Saving…";
   try{
     const draft=draftPayload(),photosOmitted=!!(S.proof.length&&!draft.proof.length);
-    const data=await pubApi("/api/draft",{body:draftSaveBody(localStorage.getItem("hb-draft")||"",draft)});
+    let savedDraftCode="";try{savedDraftCode=localStorage.getItem("hb-draft")||"";}catch(_){}
+    const data=await pubApi("/api/draft",{body:draftSaveBody(savedDraftCode,draft)});
     if(data.error==="stale"){if(st)st.textContent="";handleDraftConflict(data);return;}
     if(!data.ok){if(st)st.textContent="Could not save. Try again.";return;}
-    localStorage.setItem("hb-draft",data.code);onDraftSaved(data);
+    try{localStorage.setItem("hb-draft",data.code);}catch(_){}
+    onDraftSaved(data);
     if(st)st.textContent="Saved. Use this code on the other device.";
     openModal('<h3>Open on another device</h3><p class="small2">On the other phone, sign in with the same parent email, then open the link. Or type the code here later.</p><p class="small2">This link opens your website draft. Job and money records stay on this device. To move everything, use a backup file and include photos.</p>'+(photosOmitted?'<p class="merr" role="status">Your photo set is too large for this draft link. The photos stay on this device. Use a backup file with photos to move them.</p>':'')+'<p class="lead" id="draftCode" style="letter-spacing:.12em;font-weight:800"></p><p class="small2" id="draftLink" style="overflow-wrap:anywhere"></p><canvas id="draftQr" style="margin:8px 0"></canvas><div class="mbtns"><button type="button" class="btn" id="draftCopy">Copy link</button><button type="button" class="btn ghost" id="draftText">Text the link</button><button type="button" class="btn outline" id="draftBackup">Back up my business</button></div><div class="mfoot"><button type="button" class="btn outline" id="draftClose">Done</button></div>');
     const codeEl=mbody.querySelector("#draftCode"); if(codeEl)codeEl.textContent=data.code;
@@ -8922,19 +8962,20 @@ if(askBtn)askBtn.onclick=async()=>{
   if(!publishOrigin()){if(st)st.textContent="Ask my parent works on the family website.";return;}
   const email=($("#pubEmail")&&$("#pubEmail").value||"").trim();
   if(!email){if(st)st.textContent="Type your parent’s email above first.";$("#pubEmail")&&$("#pubEmail").focus();return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){if(st)st.textContent="Check the email address — it looks incomplete (example: parent@email.com).";$("#pubEmail")&&$("#pubEmail").focus();return;}
   if(st)st.textContent="Sending…";
   try{
     const data=await pubApi("/api/ask",{body:{email,first:(S.first||"").trim(),biz:(S.bizName||"").trim()}});
     if(!data.ok){if(st)st.textContent=data.error==="limit"?"That’s enough emails for today. Try again tomorrow.":"Could not send. Check the email and try again.";return;}
-    localStorage.setItem("hb-ask",data.token);
-    localStorage.setItem("hb-ask-link",data.link);
+    try{localStorage.setItem("hb-ask",data.token);localStorage.setItem("hb-ask-link",data.link);}catch(_){}
+    const wt=$("#askWaitText");if(wt)wt.textContent="We sent the invite to "+email+". Ask them to review your page with you on this device, then continue below as the parent. Wrong email? Edit it above and send again.";
     showAskWait(data.link);
     startAskPoll();
   }catch(e){if(st)st.textContent="Could not send. Try again.";}
 };
 async function openAsk(token){
   $("#parentHere").open=true;
-  localStorage.setItem("hb-ask",token);
+  try{localStorage.setItem("hb-ask",token);}catch(_){}
   try{
     const data=await pubApi("/api/ask/"+token+"/open",{body:{}});
     if(!data.ok){go(7);pubErr("That parent link expired. Ask for a new one.");return;}
@@ -9199,16 +9240,37 @@ function showKidEditInvalid(msgText){
   try{sessionStorage.removeItem(KID_EDIT_KEY);}catch(_){}
   kidEditState=null;
   document.body.classList.add("kid-edit-mode");
-  openModal('<h3>Edit link unavailable</h3><p class="small2">'+esc(msgText||"This edit link is no longer active. Ask your parent to send you a new link.")+'</p><div class="mfoot"><button type="button" class="btn" id="keExitHome">Go home</button></div>');
+  const fallback=msgText||"This edit link is no longer active. Ask your parent to send you a new link.";
+  let banner=document.getElementById("hbKidInvalidBanner");
+  if(!banner&&document.body){
+    banner=document.createElement("div");banner.id="hbKidInvalidBanner";banner.setAttribute("role","alert");
+    banner.style.cssText="position:sticky;top:0;z-index:80;background:#7F1D1D;color:#FFFFFF;padding:12px 16px;text-align:center;font-weight:700;font-size:14.5px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center";
+    const span=document.createElement("span");span.textContent=fallback;
+    const btn=document.createElement("button");btn.type="button";btn.className="btn outline";btn.style.cssText="background:#FFFFFF;color:#7F1D1D;border-color:#FFFFFF;min-height:36px;padding:6px 14px";btn.textContent="Go home";btn.onclick=()=>{location.href="/";};
+    banner.append(span,btn);document.body.prepend(banner);
+  }
+  openModal('<h3>Edit link unavailable</h3><p class="small2">'+esc(fallback)+'</p><div class="mfoot"><button type="button" class="btn" id="keExitHome">Go home</button></div>');
   const goH=mbody.querySelector("#keExitHome");if(goH)goH.onclick=()=>{location.href="/";};
 }
 async function bootKidEditMode(tok){
   try{sessionStorage.setItem(KID_EDIT_KEY,tok);}catch(_){}
-  try{history.replaceState({},"",location.pathname+"?kid-edit=1");}catch(_){}
+  try{history.replaceState({hbNav:1,mode:"build",step:0},"",location.pathname+"?kid-edit=1");}catch(_){}
   document.body.classList.add("kid-edit-mode");
-  let data=null;
-  try{data=await kidApi("/api/kid/session",{method:"GET"});}catch(_){}
-  if(!data||!data.ok||!data.draft){showKidEditInvalid(data&&data.message);return;}
+  let data=null,netErr=false;
+  try{data=await kidApi("/api/kid/session",{method:"GET"});}catch(_){netErr=true;}
+  if(netErr||!data||(data.httpStatus>=500)){
+    openModal('<h3>Connection hiccup</h3><p class="small2">We could not reach Hustle Builder right now. Your edit link is still saved on this device.</p><div class="mfoot"><button type="button" class="btn" id="keRetry">Try again</button><button type="button" class="btn outline" id="keCloseRetry">Close</button></div>');
+    const rt=mbody.querySelector("#keRetry");if(rt)rt.onclick=()=>{closeModal();bootKidEditMode(tok);};
+    const cr=mbody.querySelector("#keCloseRetry");if(cr)cr.onclick=closeModal;
+    return;
+  }
+  if(!data.ok||!data.draft){
+    if(data.httpStatus===401||data.httpStatus===403||data.httpStatus===404){showKidEditInvalid(data.message);return;}
+    openModal('<h3>Could not open your page</h3><p class="small2">'+esc(data.message||"Please try again in a moment. Your edit link is still saved.")+'</p><div class="mfoot"><button type="button" class="btn" id="keRetry">Try again</button></div>');
+    const rt=mbody.querySelector("#keRetry");if(rt)rt.onclick=()=>{closeModal();bootKidEditMode(tok);};
+    return;
+  }
+  const staleBanner=document.getElementById("hbKidInvalidBanner");if(staleBanner)staleBanner.remove();
   kidEditState={token:tok,slug:data.slug,kid:data.kid||"",biz:data.biz||"",status:data.status||"live",url:data.url||"",code:data.code||""};
   applyDraft(data.draft);
   S.siteUrl=data.url||S.siteUrl||"";
@@ -9282,11 +9344,13 @@ async function loadKidScopedJobs(options){
         const h=document.createElement("h4"); h.textContent=(job.service||"Job")+" · "+(job.when||"Soon"); card.appendChild(h);
         const meta=document.createElement("p"); meta.className="small2"; meta.textContent=(job.firstName||"Neighbor")+(job.area?" · "+job.area:"")+" · "+jobLabel(job.status); card.appendChild(meta);
         if(job.canAskCancel&&job.id){
-          const b=document.createElement("button"); b.type="button"; b.className="btn outline"; b.textContent=job.cancelRequestedAt?"Cancel requested":"Ask parent to cancel"; b.disabled=!!job.cancelRequestedAt;
+          const asked=!!(job.cancelRequested||job.cancelRequestedAt);
+          const b=document.createElement("button"); b.type="button"; b.className="btn outline"; b.textContent=asked?"Cancel requested":"Ask parent to cancel"; b.disabled=asked;
           b.onclick=async()=>{
             if(!(await confirmModal('<h3>Ask your parent to cancel?</h3><p class="small2">This job stays active until your parent confirms cancelling it.</p>',"Ask parent")))return;
             b.disabled=true;
             const r=await kidApi("/api/kid/jobs",{body:{action:"ask-cancel",id:job.id}});
+            if(r.httpStatus===401){showKidEditInvalid(r.message);return;}
             if(r.ok){b.textContent="Cancel requested";toast(r.message||"Parent notified.");}else{b.disabled=false;toast(r.message||"Could not send request.");}
           };
           card.appendChild(b);
@@ -9312,6 +9376,7 @@ const accountQ=startQ.get("account");
 const gearQ=startQ.get("gear");
 const rawKidQ=String(startQ.get("kid")||"").trim().toLowerCase();
 const cleanKidQ=/^[a-f0-9]{32}$/.test(rawKidQ)?rawKidQ:(startQ.has("kid-edit")?kidEditToken():"");
+if(startQ.has("kid-edit")&&!cleanKidQ){setTimeout(()=>showKidEditInvalid("To open your edit link on a new tab or device, use the full private link your parent texted you (bookmarking ?kid-edit=1 alone doesn’t include your secret token)."),0);}
 const rawEditQ=String(startQ.get("edit")||"").trim().toLowerCase();
 const cleanEditQ=/^[a-z0-9][a-z0-9-]{1,40}$/.test(rawEditQ)?rawEditQ:"";
 const rawJobsQ=String(startQ.get("jobs")||"").trim().toLowerCase();
