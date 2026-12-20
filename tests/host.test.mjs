@@ -3918,19 +3918,19 @@ test("created sites use the current slash favicon without rewriting saved family
     assert.equal(live.status, 200);
     assert.match(live.body, /<title>Before the Freeze<\/title>/);
     assert.match(live.body, /<h1>Before the Freeze<\/h1>/);
-    assert.match(live.body, /href="\/favicon.svg\?v=hustle-slashes-1"/);
+    assert.match(live.body, /href="\/favicon.svg\?v=hustle-pill-1"/);
     assert.equal((live.body.match(/rel="icon"/g) || []).length, 1);
   }
   assert.equal(await (await store()).get("pages/family-logo.html"), before);
-  const icon = await call("GET", "/favicon.svg?v=hustle-slashes-1");
+  const icon = await call("GET", "/favicon.svg?v=hustle-pill-1");
   assert.equal(icon.status, 200);
   assert.equal(icon.headers["content-type"], "image/svg+xml");
   assert.equal(icon.body, await readFile(new URL("../favicon.svg", import.meta.url), "utf8"));
   assert.equal((await call("GET", "/api/site/favicon.svg")).body, icon.body);
   const source = await readFile(new URL("../host/lib/site-gen.mjs", import.meta.url), "utf8");
-  assert.match(source, /<title>\$\{esc\(c.biz\)\}[\s\S]*?<link rel="icon" href="https:\/\/hustlebuilder.org\/favicon.svg\?v=hustle-slashes-1"/);
+  assert.match(source, /<title>\$\{esc\(c.biz\)\}[\s\S]*?<link rel="icon" href="https:\/\/hustlebuilder.org\/favicon.svg\?v=hustle-pill-1"/);
   // Freshly generated pages already carry the icon. A custom family icon is retained too.
-  const fresh = page("Fresh").replace("</head>", '<link rel="icon" href="https://hustlebuilder.org/favicon.svg?v=hustle-slashes-1"></head>');
+  const fresh = page("Fresh").replace("</head>", '<link rel="icon" href="https://hustlebuilder.org/favicon.svg?v=hustle-pill-1"></head>');
   const custom = page("Custom").replace("</head>", '<link rel="icon" href="data:image/png;base64,family"></head>');
   for (const [slug, markup] of [["fresh-logo", fresh], ["custom-logo", custom]]) {
     assert.equal((await call("POST", "/api/publish", { token, body: { slug, html: markup } })).status, 200);
