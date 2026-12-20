@@ -2627,9 +2627,10 @@ function renderTiles(){
   if(prepFront)prepFront.hidden=S.type!=="prep";
 }
 function suggestPets(){
-  const names=S.services.filter(s=>s.on!==false).map(s=>String(s.n||"").toLowerCase()).join(" ");
+  const pool=(S.type==="pet")?S.services:((S.svcSets&&S.svcSets.pet&&Array.isArray(S.svcSets.pet.services))?S.svcSets.pet.services:[]);
+  const names=pool.filter(s=>s.on!==false).map(s=>String(s.n||"").toLowerCase()).join(" ");
   const p={dog:/dog|walk|poop|poo|brush/.test(names),cat:/cat|litter|kitty/.test(names),fish:/fish/.test(names),bird:/bird/.test(names),small:/small animal|hamster|rabbit/.test(names)};
-  if(!Object.keys(p).some(k=>p[k])){p.dog=true;p.cat=true;}
+  if(!Object.keys(p).some(k=>p[k])){p.dog=true;}
   return p;
 }
 const PET_CHOICE_KEYS=["dog","cat","fish","bird","small"];
