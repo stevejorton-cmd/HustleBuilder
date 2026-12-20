@@ -62,7 +62,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(404); res.end(); return;
     }
   }
-  if (req.method === "GET" && ["/assets/barlow.css", "/assets/print-libs.js", "/assets/gear-studio.mjs", "/assets/gear-studio.css", "/apple-touch-icon.png"].includes(url.pathname)) {
+  if (req.method === "GET" && ["/assets/barlow.css", "/assets/print-libs.js", "/assets/gear-studio.mjs", "/assets/gear-studio.css", "/assets/parents.js", "/apple-touch-icon.png"].includes(url.pathname)) {
     const rel = url.pathname.replace(/^\/+/, "");
     const type = rel.endsWith(".css") ? "text/css; charset=utf-8" : /\.m?js$/.test(rel) ? "text/javascript; charset=utf-8" : "image/png";
     try {

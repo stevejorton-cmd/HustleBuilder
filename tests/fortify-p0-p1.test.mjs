@@ -169,3 +169,83 @@ test('phase 2: CSS contrast, 100dvh, webkit backdrop-filter, and suggestSlug 24-
   assert.match(gearCss, /--gear-icon:\s*#FF9F96;/);
   assert.match(gearCss, /-webkit-backdrop-filter:\s*blur\(8px\);/);
 });
+
+test('phase 3: /parents has zero inline scripts/handlers and strict script-src self CSP', async () => {
+  const [par, vc] = await Promise.all([
+    readFile(new URL('../parents.html', import.meta.url), 'utf8'),
+    readFile(new URL('../vercel.json', import.meta.url), 'utf8')
+  ]);
+  assert.doesNotMatch(par, /<script(?![^>]*\bsrc=)/i);
+  assert.doesNotMatch(par, /\son(?:load|click|change|submit)=/i);
+  assert.match(par, /<script src="\/assets\/parents\.js" defer><\/script>/);
+  const cfg = JSON.parse(vc);
+  for (const src of ['/parents', '/parents.html']) {
+    const rule = cfg.headers.find(h => h.source === src);
+    const csp = rule.headers.find(x => x.key === 'Content-Security-Policy').value;
+    assert.match(csp, /script-src 'self'(?:;|$)/);
+  }
+});
+
+test('phase 3: Stripe fetch runs outside DB transactions and raw body.html is rejected in prod mode', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'hb-p3-'));
+  const baseStore = fileStore(dir);
+  let activeTx = false;
+  const trackedStore = {
+    ...baseStore,
+    async transaction(fn) {
+      activeTx = true;
+      try { return await fn(); } finally { activeTx = false; }
+    }
+  };
+  setStore(trackedStore);
+  const prevTest = process.env.PUBLISH_TEST_MODE;
+  const prevPay = process.env.PAYWALL_MODE;
+  const prevKey = process.env.STRIPE_SECRET_KEY;
+  const prevFetch = globalThis.fetch;
+  let stripeSawTx = null;
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith('https://api.stripe.com/')) {
+      stripeSawTx = activeTx;
+      return new Response(JSON.stringify({ id: 'cs_test_123', url: 'https://checkout.stripe.com/pay/cs_test_123' }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    return prevFetch(url);
+  };
+  try {
+    process.env.PUBLISH_TEST_MODE = '1';
+    process.env.PAYWALL_MODE = 'stripe';
+    process.env.STRIPE_SECRET_KEY = 'sk_test_dummy';
+    // Seed a verified parent account with v2 session token
+    const token = 'a'.repeat(64);
+    const { createHash } = await import('node:crypto');
+    const tokHash = createHash('sha256').update(token).digest('hex');
+    const acct = { id: '0123456789abcdef', email: 'p3@example.com', emailVerifiedAt: new Date().toISOString(), consentAt: new Date().toISOString(), consentMethod: 'card_charge', consentRefundedAt: new Date().toISOString(), sessionVersion: 2, sessions: [{ h: tokHash, exp: Date.now() + 86400000, at: new Date().toISOString() }], slug: '', slugs: [] };
+    await baseStore.put('accounts/' + acct.id + '.json', JSON.stringify(acct));
+    await baseStore.put('tokens/' + tokHash, acct.id);
+    const res = await handleRequest({
+      method: 'POST', path: '/api/checkout',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      origin: 'https://hustlebuilder.org',
+      body: JSON.stringify({ plan: 'season' })
+    });
+    assert.equal(res.status, 200);
+    assert.equal(stripeSawTx, false, 'Stripe checkout fetch must run outside every DB transaction');
+
+    // Now simulate production mode (!testMode): raw body.html without body.cfg must be rejected with 400 cfg-required
+    process.env.PUBLISH_TEST_MODE = '0';
+    const pub = await handleRequest({
+      method: 'POST', path: '/api/publish',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      origin: 'https://hustlebuilder.org',
+      body: JSON.stringify({ slug: 'p3-raw-html', html: '<!-- hb-public --><script>alert(1)</script>' })
+    });
+    assert.equal(pub.status, 400);
+    assert.equal(JSON.parse(pub.body).error, 'cfg-required');
+  } finally {
+    globalThis.fetch = prevFetch;
+    setStore(null);
+    if (prevTest === undefined) delete process.env.PUBLISH_TEST_MODE; else process.env.PUBLISH_TEST_MODE = prevTest;
+    if (prevPay === undefined) delete process.env.PAYWALL_MODE; else process.env.PAYWALL_MODE = prevPay;
+    if (prevKey === undefined) delete process.env.STRIPE_SECRET_KEY; else process.env.STRIPE_SECRET_KEY = prevKey;
+    await rm(dir, { recursive: true, force: true });
+  }
+});

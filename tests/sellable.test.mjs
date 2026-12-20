@@ -602,7 +602,7 @@ test("server source and internal notes are not served to the public", async () =
   for (const source of ["/", "/index.html", "/parents"]) {
     const csp = (cfg.headers.find((h) => h.source === source).headers.find((h) => h.key === "Content-Security-Policy") || {}).value || "";
     assert.match(csp, /font-src 'self'/);
-    assert.match(csp, /script-src 'self' 'unsafe-inline'/);
+    assert.match(csp, source === "/parents" ? /script-src 'self'(?:;|$)/ : /script-src 'self' 'unsafe-inline'/);
     assert.match(csp, /connect-src 'self'/);
     assert.equal(csp.includes("stripe.com"), false);
   }

@@ -1,4 +1,5 @@
 import { readFile } from "fs/promises";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "crypto";
 import { DEFAULT_TZ, addEventIcs, bookingInviteIcs, calendarTitle, eventTitle, feedLinks, gcalTemplate, inviteSummary, jobInstant, jobTitle, jobsForFeed, jobsToIcs, pruneJobs, publicText, validTz, wallIn } from "./calendar.mjs";
 import { petHeroPick } from "./hero.mjs";
@@ -21,6 +22,30 @@ import {renderSiteHtml,sanitizeSiteCfg} from "./site-gen.mjs";
 
 const BURST_HITS = new Map();
 let cachedFaviconSvg = null;
+// Run outbound Stripe HTTP calls outside Postgres transactions and advisory
+// locks: on a cache miss inside transaction(), stripeFetch throws a sentinel
+// that rolls back cleanly; handleRequest executes the HTTP call outside every
+// lock, caches the response for this request only, and replays the transaction.
+const stripeCtx = new AsyncLocalStorage();
+const isStripeDefer = (err) => !!(err && err.code === "HB_STRIPE_FETCH");
+async function stripeFetch(url, init = {}) {
+  const cache = stripeCtx.getStore();
+  if (!cache) return fetch(url, init);
+  const method = String(init.method || "GET").toUpperCase();
+  const headers = init.headers || {};
+  const idem = headers["Idempotency-Key"] || headers["idempotency-key"] || "";
+  const bodyStr = init.body ? String(init.body) : "";
+  const key = method + "|" + url + "|" + idem + "|" + (idem ? "" : sha(bodyStr));
+  if (cache.has(key)) {
+    const cached = cache.get(key);
+    if (cached.networkError) throw new Error("Stripe fetch failed");
+    return new Response(cached.text, { status: cached.status, headers: { "content-type": cached.contentType } });
+  }
+  const err = new Error("Stripe fetch deferred outside DB transaction");
+  err.code = "HB_STRIPE_FETCH";
+  err.req = { key, url, method, headers, body: bodyStr || undefined };
+  throw err;
+}
 function allowBurst(bucket, ip, limit) {
   const min = Math.floor(Date.now() / 60000);
   if (BURST_HITS.size > 4000) {
@@ -678,7 +703,7 @@ async function cardFingerprintFromSession(session) {
   const id = paymentIntentId(session);
   if (!id || paywallMode() !== "stripe" || !process.env.STRIPE_SECRET_KEY) return "";
   try {
-    const r = await fetch("https://api.stripe.com/v1/payment_intents/" + encodeURIComponent(id) + "?expand[]=payment_method", {
+    const r = await stripeFetch("https://api.stripe.com/v1/payment_intents/" + encodeURIComponent(id) + "?expand[]=payment_method", {
       headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY },
       signal: AbortSignal.timeout(8000)
     });
@@ -687,7 +712,7 @@ async function cardFingerprintFromSession(session) {
     const method = data && data.payment_method;
     const fp = method && typeof method === "object" ? method.card && method.card.fingerprint : "";
     return fingerprintOk(fp);
-  } catch { return ""; }
+  } catch (e) { if (isStripeDefer(e)) throw e; return ""; }
 }
 
 function planBase(account, now = Date.now()) {
@@ -1087,11 +1112,11 @@ async function receiptPaymentIntent(account, item) {
   const sessionId = item.sessionId || (item.id === "stripe-" + String(account.lastPaidSessionId || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").slice(0, 60) ? account.lastPaidSessionId : "");
   if (!/^cs_[A-Za-z0-9_]+$/.test(String(sessionId || "")) || !process.env.STRIPE_SECRET_KEY) return "";
   try {
-    const r = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(sessionId), { headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY }, signal: AbortSignal.timeout(8000) });
+    const r = await stripeFetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(sessionId), { headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) return "";
     const pi = String((await r.json()).payment_intent || "");
     return /^pi_[A-Za-z0-9_]+$/.test(pi) ? pi : "";
-  } catch { return ""; }
+  } catch (e) { if (isStripeDefer(e)) throw e; return ""; }
 }
 
 async function addReceipt(account, origin, { id, plan, planName, amountLabel, end, stripeUrl, extra }) {
@@ -1157,10 +1182,10 @@ async function checkOpenCheckout(account, origin) {
   if (!process.env.STRIPE_SECRET_KEY) return { state: "error" };
   let session;
   try {
-    const r = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(account.checkoutSessionId), { headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY }, signal: AbortSignal.timeout(8000) });
+    const r = await stripeFetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(account.checkoutSessionId), { headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) return { state: "error" };
     session = await r.json();
-  } catch { return { state: "error" }; }
+  } catch (e) { if (isStripeDefer(e)) throw e; return { state: "error" }; }
   if (session.status === "complete") {
     if (await readJson("payments/" + sha(session.id) + ".json")) return { state: "paid" };
     const refused = await fulfillPaidSession(account, session, origin, "return");
@@ -1174,14 +1199,14 @@ async function checkOpenCheckout(account, origin) {
 async function paymentFromStripe(paymentIntent) {
   if (!process.env.STRIPE_SECRET_KEY) return null;
   try {
-    const r = await fetch("https://api.stripe.com/v1/checkout/sessions?limit=1&payment_intent=" + encodeURIComponent(paymentIntent), { headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY }, signal: AbortSignal.timeout(8000) });
+    const r = await stripeFetch("https://api.stripe.com/v1/checkout/sessions?limit=1&payment_intent=" + encodeURIComponent(paymentIntent), { headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) return null;
     const session = ((await r.json()).data || [])[0];
     const accountId = session && session.metadata && session.metadata.accountId;
     if (!session || !/^cs_[A-Za-z0-9_]+$/.test(String(session.id || "")) || !/^[a-f0-9]{16}$/.test(String(accountId || ""))) return null;
     if (session.metadata.purpose === "parent_verification") return { accountId, purpose: "parent_verification" };
     return { accountId, receiptId: receiptIdFor(session.id) };
-  } catch { return null; }
+  } catch (e) { if (isStripeDefer(e)) throw e; return null; }
 }
 
 function paymentIntentId(session) {
@@ -1193,10 +1218,10 @@ function paymentIntentId(session) {
 async function fetchCheckoutSession(id) {
   if (!process.env.STRIPE_SECRET_KEY || !/^cs_[A-Za-z0-9_]+$/.test(String(id || ""))) return null;
   try {
-    const r = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY }, signal: AbortSignal.timeout(8000) });
+    const r = await stripeFetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) return null;
     return await r.json();
-  } catch { return null; }
+  } catch (e) { if (isStripeDefer(e)) throw e; return null; }
 }
 
 // Refund the 50¢ parent check. The idempotency key makes the webhook and the
@@ -1209,7 +1234,7 @@ async function refundVerificationCharge(paymentIntent) {
   params.set("reason", "requested_by_customer");
   params.set("metadata[purpose]", "parent_verification");
   try {
-    const r = await fetch("https://api.stripe.com/v1/refunds", {
+    const r = await stripeFetch("https://api.stripe.com/v1/refunds", {
       method: "POST",
       headers: {
         Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY,
@@ -1222,7 +1247,7 @@ async function refundVerificationCharge(paymentIntent) {
     const data = await r.json().catch(() => ({}));
     if (r.ok) return true;
     return !!(data && data.error && data.error.code === "charge_already_refunded");
-  } catch { return false; }
+  } catch (e) { if (isStripeDefer(e)) throw e; return false; }
 }
 
 // Mark the parent verified only after the 50¢ charge is refunded. Stores the
@@ -1301,14 +1326,15 @@ async function beginCardCheck(account, origin) {
   params.set("payment_intent_data[metadata][notice]", CONSENT_VERSION);
   let response, data;
   try {
-    response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    response = await stripeFetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
       headers: { ...providerHeaders, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": "hb-verify-" + attempt },
       body: params,
       signal: AbortSignal.timeout(8000)
     });
     data = await response.json();
-  } catch {
+  } catch (e) {
+    if (isStripeDefer(e)) throw e;
     await saveAccount(account);
     return { error: "stripe" };
   }
@@ -3596,7 +3622,7 @@ async function routeRequest(req) {
           // The parent went back and picked the other plan. Close the open
           // session first so the old price can never be paid by mistake; if
           // it cannot be closed (it was paid a moment ago), stop here.
-          try{const r=await fetch('https://api.stripe.com/v1/checkout/sessions/'+encodeURIComponent(account.checkoutSessionId)+'/expire',{method:'POST',headers:providerHeaders,signal:AbortSignal.timeout(8000)});if(!r.ok)return json(200,{ok:true,pending:true,mode:'stripe'});}catch{return json(502,{ok:false,error:'stripe'});}
+          try{const r=await stripeFetch('https://api.stripe.com/v1/checkout/sessions/'+encodeURIComponent(account.checkoutSessionId)+'/expire',{method:'POST',headers:providerHeaders,signal:AbortSignal.timeout(8000)});if(!r.ok)return json(200,{ok:true,pending:true,mode:'stripe'});}catch(e){if(isStripeDefer(e))throw e;return json(502,{ok:false,error:'stripe'});}
         }
         account.checkoutGeneration=(account.checkoutGeneration||0)+1;
         account.checkoutSessionId='';account.checkoutUrl='';account.checkoutPlan='';
@@ -3619,7 +3645,7 @@ async function routeRequest(req) {
       if(pageSlug){params.set('metadata[slug]',pageSlug);params.set('payment_intent_data[metadata][slug]',pageSlug);}
       params.set('payment_intent_data[statement_descriptor_suffix]',STATEMENT_SUFFIX);
       let response,data;
-      try{response=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{...providerHeaders,'Content-Type':'application/x-www-form-urlencoded','Idempotency-Key':'hb-checkout-'+attempt},body:params,signal:AbortSignal.timeout(8000)});data=await response.json();}catch{await saveAccount(account);return json(502,{ok:false,error:'stripe'});}
+      try{response=await stripeFetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{...providerHeaders,'Content-Type':'application/x-www-form-urlencoded','Idempotency-Key':'hb-checkout-'+attempt},body:params,signal:AbortSignal.timeout(8000)});data=await response.json();}catch(e){if(isStripeDefer(e))throw e;await saveAccount(account);return json(502,{ok:false,error:'stripe'});}
       if(!response.ok||!data.url||!data.id){await saveAccount(account);return json(502,{ok:false,error:'stripe'});}
       account.checkoutSessionId=data.id;account.checkoutUrl=data.url;account.checkoutPendingAt=new Date().toISOString();
       await saveAccount(account);
@@ -3751,7 +3777,11 @@ async function routeRequest(req) {
     if (slugErr) return withCors(json(400, { ok: false, error: "slug", message: slugErr }), req.headers && req.headers.origin);
     const indexableEarly = body.indexable === true;
     const baseOrigin = siteOrigin(origin);
-    const htmlIn = body.cfg && typeof body.cfg === "object" && !Array.isArray(body.cfg)
+    const hasCfg = body.cfg && typeof body.cfg === "object" && !Array.isArray(body.cfg);
+    if (!hasCfg && !testMode()) {
+      return withCors(json(400, { ok: false, error: "cfg-required", message: "Please reload Hustle Builder and try publishing again." }), req.headers && req.headers.origin);
+    }
+    const htmlIn = hasCfg
       ? renderSiteHtml(sanitizeSiteCfg(body.cfg, { forcedPublish: { slug, book: baseOrigin + "/api/book", indexable: indexableEarly, url: baseOrigin + "/" + slug, image: baseOrigin + "/api/card/" + slug + ".png" } }))
       : String(body.html || "");
     const shape = pageOk(htmlIn);
@@ -4761,11 +4791,11 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
       let ok = false;
       try {
         const params = new URLSearchParams({ payment_intent: paymentIntent, reason: "requested_by_customer" });
-        const r = await fetch("https://api.stripe.com/v1/refunds", { method: "POST", headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": "hb-refund-" + receiptId }, body: params, signal: AbortSignal.timeout(8000) });
+        const r = await stripeFetch("https://api.stripe.com/v1/refunds", { method: "POST", headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": "hb-refund-" + receiptId }, body: params, signal: AbortSignal.timeout(8000) });
         const data = await r.json().catch(() => ({}));
         // Already refunded in the Stripe dashboard counts as done.
         ok = r.ok || (data && data.error && data.error.code === "charge_already_refunded");
-      } catch { ok = false; }
+      } catch (e) { if (isStripeDefer(e)) throw e; ok = false; }
       if (!ok) return back("refund-failed");
       if (!item.paymentIntent) { item.paymentIntent = paymentIntent; await writeJson("payintents/" + paymentIntent + ".json", { accountId: account.id, receiptId }); }
     }
@@ -5046,6 +5076,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
         safeCfg.email2 = "";
         htmlIn = renderSiteHtml(safeCfg);
       } else {
+        if (!testMode()) return withCors(json(400, { ok: false, error: "cfg-required", message: "Please reload Hustle Builder and try saving again." }), req.headers && req.headers.origin);
         htmlIn = String(body.html || "");
       }
       const shape = pageOk(htmlIn);
@@ -5698,18 +5729,37 @@ export async function handleRequest(req) {
     if(method==='GET'&&(cronRoute==='cron/renewals'||cronRoute==='cron/mail'))return await cronRequest(req,cronRoute);
     if(isStorageFreeRequest(req,method,pathname))return allowOpaqueBooking(await routeRequest(req),req,pathname);
     let batch;
-    for(let attempt=0;attempt<3;attempt++){
+    const stripeCache=new Map();
+    for(let attempt=0;attempt<10;attempt++){
       const options=await requestLocks(req);
       try{
-        batch=await withMailBatch(()=>transaction(async()=>{
+        batch=await stripeCtx.run(stripeCache,()=>withMailBatch(()=>transaction(async()=>{
           if(!options.readOnly){
             // Ownership can change while waiting. Acquire its current lock set before mutation.
             const current=await requestLocks(req);
             if(current.keys.some(key=>!options.keys.includes(key))){const error=new Error('Ownership changed');error.code='HB_LOCK_RETRY';throw error;}
           }
           return routeRequest(req);
-        },options));break;
-      }catch(error){if(error.code!=='HB_LOCK_RETRY')throw error;}
+        },options)));break;
+      }catch(error){
+        if(isStripeDefer(error)){
+          const sr=error.req;
+          try{
+            const fetchInit={headers:sr.headers,signal:AbortSignal.timeout(8000)};
+            if(sr.method!=='GET')fetchInit.method=sr.method;
+            if(sr.body!==undefined)fetchInit.body=sr.body;
+            const res=await fetch(sr.url,fetchInit);
+            const status=typeof res.status==='number'?res.status:(res.ok?200:500);
+            const contentType=(res.headers&&typeof res.headers.get==='function'&&res.headers.get('content-type'))||'application/json';
+            const text=typeof res.text==='function'?await res.text():JSON.stringify(typeof res.json==='function'?await res.json():{});
+            stripeCache.set(sr.key,{status,contentType,text});
+          }catch{
+            stripeCache.set(sr.key,{networkError:true});
+          }
+          continue;
+        }
+        if(error.code!=='HB_LOCK_RETRY')throw error;
+      }
     }
     if(!batch)return json(503,{ok:false,error:'busy'},{'retry-after':'5'});
     const {result,ids}=batch;
