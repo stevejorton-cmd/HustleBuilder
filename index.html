@@ -4628,7 +4628,7 @@ function ensurePetImages(){
   ensurePetImages.pending=Promise.all(portraits.concat(heroes));
   return ensurePetImages.pending;
 }
-function paintPetHero(ctx,x,y,w,h,pets){
+function paintPetHero(ctx,x,y,w,h,pets,focalY){
   const pick=typeof petHeroPick==="function"?petHeroPick(pets):{kind:"photo",id:"dog",file:"pet-hero.webp"};
   const img=pick.kind==="photo"?petHeroBitmaps[pick.file]:null;
   if(img){
@@ -4639,7 +4639,9 @@ function paintPetHero(ctx,x,y,w,h,pets){
     ctx.clip();
     const scale=Math.max(w/img.width,h/img.height);
     const dw=img.width*scale,dh=img.height*scale;
-    ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+    const fy=typeof focalY==="number"?focalY:0.22;
+    const dy=y+(h-dh)*Math.max(0,Math.min(1,fy));
+    ctx.drawImage(img,x+(w-dw)/2,dy,dw,dh);
     ctx.restore();
     return;
   }
@@ -4972,17 +4974,23 @@ function flyerSocial(ctx,c,t,W,H,story){
     const ls=fitSize(ctx,label,W-2*M,84,36,900,FFD,true);fnt(ctx,900,ls,FFD,true);ctx.fillStyle=t.ink;ctx.textAlign="center";ctx.fillText(label,W/2,qy+qs+ls*.9+8);
     const us=fitSize(ctx,u,W-2*M,40,18,700,FFB,false);fnt(ctx,700,us,FFB,false);ctx.fillText(u,W/2,qy+qs+ls*.9+us+30);ctx.textAlign="left";
   }else{
+    const qx=W-M-qs,qy=H-M-qs-70;
     if(c.type==="pet"){
       const photo=petHeroPick(c.pets).kind==="photo";
-      const heroH=photo?(services.length>4?110:services.length>2?150:200):(services.length>5?64:84);
-      paintPetHero(ctx,M,y,colW,heroH,c.pets);
-      y+=heroH+12;
+      const sideH=qy-y-26;
+      if(photo&&sideH>=140){
+        const ph=Math.min(qs,sideH);
+        paintPetHero(ctx,qx,y+Math.max(0,Math.round((sideH-ph)/2)),qs,ph,c.pets,0.22);
+      }else{
+        const heroH=photo?(services.length>4?140:services.length>2?165:200):(services.length>5?64:84);
+        paintPetHero(ctx,M,y,colW,heroH,c.pets,0.22);
+        y+=heroH+14;
+      }
     }
     const avail=Math.max(0,H-M-78-y);
     const rowH=services.length?Math.min(80,Math.max(32,Math.floor(avail/services.length))):80;
     const scale=rowH/80;
     services.forEach(s=>{rateRow(ctx,M,y+Math.round(rowH*0.68),colW,s.n,fmtPrice(s.p),Math.max(15,Math.round(34*scale)),Math.max(22,Math.round(64*scale)),t.ink,t.pcol,t.line);y+=rowH;});
-    const qx=W-M-qs,qy=H-M-qs-70;
     drawQR(ctx,qx,qy,qs,c.qrText);
     const ls=fitSize(ctx,label,qs,48,22,900,FFD,true);fnt(ctx,900,ls,FFD,true);ctx.fillStyle=t.ink;ctx.textAlign="center";ctx.fillText(label,qx+qs/2,qy+qs+ls+6);ctx.textAlign="left";
     const us=fitSize(ctx,u,colW,40,16,700,FFB,false);fnt(ctx,700,us,FFB,false);ctx.fillStyle=t.ink;ctx.fillText(u,M,H-M-34);
