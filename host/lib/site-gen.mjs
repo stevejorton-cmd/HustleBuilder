@@ -471,13 +471,20 @@ function siteMain(){
   if(re){re.onclick=function(){var m=rvBuild(); if(m)copyPlain(m,re);};}
   var dock=$("dock"), heroCta=$("heroCta"), booking=$("book");
   function upd(){
+    if(!dock||!heroCta||!booking)return;
     var heroRect=heroCta.getBoundingClientRect(), bookRect=booking.getBoundingClientRect();
     // Measure this page's viewport, including inside the sandboxed phone preview.
-    // Never duplicate the hero button, or cover the booking form itself.
-    dock.classList.toggle("show",heroRect.bottom<=0 && !(bookRect.top<window.innerHeight && bookRect.bottom>0));
+    // Never show the dock before layout finishes, at the top of the page, while
+    // the hero button is still visible, or while the booking form is on screen.
+    var scrolled=(window.scrollY||document.documentElement.scrollTop||0)>20;
+    var heroOffscreen=heroRect.height>0 && heroRect.bottom<=0;
+    var bookOnscreen=bookRect.height>0 && bookRect.top<window.innerHeight && bookRect.bottom>0;
+    dock.classList.toggle("show",scrolled && heroOffscreen && !bookOnscreen);
   }
   window.addEventListener("scroll",upd,{passive:true});
   window.addEventListener("resize",upd);
+  window.addEventListener("load",upd);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(upd);
   upd();
   function fitHero(){
     var h1=document.querySelector(".hero h1");
