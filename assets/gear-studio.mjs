@@ -94,13 +94,37 @@ export function gearMonogram(name) {
   return words.slice(0, 2).map(word => [...word][0]).join('').toLocaleUpperCase() || 'HB';
 }
 function wrapName(name, limit = 22) {
-  const words = name.split(/\s+/), lines = [];
+  const words = name.split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return words;
+  const lines = [];
   let line = '';
   for (const word of words) {
     if (line && [...line + ' ' + word].length > limit && lines.length < 2) { lines.push(line); line = word; }
     else line += (line ? ' ' : '') + word;
   }
   if (line) lines.push(line);
+  // Avoid an orphaned short final word (e.g., "Care") on a 3rd line by balancing splits evenly.
+  if (lines.length === 3 && words.length >= 3 && [...lines[2]].length <= 6) {
+    const target2 = limit + 5;
+    let best2 = null;
+    for (let i = 1; i < words.length; i++) {
+      const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+      if ([...a].length <= target2 && [...b].length <= target2) {
+        const diff = Math.abs([...a].length - [...b].length);
+        if (!best2 || diff < best2.diff) best2 = { lines: [a, b], diff };
+      }
+    }
+    if (best2) return best2.lines;
+    let best3 = null;
+    for (let i = 1; i < words.length - 1; i++) {
+      for (let j = i + 1; j < words.length; j++) {
+        const a = words.slice(0, i).join(' '), b = words.slice(i, j).join(' '), c = words.slice(j).join(' ');
+        const span = Math.max([...a].length, [...b].length, [...c].length) - Math.min([...a].length, [...b].length, [...c].length);
+        if (!best3 || span < best3.span) best3 = { lines: [a, b, c], span };
+      }
+    }
+    if (best3) return best3.lines;
+  }
   return lines;
 }
 function widthEstimate(text, size) {

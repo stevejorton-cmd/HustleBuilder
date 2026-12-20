@@ -3104,16 +3104,17 @@ async function routeRequest(req) {
   if (qMark >= 0) path = path.slice(0, qMark);
   const origin = await publicOrigin(req.origin);
   if (method === "OPTIONS") return withCors({ status: 204, headers: {}, body: "" }, req.headers && req.headers.origin);
-  if (method === "GET") {
+  if (method === "GET" || method === "HEAD") {
     const bare = path.replace(/^\/api\/site\//, "/");
-    if (bare === "/robots.txt") return textFile(robotsTxt(origin), "text/plain; charset=utf-8");
-    if (bare === "/sitemap.xml") return textFile(await sitemapXml(origin), "application/xml; charset=utf-8");
+    const maybeHead = (res) => method === "HEAD" ? { status: res.status, headers: res.headers, body: "" } : res;
+    if (bare === "/robots.txt") return maybeHead(textFile(robotsTxt(origin), "text/plain; charset=utf-8"));
+    if (bare === "/sitemap.xml") return maybeHead(textFile(await sitemapXml(origin), "application/xml; charset=utf-8"));
     if (bare === "/favicon.svg") {
       if (!cachedFaviconSvg) cachedFaviconSvg = await readFile(new URL("../../favicon.svg", import.meta.url), "utf8");
-      return { status: 200, headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" }, body: cachedFaviconSvg };
+      return maybeHead({ status: 200, headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" }, body: cachedFaviconSvg });
     }
-    if (bare === "/favicon.ico") return { status: 200, headers: { "content-type": "image/x-icon", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" }, body: icoFromPng(iconPng(32, false)) };
-    if (bare === "/apple-touch-icon.png") return pngResponse(iconPng(180, false));
+    if (bare === "/favicon.ico") return maybeHead({ status: 200, headers: { "content-type": "image/x-icon", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" }, body: icoFromPng(iconPng(32, false)) });
+    if (bare === "/apple-touch-icon.png") return maybeHead(pngResponse(iconPng(180, false)));
   }
   const route = path.startsWith("/api/") ? path.slice(5) : "";
   // /admin is a small operator site, not an API route. Vercel rewrites /admin

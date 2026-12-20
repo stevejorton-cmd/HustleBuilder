@@ -1681,6 +1681,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
   </div><div class="flyer-output">
   <div class="fprev" id="fPrev"><canvas id="fCanvas" width="850" height="1100" aria-label="Flyer preview"></canvas></div>
   <p class="status" id="fHint" role="status"></p>
+  <button type="button" class="btn ghost block" id="fAskPublish" hidden style="margin:6px 0 10px">Ask my parent to publish (removes watermark)</button>
 
   <div class="factions">
     <button type="button" class="btn block" id="fPdf" disabled>Save PDF to print</button>
@@ -1715,6 +1716,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
       <div class="st-tabs" id="stTabs" role="group" aria-label="Design steps"></div>
       <div id="stPanel"></div>
       <p class="status" id="pHint" role="status"></p>
+      <button type="button" class="btn ghost block" id="pAskPublish" hidden style="margin:6px 0 10px">Ask my parent to publish (removes watermark)</button>
       <div class="st-actions"><button type="button" class="btn block" id="pPdf">Save PDF to print</button><button type="button" class="btn ghost block" id="pShop">Print at a shop</button><div class="row"><button type="button" class="btn ghost" id="pPng">Save as image</button><button type="button" class="btn ghost" id="pPrint">Print from here</button></div><p class="status" id="pStatus" role="status"></p></div>
     </div>
   </div>
@@ -5082,6 +5084,7 @@ function drawFlyerPreview(){
   if(wm)drawDraftWatermark(ctx,d.w,d.h);
   const problem=typeof flyerCopyProblem==="function"?flyerCopyProblem():"";
   $("#fHint").textContent=problem||(!c.ok?c.why:(wm?"Draft preview includes a light watermark. Publish free for 14 days to remove it.":""));
+  const fa=$("#fAskPublish");if(fa){fa.hidden=!wm;fa.onclick=()=>{setMode("build");go(7);};}
   const pr=d.print;
   $("#fPdf").hidden=!pr;$("#fPrint").hidden=!pr;$("#fShop").hidden=!pr;
   $("#fPng").className=pr?"btn ghost":"btn block";$("#fPng").textContent=pr?"Save as image":"Save image";
@@ -5863,7 +5866,7 @@ function renderPoster(scale){const cv=document.createElement("canvas");cv.width=
 /* ---- Studio screen ---- */
 function stSnapshot(){return JSON.stringify(ensureStudio(false));}
 function stSet(patch,opt){opt=opt||{};const st=ensureStudio(false);if(!opt.noHist){stHist.push(JSON.stringify(st));if(stHist.length>40)stHist.shift();}Object.assign(st,patch);save();drawStudio();if(opt.panel!==false)renderPanel();$("#stUndo").disabled=!stHist.length;}
-function drawStudio(){const cv=$("#pCanvas");if(!cv)return;const ctx=cv.getContext("2d"),p=pcfg();if(p.font!=="workwear"&&!FONT_OK[p.font]){loadFont(p.font).then(()=>{if(stOpen){drawStudio();if(stTab===0)renderPanel();}});}drawPoster(ctx,p);const wm=typeof draftWatermarkNeeded==="function"&&draftWatermarkNeeded();if(wm)drawDraftWatermark(ctx,PW,PH);$("#pHint").textContent=!p.ok?p.why:(wm?"Draft preview includes a light watermark. Publish free for 14 days to remove it.":"");["#pPdf","#pPng","#pPrint","#pShop"].forEach(id=>{$(id).disabled=!p.ok;});}
+function drawStudio(){const cv=$("#pCanvas");if(!cv)return;const ctx=cv.getContext("2d"),p=pcfg();if(p.font!=="workwear"&&!FONT_OK[p.font]){loadFont(p.font).then(()=>{if(stOpen){drawStudio();if(stTab===0)renderPanel();}});}drawPoster(ctx,p);const wm=typeof draftWatermarkNeeded==="function"&&draftWatermarkNeeded();if(wm)drawDraftWatermark(ctx,PW,PH);$("#pHint").textContent=!p.ok?p.why:(wm?"Draft preview includes a light watermark. Publish free for 14 days to remove it.":"");const pa=$("#pAskPublish");if(pa){pa.hidden=!wm;pa.onclick=()=>{if(typeof closeStudio==="function")closeStudio();setMode("build");go(7);};}["#pPdf","#pPng","#pPrint","#pShop"].forEach(id=>{$(id).disabled=!p.ok;});}
 function stSurprise(){const r=n=>Math.floor(Math.random()*n),keys=Object.keys(RIGS),hs=HEADS[pKind()]||HEADS.lawn,st=ensureStudio(false);stSet({layout:(st.layout+1+r(LAYOUT_NAMES.length-1))%LAYOUT_NAMES.length,rig:keys[r(keys.length)],bg:BG_OPTS[r(BG_OPTS.length)][0],nameStyle:NS_OPTS[r(NS_OPTS.length)][0],trim:["stripes","waves","dots","bar"][r(4)],sky:SKY_OPTS[r(SKY_OPTS.length)][0],head:r(hs.length),custom:"",badge:r(BADGES.length),flip:Math.random()>.5});}
 function renderPanel(){
   const el=$("#stPanel");if(!el)return;el.innerHTML="";const st=ensureStudio(false);
@@ -5882,6 +5885,7 @@ function renderPanel(){
     const kindOpts=baseKind?[["lawn","Lawn"],["snow","Snow shoveling"],["both","Lawn and snow"]]:[[S.type,"My work ("+typeInfo(S.type).label+")"],["lawn","Lawn"],["snow","Snow shoveling"],["both","Lawn and snow"]];
     mf("This poster is about",chips(kindOpts,pKind(),v=>stSet({kind:(v===S.type&&!baseKind)?null:v,head:0,custom:"",name:"",tagText:""})));
     mf("Pick a layout",g);
+    mf("Color look",chips([["ink","Ink saver (B&W)"],["color","Full color"]],st.bg==="ink"?"ink":"color",v=>stSet({bg:v==="ink"?"ink":"dark"})));
     mf("Make it yours",chips([["off","As designed"],["on","Flip it"]],st.flip?"on":"off",v=>stSet({flip:v==="on"})));
   }else if(stTab===1){
     const sw=document.createElement("div");sw.className="swatches";
@@ -7149,6 +7153,22 @@ async function showAccount(message){
   if(builds)builds.hidden=false;
   if(outBtn)outBtn.hidden=false;
   if(box)box.innerHTML="";
+  if(box&&data.email){
+    const who=document.createElement("div");who.className="acct-who";who.id="acctSignedInAs";
+    who.style.cssText="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;color:var(--muted)";
+    const whoTxt=document.createElement("span");whoTxt.textContent="Signed in as "+data.email;who.appendChild(whoTxt);
+    const swBtn=document.createElement("button");swBtn.type="button";swBtn.className="link";swBtn.textContent="Switch email";swBtn.style.fontSize="13.5px";
+    swBtn.onclick=()=>{const out=$("#acctSignOut");if(out&&out.onclick)out.onclick();};
+    who.appendChild(swBtn);box.appendChild(who);
+  }
+  let pendingApprovalCount=0;
+  if(Array.isArray(data.sites))data.sites.forEach(s=>{if(Array.isArray(s.requests))s.requests.forEach(r=>{if(r&&(r.status==="requested"||r.cancelRequested||r.reschedulePending||r.pendingProposal))pendingApprovalCount++;});});
+  if(pendingApprovalCount>0&&box){
+    const badge=document.createElement("div");badge.className="acct-pending-badge";badge.id="acctPendingBadge";badge.setAttribute("role","status");
+    badge.style.cssText="margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--accent);background:var(--panel);font-weight:700;font-size:14.5px;color:var(--ink)";
+    badge.textContent=pendingApprovalCount+(pendingApprovalCount===1?" booking request waiting for your review":" booking requests waiting for your review");
+    box.appendChild(badge);
+  }
   if(otherOwnerNotice&&box){
     const notice=document.createElement("p"); notice.className="acct-other-owner"; notice.id="acctOtherOwnerNotice";
     notice.textContent="Heads up: This device has a saved draft linked to a different parent email, so it was kept separate from "+(data.email||"this account")+". Tap Sign out at the top if you meant to open that parent’s account instead.";
@@ -7367,6 +7387,16 @@ async function showAccount(message){
     else site.requests.forEach(job=>{
       const row=document.createElement("p"); row.className="acct-req-row";
       row.textContent=(job.service||"A job")+" · "+(job.when||"")+" · "+(job.firstName||"Neighbor")+" · "+jobLabel(job.status);
+      if(job.status==="requested"||job.status==="confirmed"){
+        const cp=document.createElement("button");cp.type="button";cp.className="link";cp.textContent="Copy text";cp.style.cssText="margin-left:10px;font-size:13px";
+        const who=job.firstName||"there",svc=job.service||"the job",when=job.when?" for "+job.when:"",kid=site.kid||"our kid",amt=job.price?(" Total: $"+job.price+" after the job is done."):"";
+        const sms=job.status==="confirmed"?"Hi "+who+"! Confirmed"+when+" — "+kid+" will be there for "+svc+"."+amt:"Hi "+who+"! Got your request for "+svc+when+" — checking with "+kid+" now and will confirm shortly."+amt;
+        cp.onclick=async()=>{
+          try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(sms);else throw new Error("no-cb");cp.textContent="Copied!";setTimeout(()=>{cp.textContent="Copy text";},2000);}
+          catch(_){if(typeof toast==="function")toast("Copy this text: "+sms);}
+        };
+        row.appendChild(cp);
+      }
       reqs.appendChild(row);
     });
     card.appendChild(reqs);
@@ -9659,6 +9689,6 @@ if(!isParentsOnly){window.hbBootBuilderArt();}
 renderSeasonMode();renderServices();renderDays();renderRigs();renderProof();renderRevs();renderParentChecks();renderKidBar();syncPlaceholders();
 })();
 </script>
-<script>if(location.pathname!=="/parents"){var pl=document.createElement("script");pl.src="/assets/print-libs.js";pl.defer=true;pl.onload=function(){if(typeof loadAllFonts==="function")loadAllFonts();if(window.hbPrintLibsReady)window.hbPrintLibsReady();};document.body.appendChild(pl);}</script>
+<script>if(location.pathname!=="/parents"){var pl=document.createElement("script");pl.src="/assets/print-libs.js";pl.defer=true;pl.fetchPriority="low";pl.onload=function(){if(typeof loadAllFonts==="function")loadAllFonts();if(window.hbPrintLibsReady)window.hbPrintLibsReady();};document.body.appendChild(pl);}</script>
 </body>
 </html>
