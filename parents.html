@@ -34,7 +34,7 @@ button,a{font:inherit}
 .btn.block{width:100%}
 .btn:active{transform:scale(.98)}
 a.link{color:#245B45;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-#forParents{min-height:100vh;background:#F7F4EE;color:#16201C;padding:32px 20px 64px}
+#forParents{min-height:100vh;min-height:100dvh;background:#F7F4EE;color:#16201C;padding:32px max(20px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
 #forParents .parents-wrap{max-width:1100px;margin:0 auto}
 .parents-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:44px;align-items:start;margin-bottom:32px}
 #forParents h1{font-family:"Barlow",system-ui,sans-serif;font-weight:800;font-size:clamp(34px,4.2vw,52px);line-height:1.06;letter-spacing:-.03em;margin:10px 0 14px;color:#16201C}
@@ -68,7 +68,7 @@ a.link{color:#245B45;font-weight:700;text-decoration:underline;text-underline-of
 .parents-example-body{position:relative;margin-top:-44px;padding:0 22px 20px}
 .parents-example b#parentsExampleName{display:block;font-size:clamp(28px,3.2vw,36px);font-weight:800;line-height:1.05;letter-spacing:-.028em;margin:0 0 10px;color:#FFFFFF;text-shadow:0 4px 18px rgba(0,0,0,.45)}
 .parents-example .parents-example-tag{margin:0 0 16px;padding-left:12px;border-left:3.5px solid #D94B3D;font-size:15px;font-weight:500;line-height:1.35;color:#E2E6EA}
-.parents-example-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:#D94B3D;color:#FFFFFF;font-family:"Barlow",system-ui,sans-serif;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:0 10px 24px -8px rgba(217,75,61,.6);transition:filter .15s,transform .12s}
+.parents-example-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:#BF3E32;color:#FFFFFF;font-family:"Barlow",system-ui,sans-serif;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:0 10px 24px -8px rgba(191,62,50,.55);transition:filter .15s,transform .12s}
 .parents-example-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .parents-example-pills{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px}
 .parents-example-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#2C3640;border:1px solid rgba(255,255,255,.11);font-size:12.5px;font-weight:600;color:#E8ECEF}

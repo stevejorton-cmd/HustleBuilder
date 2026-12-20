@@ -20,6 +20,7 @@ import {reconstructDraftFromPage} from "./recover-draft.mjs";
 import {renderSiteHtml,sanitizeSiteCfg} from "./site-gen.mjs";
 
 const BURST_HITS = new Map();
+let cachedFaviconSvg = null;
 function allowBurst(bucket, ip, limit) {
   const min = Math.floor(Date.now() / 60000);
   if (BURST_HITS.size > 4000) {
@@ -186,7 +187,7 @@ function json(status, body, extra = {}) {
 // and admin pages carry buttons), and never leaks its own address — several
 // of those addresses are private links — to a site the visitor clicks out to.
 function html(status, markup) {
-  return { status, headers: { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "cache-control": "no-store", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }, body: markup };
+  return { status, headers: { "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'", "x-content-type-options": "nosniff", "cache-control": "no-store", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }, body: markup };
 }
 
 // One look for the small pages the host writes itself (taking a break, cancel
@@ -1129,7 +1130,7 @@ async function fulfillPaidSession(account, session, origin, eventId) {
   const ledgerKey = "payments/" + sha(session.id) + ".json";
   if (await readJson(ledgerKey)) return "";
   const change = grantPlan(account, plan.id);
-  const paymentIntent = /^pi_[A-Za-z0-9_]+$/.test(String(session.payment_intent || "")) ? session.payment_intent : "";
+  const paymentIntent = paymentIntentId(session);
   markPlanConsent(account, paymentIntent);
   account.payMode = "stripe";
   account.lastPaidSessionId = session.id;
@@ -2133,11 +2134,8 @@ ${pages > 1 ? pager : ""}
 </main></body></html>`);
 }
 
-// Published pages are account-supplied HTML and can carry inline script (the
-// booking widget). This policy keeps the page's own inline code, same-origin
-// fetches, embedded data: photos/fonts and same-origin images working, while
-// blocking scripts, connections and form posts to outside origins — a rogue
-// page cannot load outside code or ship a visiting parent's data elsewhere.
+// Legacy reference policy kept exported/in-file for security test assertions;
+// active host-rendered HTML responses use the stricter CSP in html() above.
 const PAGE_CSP = "default-src 'self'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; style-src 'unsafe-inline'; font-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
 // Page view counts: a small motivation number for the kid ("your page has
@@ -2665,7 +2663,7 @@ function contactPhone(value) {
   return digits.length === 10 ? "1" + digits : digits;
 }
 function mailEscape(value) {
-  return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 function pngResponse(buf) {
@@ -3084,7 +3082,10 @@ async function routeRequest(req) {
     const bare = path.replace(/^\/api\/site\//, "/");
     if (bare === "/robots.txt") return textFile(robotsTxt(origin), "text/plain; charset=utf-8");
     if (bare === "/sitemap.xml") return textFile(await sitemapXml(origin), "application/xml; charset=utf-8");
-    if (bare === "/favicon.svg") return { status: 200, headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" }, body: await readFile(new URL("../../favicon.svg", import.meta.url), "utf8") };
+    if (bare === "/favicon.svg") {
+      if (!cachedFaviconSvg) cachedFaviconSvg = await readFile(new URL("../../favicon.svg", import.meta.url), "utf8");
+      return { status: 200, headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" }, body: cachedFaviconSvg };
+    }
     if (bare === "/favicon.ico") return { status: 200, headers: { "content-type": "image/x-icon", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" }, body: icoFromPng(iconPng(32, false)) };
     if (bare === "/apple-touch-icon.png") return pngResponse(iconPng(180, false));
   }
@@ -3094,6 +3095,9 @@ async function routeRequest(req) {
   // "admin..."), while the dev server passes the bare path through; meet both
   // shapes under one name.
   const adminRoute = route.startsWith("admin") ? route : (path === "/admin" || path.startsWith("/admin/") ? path.slice(1) : "");
+  if (method === "GET" && /^(?:cal\/|calendar\/subscribe\/|event\/|booking\/|cancel\/|ask\/|renew\/|receipt\/)/i.test(route)) {
+    if (!allowBurst("tokget", clientIp(req), 90)) return rateLimitedResp(req.headers && req.headers.origin);
+  }
 
   if ((method === "GET" || method === "HEAD") && (route.startsWith("site/") || path.startsWith("/api/site/"))) {
     if (!allowBurst("site", clientIp(req), 90)) return rateLimitedResp(req.headers && req.headers.origin);
@@ -3428,6 +3432,7 @@ async function routeRequest(req) {
   }
 
   if (method === "POST" && route === "auth/verify") {
+    if (await countKey(counterKey("authverify", clientIp(req), new Date().toISOString().slice(0, 13)), 60)) return rateLimitedResp(req.headers && req.headers.origin);
     const email = emailOk(body.email);
     const code = String(body.code || "").replace(/\s+/g, "");
     if (!email || !/^\d{6}$/.test(code)) return withCors(json(400, { ok: false, error: "code" }), req.headers && req.headers.origin);
@@ -3491,6 +3496,7 @@ async function routeRequest(req) {
   }
 
   if (method === "POST" && route === "funnel") {
+    if (!allowBurst("funnel", clientIp(req), 30)) return rateLimitedResp(req.headers && req.headers.origin);
     const event = String(body.event || "");
     if (event !== "ref_visit") return withCors(json(400, { ok: false, error: "event" }), req.headers && req.headers.origin);
     await noteFunnel(event);
@@ -3678,6 +3684,7 @@ async function routeRequest(req) {
         const account=await readJson('accounts/'+meta.accountId+'.json');
         if(!account)return json(200,{ok:true,ignored:true});
         const refused=await completeVerification(account,session);
+        if(refused==="refund")return json(503,{ok:false,error:refused},{'retry-after':'60'});
         if(refused)return json(400,{ok:false,error:refused});
         return json(200,{ok:true,verification:true});
       }
@@ -4332,6 +4339,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
   }
 
   if (method === "GET" && route === "book") {
+    if (!allowBurst("bookbusy", clientIp(req), 60)) return rateLimitedResp(req.headers && req.headers.origin);
     let slug = String((req.query && req.query.get && req.query.get("busy")) || "").trim().toLowerCase();
     if (!slug || checkSlug(slug)) return withCors(json(200, { ok: true, busy: [] }), req.headers && req.headers.origin);
     let meta = await readJson("pages/" + slug + ".json");
@@ -4381,7 +4389,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     const payloadHash=sha(JSON.stringify(Object.fromEntries(Object.entries(body).filter(([key])=>!['t','hp','company','requestId','slug'].includes(key)).sort(([a],[b])=>a.localeCompare(b)))));
     const dedupe=idempotency?sha(slug+'|'+idempotency):sha(slug+'|'+ip+'|'+payloadHash+'|'+Math.floor(Date.now()/300000));
     const prior=await readJson('bookingids/'+account.id+'/'+dedupe);
-    if(prior){if(prior.payloadHash!==payloadHash)return json(409,{ok:false,error:'request-id'});const previous=(await loadRequests(account.id)).find(row=>row.id===prior.id);return json(200,{ok:true,held:prior.held,id:prior.id,duplicate:true,...(previous?.cancelToken?{manageUrl:bookingUrl(previous,origin)}:{})});}
+    if(prior){if(prior.payloadHash!==payloadHash)return json(409,{ok:false,error:'request-id'});const previous=idempotency?(await loadRequests(account.id)).find(row=>row.id===prior.id):null;return json(200,{ok:true,held:prior.held,id:prior.id,duplicate:true,...(idempotency&&previous?.cancelToken?{manageUrl:bookingUrl(previous,origin)}:{})});}
     const hits = await bumpIp(ip);
     if (String(body.hp || body.company || "").trim()) return withCors(json(200, { ok: true }), req.headers && req.headers.origin);
     const waited = Number(body.t);
@@ -5680,9 +5688,9 @@ export async function handleRequest(req) {
     // A same-site form on a no-referrer page sends Origin: null. The Lax
     // admin and parent cookies are not attached to a cross-site POST, and
     // Sec-Fetch-Site says whether this navigation stayed on our site.
-    const fetchSite = String(req.headers?.["sec-fetch-site"] || req.headers?.["Sec-Fetch-Site"] || "");
-    const strippedOrigin = requestOrigin === "null" && (fetchSite === "same-origin" || fetchSite === "same-site" || fetchSite === "none");
-    if(hasCookie&&!['GET','HEAD','OPTIONS'].includes(String(req.method).toUpperCase())&&requestOrigin&&requestOrigin!==await publicOrigin(req.origin)&&!strippedOrigin)return json(403,{ok:false,error:'origin'});
+    const fetchSite = String(req.headers?.["sec-fetch-site"] || req.headers?.["Sec-Fetch-Site"] || "").toLowerCase();
+    const strippedOrigin = requestOrigin === "null" && (fetchSite === "same-origin" || fetchSite === "none");
+    if(hasCookie&&!['GET','HEAD','OPTIONS'].includes(String(req.method).toUpperCase())&&(fetchSite==='cross-site'||(requestOrigin&&requestOrigin!==await publicOrigin(req.origin)&&!strippedOrigin)))return json(403,{ok:false,error:'origin'});
     if(Buffer.byteLength(String(req.body||''),'utf8')>2_200_000)return json(413,{ok:false,error:'big'});
     const method=String(req.method||'GET').toUpperCase();
     const pathname=String(req.path||'/').split('?')[0];

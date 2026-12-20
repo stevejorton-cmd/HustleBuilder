@@ -6,7 +6,7 @@ import {mkdtemp,mkdir,readFile,readdir,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import puppeteer from 'puppeteer-core';
 import {extractBuilderParts,demoCfg} from './site-fixture.mjs';
-import {gearFilename,gearExportSize} from '../assets/gear-studio.mjs';
+import {gearFilename,gearExportSize,gearRasterSize} from '../assets/gear-studio.mjs';
 
 const root=new URL('../',import.meta.url).pathname;
 const dir=await mkdtemp(tmpdir()+'/hb-gear-neighbor-');
@@ -96,7 +96,7 @@ try{
   const svg=(await downloaded(gearFilename(brand,{...artOptions,garment:'shirt'},'svg'))).toString();
   assert.match(svg,/Riley Yard Crew/);assert.match(svg,/HB-anton/);assert.match(svg,/data:font\/woff2;base64,/);assert.doesNotMatch(svg,/Quinn Pet Club|gear-neighbor-parent|api\/job|api\/booking/);
   await click(parent,'[data-gear-download="hoodie-png"]');
-  const png=await downloaded(gearFilename(brand,{...artOptions,garment:'hoodie'},'png')),size=gearExportSize('hoodie');
+  const png=await downloaded(gearFilename(brand,{...artOptions,garment:'hoodie'},'png')),size=gearRasterSize(gearExportSize('hoodie'));
   assert.equal(png.readUInt32BE(16),size.width);assert.equal(png.readUInt32BE(20),size.height);
   const raster=await parent.evaluate(async encoded=>{const img=new Image();await new Promise((yes,no)=>{img.onload=yes;img.onerror=no;img.src='data:image/png;base64,'+encoded;});const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;let ink=false;for(let i=3;i<pixels.length;i+=388){if(pixels[i]){ink=true;break;}}return {corner:pixels[3],ink};},png.toString('base64'));
   assert.equal(raster.corner,0);assert.equal(raster.ink,true);

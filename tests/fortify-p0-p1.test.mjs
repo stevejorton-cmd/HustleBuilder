@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { gearExportSize, gearRasterSize } from '../assets/gear-studio.mjs';
 import { stripeSignatureOk } from '../host/lib/router.mjs';
 import { postgresStore } from '../host/lib/postgres-store.mjs';
+import { visibleText } from '../host/lib/moderate.mjs';
+import { handleRequest } from '../host/lib/router.mjs';
 import { fileStore, setStore, store } from '../host/lib/store.mjs';
 import { flushMail, queueMail } from '../host/lib/mail.mjs';
 
@@ -117,4 +119,53 @@ test('flushMail runs outbound Resend fetch outside DB transactions and writes PI
     if (prevFrom === undefined) delete process.env.BOOKING_FROM; else process.env.BOOKING_FROM = prevFrom;
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('phase 2: visibleText scans alt/title/placeholder/aria-label attributes', () => {
+  const out = visibleText('<img alt="badword1" title="badword2"><input placeholder="badword3" aria-label="badword4"><script>badscript</script>');
+  assert.match(out, /badword1/);
+  assert.match(out, /badword2/);
+  assert.match(out, /badword3/);
+  assert.match(out, /badword4/);
+  assert.doesNotMatch(out, /badscript/);
+});
+
+test('phase 2: /admin HTML sends strict CSP and cross-site cookie mutations are rejected without Origin', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'hb-p2-'));
+  setStore(fileStore(dir));
+  try {
+    const admin = await handleRequest({ method: 'GET', path: '/admin', headers: {}, origin: 'https://hustlebuilder.org' });
+    const csp = admin.headers['content-security-policy'] || '';
+    assert.match(csp, /script-src 'none'/);
+    assert.match(csp, /frame-ancestors 'none'/);
+
+    const csrf = await handleRequest({
+      method: 'POST',
+      path: '/api/publish',
+      headers: { cookie: 'hb_session=abc123def456', 'sec-fetch-site': 'cross-site' },
+      origin: 'https://hustlebuilder.org',
+      body: '{}'
+    });
+    assert.equal(csrf.status, 403);
+  } finally {
+    setStore(null);
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('phase 2: CSS contrast, 100dvh, webkit backdrop-filter, and suggestSlug 24-char cap', async () => {
+  const [idx, par, gearCss] = await Promise.all([
+    readFile(new URL('../index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../parents.html', import.meta.url), 'utf8'),
+    readFile(new URL('../assets/gear-studio.css', import.meta.url), 'utf8')
+  ]);
+  assert.match(idx, /\.chip\.paid\{background:#257247;/);
+  assert.match(idx, /\.venmo-pay\{[^}]*background:#1C6CA8;/);
+  assert.match(idx, /100dvh/);
+  assert.match(idx, /-webkit-backdrop-filter:/);
+  assert.match(idx, /shortFirst=first\.slice\(0,24\)/);
+  assert.match(par, /background:#BF3E32;/);
+  assert.match(gearCss, /--gear-accent:\s*#BF3E32;/);
+  assert.match(gearCss, /--gear-icon:\s*#FF9F96;/);
+  assert.match(gearCss, /-webkit-backdrop-filter:\s*blur\(8px\);/);
 });

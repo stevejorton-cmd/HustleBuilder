@@ -496,15 +496,19 @@ export function openGearStudio(props = {}) {
     for (const pick of placementButtons) pick.setAttribute('aria-pressed', String(pick.dataset.gearPlacement === selection.placement));
     const cloth = GEAR_COLORS.find(item => item.id === selection.color); colorName.textContent = cloth.name + ' · ink contrast adjusts automatically';
   }
-  // Quietly warm other garment colors so switching swatches feels instant.
-  if (typeof Image === 'function') {
-    setTimeout(() => {
-      if (closed) return;
-      for (const g of ['tee', 'hoodie', 'cap']) for (const c of GEAR_COLORS) {
-        if (c.id === selection.color) continue;
-        const pre = new Image(); pre.decoding = 'async'; pre.src = new URL(`./v5/gear/${g}-${c.id}.webp`, import.meta.url).href;
-      }
-    }, 180);
+  // Lazy-warm swatch photos only when the parent interacts with color choices.
+  const warmedColors = new Set([selection.color]);
+  function warmColor(colorId) {
+    if (closed || warmedColors.has(colorId) || typeof Image !== 'function') return;
+    warmedColors.add(colorId);
+    for (const g of ['tee', 'hoodie', 'cap']) {
+      const pre = new Image(); pre.decoding = 'async'; pre.src = new URL(`./v5/gear/${g}-${colorId}.webp`, import.meta.url).href;
+    }
+  }
+  for (const pick of colorButtons) {
+    const cid = pick.dataset.gearColor;
+    pick.addEventListener('pointerenter', () => warmColor(cid), { once: true });
+    pick.addEventListener('focus', () => warmColor(cid), { once: true });
   }
   async function download(garment, extension) {
     if (closed || busy || !fontAssets) return;

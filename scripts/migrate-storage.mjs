@@ -1,4 +1,6 @@
 // Read-only inspection by default. Run --apply only with writes paused and an empty destination.
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
 import pg from 'pg';
 import {createHash} from 'node:crypto';
 import {blobStore,fileStore} from '../host/lib/store.mjs';
@@ -32,7 +34,7 @@ export async function migrate(source,client,{apply=false}={}){
   await client.query('COMMIT');return {dryRun:false,objects:keys.length,preparedRows:rows.length,accounts};
  }catch(e){await client.query('ROLLBACK');throw e;}
 }
-if(process.argv[1]&&new URL(import.meta.url).pathname===process.argv[1]){
+if(process.argv[1]&&path.resolve(fileURLToPath(import.meta.url))===path.resolve(process.argv[1])){
  try{
   if(!process.env.DATABASE_URL)throw Error('DATABASE_URL is required');
   const apply=process.argv.includes('--apply');

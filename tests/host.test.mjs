@@ -2130,7 +2130,7 @@ test("booking emails identify the correct sibling and customer acknowledgments e
     assert.ok(parentMessage, business.kid + " parent notification identifies its business");
     assert.ok(customerMessage, business.kid + " acknowledgment identifies its business");
     for (const message of [parentMessage, customerMessage]) {
-      assert.ok(message.html.includes(escape(identity)));
+      assert.ok(message.html.includes(escape(identity).replace(/'/g, "&#39;")));
       assert.equal(message.html.includes("<Garden>"), false);
       const sibling = businesses.find(other => other.slug !== business.slug);
       assert.equal(message.text.includes(sibling.business), false, "email does not identify the sibling's business");
@@ -2160,12 +2160,12 @@ test("held and regenerated parent booking emails retain escaped child and busine
   assert.equal(booked.body.held, true);
   const waiting = (await json(await call("GET", "/api/test/outbox?email=" + encodeURIComponent(email)))).body.messages.find(m => m.subject === "You have a new request waiting");
   assert.ok(waiting.text.includes(identity));
-  assert.match(waiting.html, /Business: Jamie · Jamie's &lt;Helping&gt; &amp; Hands/);
+  assert.match(waiting.html, /Business: Jamie · Jamie&#39;s &lt;Helping&gt; &amp; Hands/);
   assert.equal(waiting.html.includes("held-neighbor@example.com"), false);
   assert.equal((await call("POST", "/api/checkout", { token, body: { plan: "season" } })).status, 200);
   const released = (await json(await call("GET", "/api/test/outbox?email=" + encodeURIComponent(email)))).body.messages.find(m => m.subject === "Booking request: Set the table");
   assert.ok(released.text.includes(identity));
-  assert.match(released.html, /Business: Jamie · Jamie's &lt;Helping&gt; &amp; Hands/);
+  assert.match(released.html, /Business: Jamie · Jamie&#39;s &lt;Helping&gt; &amp; Hands/);
   assert.equal(released.html.includes("<Helping>"), false);
 });
 

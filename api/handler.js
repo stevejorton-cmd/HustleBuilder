@@ -40,6 +40,6 @@ export default async function handler(req, res) {
   }catch(error){
     // Name and code only; never a message or a path that could hold a private link.
     try{console.error('[hb] handler failed',error&&error.name||'Error',error&&(error.status||error.code)||'');}catch{}
-    unavailable(res,error.status||503);
+    unavailable(res,error?.status||503);
   }
 }

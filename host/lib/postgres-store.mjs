@@ -9,7 +9,7 @@ export const SCHEMA=`CREATE TABLE IF NOT EXISTS hb_kv (key text PRIMARY KEY, val
 export const PREFIX_INDEX=`CREATE INDEX IF NOT EXISTS hb_kv_key_prefix ON hb_kv (key text_pattern_ops);`;
 const LEGACY_COUNTERS=['iplimit/','authem/','authip/','askem/','askip/','draftnew/','reportip/','adminip/'];
 export function postgresStore(connectionString, injectedPool) {
-  const pool=injectedPool||new Pool({connectionString,max:5,connectionTimeoutMillis:5000,idleTimeoutMillis:10000});
+  const pool=injectedPool||new Pool({connectionString,max:5,connectionTimeoutMillis:5000,idleTimeoutMillis:10000,query_timeout:15000,statement_timeout:15000});
   pool.on?.('error',err=>{try{console.error('[hb] pg pool error',err&&err.code||'');}catch{}}); // Never log connection strings or credentials.
   // A brand-new database (a preview branch, a restored backup) has no table
   // until the migration runs. Create it on first use so the app can boot

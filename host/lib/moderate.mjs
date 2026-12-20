@@ -97,10 +97,12 @@ export function checkSlug(slug) {
 }
 
 export function visibleText(html) {
-  return String(html || "")
+  const cleaned = String(html || "")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ");
+    .replace(/<style[\s\S]*?<\/style>/gi, " ");
+  const attrTexts = [...cleaned.matchAll(/\b(?:alt|title|placeholder|aria-label)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)]
+    .map(m => m[1] ?? m[2] ?? m[3] ?? "");
+  return (cleaned.replace(/<[^>]+>/g, " ") + " " + attrTexts.join(" ")).trim();
 }
 
 export function pageOk(html) {
