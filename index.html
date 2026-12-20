@@ -4952,9 +4952,10 @@ function flyerSocial(ctx,c,t,W,H,story){
   hazard(ctx,0,0,W,t.bold?(story?44:36):8,t.acc,t.hz2);hazard(ctx,0,H-(t.bold?(story?44:36):8),W,t.bold?(story?44:36):8,t.acc,t.hz2);
   const qs=story?340:250;
   const colW=story?W-2*M:W-2*M-qs-50;
-  if(story&&c.type==="pet")paintPetHero(ctx,M,84,W-2*M,150,c.pets);
+  const storyPetH=(story&&c.type==="pet")?(petHeroPick(c.pets).kind==="photo"?300:150):0;
+  if(storyPetH)paintPetHero(ctx,M,84,W-2*M,storyPetH,c.pets,0.22);
   const hl=headline(ctx,c.biz,W-2*M,story?4:3,story?220:190,story?90:76,story?520:340);
-  let y=drawHeadline(ctx,hl,M,story?240:92,t.ink)+(story?26:22);
+  let y=drawHeadline(ctx,hl,M,story?(storyPetH?84+storyPetH+32:240):92,t.ink)+(story?26:22);
   const tag=fitWrap(ctx,c.tagline,W-2*M-30,500,story?48:42,18,2,FFB);
   const lh=Math.round(tag.size*(story?1.2:1.18));
   ctx.fillStyle=t.acc;ctx.fillRect(M,y,9,Math.max(8,tag.lines.length*lh-8));
