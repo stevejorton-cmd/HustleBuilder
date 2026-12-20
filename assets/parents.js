@@ -25,5 +25,36 @@
       if(pr)pr.textContent="$"+r.p;
     }
   }catch(e){}
+  try{
+    var warmDone=false;
+    var warm=function(){
+      if(warmDone)return;warmDone=true;
+      fetch("/?build=1",{credentials:"same-origin",priority:"low"}).catch(function(){});
+    };
+    var navBtns=document.querySelectorAll('#parentsStart,#parentsKid,.parents-preview-link');
+    for(var j=0;j<navBtns.length;j++){
+      (function(btn){
+        btn.addEventListener("pointerenter",warm,{passive:true,once:true});
+        btn.addEventListener("touchstart",warm,{passive:true,once:true});
+        btn.addEventListener("click",function(){
+          btn.style.opacity="0.72";
+          btn.style.pointerEvents="none";
+          btn.setAttribute("aria-busy","true");
+          if(btn.id==="parentsKid")btn.textContent="Opening builder…";
+          else if(btn.id==="parentsStart")btn.textContent="Opening builder…";
+          else btn.textContent="Opening…";
+        });
+      })(navBtns[j]);
+    }
+    window.addEventListener("pageshow",function(){
+      for(var k=0;k<navBtns.length;k++){
+        var b=navBtns[k];
+        b.style.opacity="";b.style.pointerEvents="";b.removeAttribute("aria-busy");
+        if(b.id==="parentsKid")b.textContent="I'm a kid, let me build";
+        else if(b.id==="parentsStart")b.textContent="Build a free draft";
+        else b.textContent="Make a website like this";
+      }
+    });
+  }catch(e){}
   if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}
 })();
