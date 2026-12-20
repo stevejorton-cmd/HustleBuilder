@@ -1013,8 +1013,18 @@ html.hb-skip-parents #forParents,#forParents[hidden]{display:none}
 #forParents summary{font-weight:700;font-size:16px;cursor:pointer;min-height:28px;color:#16201C}
 #forParents details p{margin:10px 0 2px;color:#4D5C54}
 #forParents .parents-demo h2{margin-top:0;font-size:20px}
-.parents-example{background:#20262C;color:#F6F4EF;border:1px solid #303942;border-radius:22px;padding:0;margin-top:10px;overflow:hidden;box-shadow:0 24px 56px -18px rgba(15,23,20,.38)}
-.parents-example-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#161B20;border-bottom:1px solid rgba(255,255,255,.08)}
+.parents-example{background:#20262C;color:#F6F4EF;border:1px solid #303942;border-radius:22px;padding:0;margin-top:10px;overflow:hidden;box-shadow:0 24px 56px -18px rgba(15,23,20,.38);display:flex;flex-direction:column}
+.parents-example-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#161B20;border-bottom:1px solid rgba(255,255,255,.08);flex:none;position:relative;z-index:2}
+.parents-example-scroll{max-height:560px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.24) transparent}
+.parents-example-scroll::-webkit-scrollbar{width:7px}
+.parents-example-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:999px}
+.parents-example-scroll::-webkit-scrollbar-track{background:transparent}
+.parents-example-sec{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.09)}
+.parents-example-list{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;line-height:1.4;color:#DCE2E7}
+#forParents .parents-example-list li{display:flex;gap:8px;align-items:baseline;color:#DCE2E7;margin:0}
+.parents-example-list b{color:#FF7B6E;font-variant-numeric:tabular-nums;flex:none}
+.parents-example-foot{margin:16px 0 0;font-size:12.5px;color:#9BA7B4;line-height:1.45;text-align:center}
+.parents-example-hint{margin:8px 0 0;font-size:12.5px;font-weight:600;color:#4D5C54;text-align:right}
 .parents-example-dots{display:inline-flex;gap:5px;flex:none}
 .parents-example-dots i{width:9px;height:9px;border-radius:999px;background:rgba(255,255,255,.22);display:block}
 .parents-example-url{flex:1;min-width:0;text-align:center;font-size:12px;font-weight:600;color:#B8C2CC;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1203,6 +1213,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         <span class="parents-example-dots"><i></i><i></i><i></i></span>
         <span class="parents-example-url" id="parentsExampleUrl">hustlebuilder.org/taylor</span>
       </div>
+      <div class="parents-example-scroll" tabindex="0" aria-label="Scrollable example website preview">
       <div class="parents-example-hero">
         <img class="parents-example-photo" data-src="/assets/v5/prep.jpg" alt="Yard cleanup bags, leaf rake, and work gloves in a neighborhood yard" width="1280" height="720">
       </div>
@@ -1218,9 +1229,30 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         <div class="parents-example-rates">
           <div class="parents-example-rate" data-example-pair><span>Yard cleanup, small</span><strong>$15</strong></div>
           <div class="parents-example-rate" data-example-pair><span>Leaf raking</span><strong>$15</strong></div>
+          <div class="parents-example-rate" data-example-pair><span>Steps &amp; front porch</span><strong>$8</strong></div>
+          <div class="parents-example-rate" data-example-pair><span>Extra side path</span><strong>$6</strong></div>
         </div>
+        <div class="parents-example-sec">
+          <p class="parents-example-rates-head">When I work</p>
+          <div class="parents-example-pills" style="margin:6px 0 0">
+            <span class="parents-example-pill">After school</span>
+            <span class="parents-example-pill">Weekends</span>
+            <span class="parents-example-pill">Before school (snow)</span>
+          </div>
+        </div>
+        <div class="parents-example-sec">
+          <p class="parents-example-rates-head">How it works</p>
+          <ul class="parents-example-list">
+            <li><b>1</b><span>Pick the job and a day that works for you.</span></li>
+            <li><b>2</b><span>A parent confirms the time before anything is booked.</span></li>
+            <li><b>3</b><span>Pay directly after the job is done.</span></li>
+          </ul>
+        </div>
+        <p class="parents-example-foot">First name &amp; town only. Parent email and phone stay private.</p>
+      </div>
       </div>
     </article>
+    <p class="parents-example-hint">Scroll inside the preview to see more ↓</p>
     <div class="parents-demo-actions">
       <button type="button" class="parents-preview-link" onclick="hbCloseParents(false)">Make a website like this</button>
       <a class="parents-demo-live" href="/taylor-demo">Try the live demo →</a>
