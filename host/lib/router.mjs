@@ -4433,7 +4433,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     const fields = {
       name: clip(body.name, 60),
       contact: clip(body.contact, 80),
-      service: clip(body.service, 80),
+      service: clip(body.service, 200),
       when: clip(body.when, 80),
       address: clip(body.address, 120),
       note: clip(body.note, 300),

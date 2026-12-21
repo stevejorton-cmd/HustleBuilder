@@ -236,9 +236,8 @@ function siteMain(){
   }
   function updateSummary(){
     var box=$("bookSummary"); if(!box)return;
-    var sName=sel?sel.value:"";
-    var sPrice="";
-    (C.services||[]).forEach(function(s){if(s&&s.n===sName)sPrice=s.p||"";});
+    var sName=typeof selectedServiceLabel==="function"?selectedServiceLabel():(sel?sel.value:"");
+    var sPrice=typeof selectedServicePriceText==="function"?selectedServicePriceText():"";
     var parts=[];
     if(sName)parts.push(sName+(sPrice?" ("+sPrice+")":""));
     if(picked){
@@ -274,13 +273,57 @@ function siteMain(){
   }
   $("prev").onclick=function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);render();};
   $("next").onclick=function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);render();};
-  var sel=$("svc");
+  var sel=$("svc"), extraSvcs=[];
   C.services.forEach(function(s){var o=document.createElement("option");o.value=s.n;o.textContent=s.n+(s.p?" ("+s.p+")":"");if(s.d)o.setAttribute("data-d",s.d);sel.appendChild(o);});
+  function svcPriceNum(name){var n=0;(C.services||[]).forEach(function(s){if(s&&s.n===name){var pm=String(s.p||"").match(/\d+(?:\.\d{1,2})?/);if(pm)n=Number(pm[0])||0;}});return n;}
+  function selectedServiceNames(){
+    if(!sel||!sel.value)return [];
+    if(sel.value==="Something else")return ["Something else"];
+    var out=[sel.value];
+    extraSvcs.forEach(function(nm){if(nm&&out.indexOf(nm)<0)out.push(nm);});
+    return out;
+  }
+  function selectedServiceLabel(){return selectedServiceNames().join(" + ");}
+  function selectedServicePriceNum(){
+    var names=selectedServiceNames(),sum=0,any=false;
+    names.forEach(function(nm){var v=svcPriceNum(nm);if(v>0){sum+=v;any=true;}});
+    return any?Math.round(sum*100)/100:0;
+  }
+  function selectedServicePriceText(){
+    var names=selectedServiceNames();
+    if(names.length===1){var one="";(C.services||[]).forEach(function(s){if(s&&s.n===names[0])one=s.p||"";});return one;}
+    var total=selectedServicePriceNum();
+    return total>0?"$"+(total%1===0?total:total.toFixed(2)):"";
+  }
+  function renderSvcMulti(){
+    var wrap=$("svcMulti");if(!wrap)return;
+    wrap.innerHTML="";
+    var others=(C.services||[]).filter(function(s){return s&&s.n&&s.n!==(sel?sel.value:"");});
+    if(!others.length||(sel&&sel.value==="Something else")){wrap.hidden=true;return;}
+    wrap.hidden=false;
+    var lbl=document.createElement("p");lbl.className="svc-multi-lbl";lbl.textContent="Add more jobs (optional)";wrap.appendChild(lbl);
+    var grid=document.createElement("div");grid.className="svc-multi-grid";
+    others.forEach(function(s){
+      var on=extraSvcs.indexOf(s.n)>=0;
+      var lb=document.createElement("label");lb.className="svc-extra"+(on?" is-on":"");
+      var cb=document.createElement("input");cb.type="checkbox";cb.checked=on;
+      cb.addEventListener("change",function(){
+        if(cb.checked){if(extraSvcs.indexOf(s.n)<0)extraSvcs.push(s.n);}
+        else{extraSvcs=extraSvcs.filter(function(x){return x!==s.n;});}
+        lb.classList.toggle("is-on",cb.checked);
+        syncVenmoPay();syncRateHighlight();updateSummary();
+      });
+      var sp=document.createElement("span");sp.textContent=s.n+(s.p?" ("+s.p+")":"");
+      lb.appendChild(cb);lb.appendChild(sp);grid.appendChild(lb);
+    });
+    wrap.appendChild(grid);
+  }
   function syncSvcDesc(){var note=$("svcDesc");if(!note||!sel)return;var opt=sel.options[sel.selectedIndex];var d=opt?opt.getAttribute("data-d"):"";note.hidden=!d;note.textContent=d||"";}
   var other=document.createElement("option");other.value="Something else";other.textContent="Something else (tell me in the note)";sel.appendChild(other);
   function otherOn(){return sel.value==="Something else";}
   function syncOther(){
     var on=otherOn(), hint=$("otherHint"), note=$("note");
+    if(on)extraSvcs=[];
     if(hint)hint.hidden=!on;
     if(!note)return;
     note.placeholder=on?"What job do you need?":"";
@@ -291,14 +334,13 @@ function siteMain(){
       lab.firstChild.nodeValue=on?"What do you need? The first words become the job name.":(lab.getAttribute("data-base")||lab.firstChild.nodeValue);
     }
   }
-  sel.addEventListener("change",syncOther);
-  syncOther();
+  sel.addEventListener("change",function(){extraSvcs=extraSvcs.filter(function(x){return x!==sel.value;});syncOther();renderSvcMulti();});
+  syncOther();renderSvcMulti();
   function calLine(nm,addr,svc){var l=gcalLink(svc+" for "+nm,addr,"Booked from the "+C.biz+" website. Not confirmed until "+C.first+"’s parent replies.");return l?"\nAdd to calendar: "+l:"";}
   function bookPlain(){
-    var price="";
-    for(var i=0;i<C.services.length;i++){if(C.services[i].n===sel.value){price=C.services[i].p||"";break;}}
+    var svcLabel=selectedServiceLabel(),price=selectedServicePriceText();
     var timeTxt=($("timeWrap").hidden||!$("tm").value)?"":" at "+t12($("tm").value);
-    return "Service: "+sel.value+"\nCustomer: "+$("nm").value.trim()+"\nAddress: "+$("addr").value.trim()+"\nDate/Time: "+(picked?longDate(picked):"")+timeTxt+"\nPrice: "+price+"\nNotes: "+$("note").value.trim();
+    return "Service: "+svcLabel+"\nCustomer: "+$("nm").value.trim()+"\nAddress: "+$("addr").value.trim()+"\nDate/Time: "+(picked?longDate(picked):"")+timeTxt+"\nPrice: "+price+"\nNotes: "+$("note").value.trim();
   }
   function copyPlain(text, btn){
     function ok(){if(!btn)return;var prev=btn.getAttribute("data-label")||"Copy job";btn.textContent="Copied!";clearTimeout(btn._t);btn._t=setTimeout(function(){btn.textContent=prev;},2200);}
@@ -356,13 +398,13 @@ function siteMain(){
     $("outWrap").hidden=true;
     if(waiting){
       si.disabled=true;si.textContent="Sending...";
-      var wd={key:C.inbox.key,name:$("nm").value.trim().slice(0,60),contact:$("ct").value.trim().slice(0,80),date:ymd(picked),service:sel.value.slice(0,80),note:$("note").value.trim().slice(0,200)};
+      var wd={key:C.inbox.key,name:$("nm").value.trim().slice(0,60),contact:$("ct").value.trim().slice(0,80),date:ymd(picked),service:selectedServiceLabel().slice(0,200),note:$("note").value.trim().slice(0,200)};
       showCopy(false);
       jsonp({action:"wait",d:JSON.stringify(wd)},function(r){si.disabled=false;si.textContent="Join the waitlist";var bx=$("sentBox");bx.hidden=false;bx.textContent=(r&&r.ok)?"You’re on the list. "+C.first+"’s parent will message you at "+wd.contact+" if "+longDate(picked)+" opens up.":"I couldn’t send that. Try again in a minute, or use another contact option if one is shown.";if(!(r&&r.ok))$("outWrap").hidden=false;},10000);
       return;
     }
     var st=pickedStart(),iso=ymd(st)+"T"+pad2(st.getHours())+":"+pad2(st.getMinutes()),timeTxt=($("timeWrap").hidden||!$("tm").value)?"":" at "+t12($("tm").value);
-    var d={key:C.inbox.key,name:$("nm").value.trim().slice(0,60),contact:$("ct").value.trim().slice(0,80),service:sel.value.slice(0,80),size:($("sz")&&$("sz").value)||"",freq:$("freq").value,photo:!!photoData,address:$("addr").value.trim().slice(0,120),note:$("note").value.trim().slice(0,300),start:iso,when:longDate(picked)+timeTxt,biz:C.biz,student:C.first};
+    var d={key:C.inbox.key,name:$("nm").value.trim().slice(0,60),contact:$("ct").value.trim().slice(0,80),service:selectedServiceLabel().slice(0,200),size:($("sz")&&$("sz").value)||"",freq:$("freq").value,photo:!!photoData,address:$("addr").value.trim().slice(0,120),note:$("note").value.trim().slice(0,300),start:iso,when:longDate(picked)+timeTxt,biz:C.biz,student:C.first};
     si.disabled=true;si.textContent="Sending...";showCopy(false);
     jsonp({action:"book",d:JSON.stringify(d)},function(r){
       si.disabled=false;si.textContent="Send my request";var box=$("sentBox");box.hidden=false;
@@ -378,8 +420,8 @@ function siteMain(){
     var m=build(true); if(!m)return;
     var ct=$("ct")?$("ct").value.trim():"";
     var st=pickedStart(),timeTxt=($("timeWrap").hidden||!$("tm").value)?"":" at "+t12($("tm").value);
-    var price="";(C.services||[]).forEach(function(s){if(s&&s.n===sel.value){var pm=String(s.p||"").match(/\d+(?:\.\d{1,2})?/);price=pm?pm[0]:"";}});
-    var payload={slug:C.publish.slug,name:$("nm").value.trim(),contact:ct,service:sel.value,price:price,when:longDate(picked)+timeTxt,address:$("addr").value.trim(),note:$("note").value.trim(),size:($("sz")&&$("sz").value)||"",freq:$("freq").value,start:ymd(st)+"T"+pad2(st.getHours())+":"+pad2(st.getMinutes()),hp:($("hp")&&$("hp").value)||"",t:Date.now()-openedAt,petKind:val("petKind"),petCount:val("petCount"),petNames:val("petNames"),petSize:val("petSize"),dayPart:val("dayPart"),awayFrom:$("freq").value==="While I'm away"?val("awayFrom"):"",awayTo:$("freq").value==="While I'm away"?val("awayTo"):"",access:val("access")};
+    var svcLabel=selectedServiceLabel(),priceNum=selectedServicePriceNum(),price=priceNum>0?String(priceNum):"";
+    var payload={slug:C.publish.slug,name:$("nm").value.trim(),contact:ct,service:svcLabel,price:price,when:longDate(picked)+timeTxt,address:$("addr").value.trim(),note:$("note").value.trim(),size:($("sz")&&$("sz").value)||"",freq:$("freq").value,start:ymd(st)+"T"+pad2(st.getHours())+":"+pad2(st.getMinutes()),hp:($("hp")&&$("hp").value)||"",t:Date.now()-openedAt,petKind:val("petKind"),petCount:val("petCount"),petNames:val("petNames"),petSize:val("petSize"),dayPart:val("dayPart"),awayFrom:$("freq").value==="While I'm away"?val("awayFrom"):"",awayTo:$("freq").value==="While I'm away"?val("awayTo"):"",access:val("access")};
     var fingerprint=JSON.stringify(Object.assign({},payload,{t:0}));
     if(fingerprint!==bookingFingerprint){bookingFingerprint=fingerprint;bookingKey=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(b){return b.toString(16).padStart(2,"0");}).join("");}
     payload.requestId=bookingKey;
@@ -422,9 +464,8 @@ function siteMain(){
   function venmoHref(){
     var user=String(C.venmo||"").replace(/^@+/,"");
     if(!/^[A-Za-z0-9_-]{1,30}$/.test(user)||!/[A-Za-z]/.test(user))return "";
-    var name=sel?sel.value:"";
-    var price="";
-    (C.services||[]).forEach(function(s){if(s&&s.n===name){var pm=String(s.p||"").match(/\d+(?:\.\d{1,2})?/);price=pm?pm[0]:"";}});
+    var name=selectedServiceLabel();
+    var pNum=selectedServicePriceNum(),price=pNum>0?String(pNum):"";
     var note=(C.first?C.first+": ":"")+name;
     var q="txn=pay";
     if(price&&Number(price)>0)q+="&amount="+encodeURIComponent(price);
@@ -433,8 +474,8 @@ function siteMain(){
   }
   function syncVenmoPay(){var a=document.getElementById("venmoPay");var href=venmoHref();if(a&&href)a.href=href;}
   function syncRateHighlight(){
-    var cur=sel?sel.value:"";
-    document.querySelectorAll(".rates li[data-svc]").forEach(function(li){li.classList.toggle("is-picked",li.getAttribute("data-svc")===cur);});
+    var pickedList=selectedServiceNames();
+    document.querySelectorAll(".rates li[data-svc]").forEach(function(li){li.classList.toggle("is-picked",pickedList.indexOf(li.getAttribute("data-svc"))>=0);});
   }
   if(sel){sel.addEventListener("change",function(){syncSvcDesc();syncVenmoPay();syncRateHighlight();updateSummary();});syncSvcDesc();}
   document.querySelectorAll(".rates li[data-svc]").forEach(function(li){
@@ -1257,6 +1298,12 @@ ${(th==="neighbor"||(th==="hustle"&&c.type==="pet"))?`
 .petbar{display:none}
 }`:""}
 @media(max-width:759px){.hero h1{font-size:min(56px,11vw)!important}}
+.svc-multi{margin:-4px 0 14px}
+.svc-multi-lbl{margin:0 0 8px;font-size:13.5px;font-weight:700;color:var(--mute)}
+.svc-multi-grid{display:flex;flex-wrap:wrap;gap:8px}
+.svc-extra{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:0!important;padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--card,transparent);font-size:14px;font-weight:600;color:var(--bone);cursor:pointer;min-height:42px}
+.svc-extra input{width:18px!important;height:18px!important;min-height:0!important;margin:0!important;accent-color:var(--accent);flex:none}
+.svc-extra.is-on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 @media(max-width:360px){
 section{padding-left:16px;padding-right:16px}section h2{font-size:36px}
 .panel{padding:20px 14px}.cal-head{gap:6px}.cal-head strong{font-size:21px;text-align:center}
@@ -1319,6 +1366,7 @@ ${promiseHTML}
     <form onsubmit="return false">
       <div class="q"><b>2</b><span>Tell me the job</span></div>
       <label>What do you need?<select id="svc"></select></label>
+      <div id="svcMulti" class="svc-multi" hidden></div>
       <p class="small" id="svcDesc" hidden></p>
       ${petFields}
       ${sizeField}
