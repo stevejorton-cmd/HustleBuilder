@@ -2326,7 +2326,18 @@ async function serveSlugInner(slug, view, origin) {
   if (meta.status !== "live") return missingPage(slug, false);
   const account = meta.accountId ? await readJson("accounts/" + meta.accountId + ".json") : null;
   if (account && (onBreak(account) || trialOver(account))) return breakPage();
-  const stored = await (await store()).get("pages/" + slug + ".html");
+  const storedRaw = await (await store()).get("pages/" + slug + ".html");
+  let stored = storedRaw;
+  if (stored && !stored.includes('id="svcMulti"')) {
+    try {
+      const m = stored.match(/window\.__C=(\{[\s\S]*?\});\s*<\/script>/);
+      if (m) {
+        const rawCfg = JSON.parse(m[1].replace(/\\u003c/gi, "<"));
+        const forcedPublish = rawCfg && rawCfg.publish && rawCfg.publish.slug ? { ...rawCfg.publish, url: origin + "/" + slug, image: origin + "/api/card/" + slug + ".png" } : null;
+        if (forcedPublish) stored = renderSiteHtml(sanitizeSiteCfg(rawCfg, { forcedPublish }));
+      }
+    } catch { /* keep stored snapshot */ }
+  }
   const kid = String((meta.names && meta.names.first) || "").trim().split(/\s+/)[0].slice(0, 40);
   const page = familyVenmo(stripParentContact(stored), account && account.venmo, kid);
   if (!page) return missingPage(slug, false);
