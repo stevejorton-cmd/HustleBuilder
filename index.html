@@ -8986,7 +8986,7 @@ function editingSaveContext(){
   const curSig=livePayloadSig();
   if(liveBaseCode!==cur&&curSig){liveBaseSig=curSig;liveBaseCode=cur;}
   const dirty=!!(isPublished&&liveBaseSig&&curSig&&curSig!==liveBaseSig);
-  const showSave=!!(isPublished&&status!=="offline"&&inBuildMode&&typeof step==="number"&&step<STEPS-1);
+  const showSave=!!(isPublished&&status!=="offline"&&inBuildMode&&typeof step==="number"&&(step<STEPS-1||dirty));
   return {showSave,isPublished,slug,status,dirty};
 }
 async function quickSaveLive(){
