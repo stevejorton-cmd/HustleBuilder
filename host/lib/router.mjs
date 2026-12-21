@@ -2274,6 +2274,18 @@ function ownerBarHtml(slug, status, reqOrigin) {
     + `<a href="${base}/?account=1" target="_top" style="${pill}background:transparent;color:#F7F4EE;border:1px solid #4A5F55">Back to account</a>`
     + `</nav></div>`;
 }
+function withMultiJobSelector(pageHtml) {
+  if (typeof pageHtml !== "string" || pageHtml.includes('id="svcMulti"') || !pageHtml.includes('id="svc"')) return pageHtml;
+  const css = `<style>.svc-multi{margin:-4px 0 14px}.svc-multi-lbl{margin:0 0 8px;font-size:13.5px;font-weight:700;color:var(--mute)}.svc-multi-grid{display:flex;flex-wrap:wrap;gap:8px}.svc-extra{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:0!important;padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--card,transparent);font-size:14px;font-weight:600;color:var(--bone);cursor:pointer;min-height:42px}.svc-extra input{width:18px!important;height:18px!important;min-height:0!important;margin:0!important;accent-color:var(--accent);flex:none}.svc-extra.is-on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}</style>`;
+  const js = `<script>(function(){try{var C=window.__C,sel=document.getElementById("svc"),wrap=document.getElementById("svcMulti");if(!C||!Array.isArray(C.services)||C.services.length<2||!sel||!wrap)return;var extras=[];function pnum(nm){var n=0;C.services.forEach(function(s){if(s&&s.n===nm){var m=String(s.p||"").match(/\\d+(?:\\.\\d{1,2})?/);if(m)n=Number(m[0])||0;}});return n;}function names(){if(sel.value==="Something else")return ["Something else"];var o=[sel.value];extras.forEach(function(x){if(x&&o.indexOf(x)<0)o.push(x);});return o;}function sum(){var s=0,a=false;names().forEach(function(nm){var v=pnum(nm);if(v>0){s+=v;a=true;}});return a?Math.round(s*100)/100:0;}function syncUI(){var ns=names();document.querySelectorAll(".rates li[data-svc]").forEach(function(li){li.classList.toggle("is-picked",ns.indexOf(li.getAttribute("data-svc"))>=0);});var box=document.getElementById("bookSummary");if(box&&!box.hidden&&ns.length>1){var sp=box.querySelector("span");if(sp){var tot=sum(),rest=sp.textContent.split(" · ").slice(1);sp.textContent=[ns.join(" + ")+(tot>0?" ($"+(tot%1===0?tot:tot.toFixed(2))+")":"")].concat(rest).join(" · ");}}}function render(){wrap.innerHTML="";var others=C.services.filter(function(s){return s&&s.n&&s.n!==sel.value;});if(!others.length||sel.value==="Something else"){wrap.hidden=true;return;}wrap.hidden=false;var p=document.createElement("p");p.className="svc-multi-lbl";p.textContent="Add more jobs (optional)";wrap.appendChild(p);var g=document.createElement("div");g.className="svc-multi-grid";others.forEach(function(s){var on=extras.indexOf(s.n)>=0,lb=document.createElement("label");lb.className="svc-extra"+(on?" is-on":"");var cb=document.createElement("input");cb.type="checkbox";cb.checked=on;cb.addEventListener("change",function(){if(cb.checked){if(extras.indexOf(s.n)<0)extras.push(s.n);}else{extras=extras.filter(function(x){return x!==s.n;});}lb.classList.toggle("is-on",cb.checked);syncUI();});var sp=document.createElement("span");sp.textContent=s.n+(s.p?" ("+s.p+")":"");lb.appendChild(cb);lb.appendChild(sp);g.appendChild(lb);});wrap.appendChild(g);}sel.addEventListener("change",function(){extras=extras.filter(function(x){return x!==sel.value;});if(sel.value==="Something else")extras=[];render();setTimeout(syncUI,0);});render();if(window.fetch){var origFetch=window.fetch.bind(window);window.fetch=function(url,init){try{if(extras.length&&sel.value!=="Something else"&&init&&String(init.method||"GET").toUpperCase()==="POST"&&typeof init.body==="string"&&String(url||"").indexOf("/api/book")>=0){var b=JSON.parse(init.body);if(b&&typeof b==="object"){b.service=names().join(" + ");var tot=sum();if(tot>0)b.price=String(tot);init=Object.assign({},init,{body:JSON.stringify(b)});}}}catch(e){}return origFetch(url,init);};}}catch(e){}})();</script>`;
+  let out = pageHtml;
+  const anchor = '<label>What do you need?<select id="svc"></select></label>';
+  if (!out.includes(anchor)) return pageHtml;
+  out = out.replace(anchor, anchor + '\n      <div id="svcMulti" class="svc-multi" hidden></div>');
+  if (out.includes("</head>")) out = out.replace("</head>", css + "</head>");
+  if (out.includes("</body>")) out = out.replace("</body>", js + "</body>");
+  return out;
+}
 function withOwnerBar(pageHtml, slug, status, reqOrigin) {
   if (typeof pageHtml !== "string" || pageHtml.includes(OWNER_BAR_MARKER)) return pageHtml;
   const bar = ownerBarHtml(slug, status, reqOrigin);
@@ -2326,18 +2338,7 @@ async function serveSlugInner(slug, view, origin) {
   if (meta.status !== "live") return missingPage(slug, false);
   const account = meta.accountId ? await readJson("accounts/" + meta.accountId + ".json") : null;
   if (account && (onBreak(account) || trialOver(account))) return breakPage();
-  const storedRaw = await (await store()).get("pages/" + slug + ".html");
-  let stored = storedRaw;
-  if (stored && !stored.includes('id="svcMulti"')) {
-    try {
-      const m = stored.match(/window\.__C=(\{[\s\S]*?\});\s*<\/script>/);
-      if (m) {
-        const rawCfg = JSON.parse(m[1].replace(/\\u003c/gi, "<"));
-        const forcedPublish = rawCfg && rawCfg.publish && rawCfg.publish.slug ? { ...rawCfg.publish, url: origin + "/" + slug, image: origin + "/api/card/" + slug + ".png" } : null;
-        if (forcedPublish) stored = renderSiteHtml(sanitizeSiteCfg(rawCfg, { forcedPublish }));
-      }
-    } catch { /* keep stored snapshot */ }
-  }
+  const stored = await (await store()).get("pages/" + slug + ".html");
   const kid = String((meta.names && meta.names.first) || "").trim().split(/\s+/)[0].slice(0, 40);
   const page = familyVenmo(stripParentContact(stored), account && account.venmo, kid);
   if (!page) return missingPage(slug, false);
@@ -2346,7 +2347,7 @@ async function serveSlugInner(slug, view, origin) {
   // family published it. A signed-in owner of this exact page also sees
   // a server-rendered owner bar (never sent to neighbors or non-owners,
   // and keeping the sandbox CSP unchanged without allow-same-origin).
-  let bodyHtml = withBelt(withSiteFavicon(withParentInquiry(page,slug)), slug);
+  let bodyHtml = withBelt(withSiteFavicon(withParentInquiry(withMultiJobSelector(page),slug)), slug);
   if (await viewerOwnsPage(meta, view)) bodyHtml = withOwnerBar(bodyHtml, slug, "live", origin);
   const res = html(200, bodyHtml);
   // The response is settled; only now does the view count. noteView swallows
