@@ -1572,14 +1572,15 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         <p class="status" id="pubOk" role="status"></p>
         <p class="small2" id="pubUrlWrap" hidden><a class="link" id="pubUrl" target="_blank" rel="noopener"></a></p>
         <div id="webAddress" hidden>
-          <h3 class="h3">Change the web address</h3>
-          <p class="small2">The old link keeps working for 90 days and sends people to the new one. You can change it 3 times in 90 days.</p>
+          <details class="help" id="webAddressDetails"><summary>Want to change this web address later? (optional)</summary>
+          <p class="small2">Your current link is already live and working — you don’t need to change it. If you ever want a different one, the old link keeps working for 90 days and sends people to the new one (up to 3 changes in 90 days).</p>
           <label class="field" for="newSlug"><span>New link name</span><input type="text" id="newSlug" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="sam-mow"></label>
           <p class="small2" id="newSlugStatus" role="status"></p>
           <div class="mbtns">
             <button type="button" class="btn ghost" id="checkNewSlug">Check this address</button>
             <button type="button" class="btn" id="saveNewSlug">Save the new address</button>
           </div>
+          </details>
         </div>
         <div class="mbtns" id="pubManage" hidden>
           <button type="button" class="btn" id="pubUpdate">Update my website</button>
