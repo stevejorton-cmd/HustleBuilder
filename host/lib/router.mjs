@@ -4062,9 +4062,17 @@ async function routeRequest(req) {
 
   const askDone = route.match(/^ask\/([a-f0-9]{32,128})\/done$/i);
   if (method === "POST" && askDone) {
-    const rec = await readAsk(askDone[1]);
-    if (!rec) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    let rec = await readAsk(askDone[1]);
     const account=await me();
+    // A page sent from the kid's device to the parent's phone never touched this
+    // server, so there is no invitation to find. The parent who published it
+    // leaves one line for the kid's device: this page is online.
+    const sent=!rec&&body.sent===true&&!!account&&/^[a-f0-9]{32}$/.test(askDone[1]);
+    if (!rec && !sent) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    if(sent){
+      if(await countKey(counterKey("asksent",account.id),40))return withCors(json(429,{ok:false,error:"limit"}),req.headers&&req.headers.origin);
+      rec={email:account.email,first:"",biz:"",createdAt:new Date().toISOString(),expires:new Date(Date.now()+ASK_MS).toISOString(),status:"waiting",url:""};
+    }
     const slug=String(body.slug||String(body.url||'').split('/').pop()||account?.slug||'').trim().toLowerCase();
     if(!account||account.email!==rec.email||!slugsOf(account).includes(slug))return json(401,{ok:false,error:'auth'});
     const live=await readJson('pages/'+slug+'.json');
@@ -4073,6 +4081,7 @@ async function routeRequest(req) {
     rec.url=origin+"/"+slug;
     rec.liveAt = new Date().toISOString();
     await writeJson("asks/" + askDone[1] + ".json", rec);
+    if(sent)await (await store()).put("askby/" + sha(rec.email) + "/" + askDone[1], String(Date.now()));
     return withCors(json(200, { ok: true, status: "live", url: rec.url }), req.headers && req.headers.origin);
   }
 
