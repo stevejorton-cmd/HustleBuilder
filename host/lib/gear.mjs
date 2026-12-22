@@ -11,7 +11,7 @@ const ID = /^gb_[a-f0-9]{24}$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{1,40}$/;
 const CODE = /^[a-z0-9]{8}$/;
 const FONTS = new Set(['', 'workwear', 'bebas', 'anton', 'bungee', 'blackops', 'bangers', 'fredoka', 'pacifico', 'playfair', 'gochi']);
-const PALETTES = { ember:'#FF5B14', mower:'#D94B3D', forest:'#245B45', gold:'#F5B800', cobalt:'#3E8BFF', crimson:'#FF3B30', rose:'#F0568A', violet:'#A78BFA', teal:'#14B8A6', lime:'#A3E635' };
+const PALETTES = { ember:'#FF5B14', mower:'#CF4335', forest:'#245B45', gold:'#F5B800', cobalt:'#3E8BFF', crimson:'#FF3B30', rose:'#F0568A', violet:'#A78BFA', teal:'#14B8A6', lime:'#A3E635' };
 const THEMES = {
   hustle:['#20262C','#F4F1EB'], neighbor:['#FBF8F2','#203B30'], bold:['#14171A','#F1EFEA'],
   clean:['#FFFFFF','#191C1E'], paper:['#F7F1E3','#2B2118'], sport:['#0C0E11','#F1EFEA'],

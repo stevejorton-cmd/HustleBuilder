@@ -5,6 +5,7 @@
 const RIGS_BY_HEX = {
   "#ff5b14": "ember",
   "#d94b3d": "mower",
+  "#cf4335": "mower",
   "#245b45": "forest",
   "#f5b800": "gold",
   "#3e8bff": "cobalt",

@@ -58,7 +58,7 @@ export function buildTrialCoachingMail({ bucket, biz, slug, origin, seasonLabel 
 <p>Your page for <b>${esc(name)}</b> is live!</p>
 ${pageUrl ? `<p><a href="${esc(pageUrl)}" style="color:#a33128;font-weight:700">${esc(pageUrl)}</a></p>` : ""}
 <p>The fastest way to land a first neighborhood job is a quick note from you in your neighborhood Facebook group or Nextdoor. Copy and tweak this:</p>
-<blockquote style="margin:12px 0;padding:12px 16px;background:#f4f1ec;border-left:4px solid #d94b3d;border-radius:8px">${esc(postCopy)}</blockquote>
+<blockquote style="margin:12px 0;padding:12px 16px;background:#f4f1ec;border-left:4px solid #cf4335;border-radius:8px">${esc(postCopy)}</blockquote>
 <p>Every request comes to you first — nothing is booked until you approve it.</p>
 <p><a href="${esc(myJobsUrl)}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#14181d;color:#fff;text-decoration:none;font-weight:700">Open My Jobs &amp; Playbook Scripts</a></p>
 </div>`;

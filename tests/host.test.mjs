@@ -2477,13 +2477,13 @@ test("the home screen app can install and keep the builder offline", async () =>
   const manifest = JSON.parse(await readFile(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.start_url, "/");
-  assert.equal(manifest.theme_color, "#D94B3D");
+  assert.equal(manifest.theme_color, "#CF4335");
   assert.ok(manifest.icons.some((icon) => icon.purpose === "maskable" && icon.sizes === "192x192"));
   assert.ok(manifest.icons.some((icon) => icon.purpose === "maskable" && icon.sizes === "512x512"));
   assert.ok(manifest.icons.some((icon) => icon.purpose === "any" && icon.sizes === "512x512"));
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
   assert.match(sw, /pathname\.startsWith\("\/api\/"\)/);
-  assert.match(sw, /hustle-shell-10/);
+  assert.match(sw, /hustle-shell-11/);
   assert.match(sw, /\/config\/season\.js/);
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.match(html, /rel="manifest"/);
@@ -3205,7 +3205,7 @@ test("page reskins: an unset legacy style receives the Energy design shown by th
       const html = genSite(demoCfg({ theme: "", type, look, palette: "teal" }));
       assert.ok(html.includes('data-theme="hustle"'));
       assert.ok(html.includes("/* hb-theme:hustle */"));
-      assert.ok(html.includes('--accent:#D94B3D'));
+      assert.ok(html.includes('--accent:#CF4335'));
       assert.ok(html.includes('--bg:#20262C'));
       assert.equal(html.includes('background:#e7f6ea'), false);
     }

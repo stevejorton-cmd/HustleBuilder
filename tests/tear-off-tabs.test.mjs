@@ -46,7 +46,10 @@ test("tear-off tabs keep a fixed QR block that text cannot enter", () => {
     assert.ok(box.qr.x >= 0 && box.qr.x + box.qr.size <= 96.25, name);
     assert.equal(box.url, "hustlebuilder.org/nathanael");
     assert.equal(box.url.includes("…"), false);
-    assert.ok(measure(box.url, box.urlSize, "url").inkW <= box.fitLen, name);
+    // A long address wraps after a slash or hyphen. It never prints under 9 pt.
+    assert.ok(box.urlSize >= 13, name);
+    assert.equal(box.urlDraws.map((line) => line.text).join(""), box.url);
+    for (const line of box.urlDraws) assert.ok(measure(line.text, box.urlSize, "url").inkW <= box.fitLen, name);
     for (const line of box.nameLines) {
       assert.ok(measure(line, box.nameSize, "name").inkW <= box.fitLen + 0.01, name + " " + line);
       assert.ok(line.length > 0, name);

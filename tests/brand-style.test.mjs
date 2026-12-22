@@ -33,7 +33,7 @@ test('pet layouts inherit their selected colors and every job keeps the full boo
     const html=genSite(demoCfg({theme,type,palette:theme==='hustle'?'mower':'forest'}));
     assert.ok(html.includes('data-theme="'+theme+'"'));
     assert.ok(html.includes('--bg:'+(theme==='hustle'?'#20262C':'#FBF8F2')));
-    assert.ok(html.includes('--accent:'+(theme==='hustle'?'#D94B3D':'#245B45')));
+    assert.ok(html.includes('--accent:'+(theme==='hustle'?'#CF4335':'#245B45')));
     assert.ok(!html.includes('background:#e7f6ea'));
     if(type==='pet')assert.ok(html.includes('.petbar{background:var(--bg)'));
     for(const id of ['cal','svc','nm','sendHost'])assert.ok(html.includes('id="'+id+'"'),type+' '+id);
@@ -41,10 +41,10 @@ test('pet layouts inherit their selected colors and every job keeps the full boo
 });
 
 test('color flyers keep the chosen scheme for pet care and all other jobs',()=>{
-  const code=source.slice(source.indexOf('function flyerTheme('),source.indexOf('\nfunction drawHeadline('));
+  const code=source.slice(source.indexOf('function flyerTheme('),source.indexOf('\nfunction scanBand('));
   const ctx=vm.createContext({});vm.runInContext(code,ctx);
   for(const type of types)for(const theme of ['hustle','neighbor']){
-    const accent=theme==='hustle'?'#D94B3D':'#245B45';
+    const accent=theme==='hustle'?'#CF4335':'#245B45';
     const c=ctx.flyerTheme({type,theme,accent,style:'bold'});
     assert.equal(c.bg,theme==='hustle'?'#20262C':'#FBF8F2');
     assert.equal(c.acc,accent);assert.equal(c.paw,'');

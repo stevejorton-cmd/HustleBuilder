@@ -1,4 +1,4 @@
-import { FONT_DATA } from "./font-data.mjs";
+import { FONT_DATA, ENERGY_HEAD } from "./font-data.mjs";
 
 
 
@@ -148,7 +148,7 @@ function siteMain(){
         var oLabel="Next open: "+FULL[od.getDay()].slice(0,3)+", "+MONTHS[od.getMonth()].slice(0,3)+" "+od.getDate();
         document.querySelectorAll(".meta").forEach(function(m){
           if(m.querySelector(".hb-next-open"))return;
-          var sp=document.createElement("span");sp.className="hb-next-open";sp.textContent=oLabel;
+          var sp=document.createElement("span");sp.className="hb-next-open";sp.innerHTML="<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6.5h16v13.5H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4\"/></svg>";sp.appendChild(document.createTextNode(oLabel));
           m.appendChild(sp);
         });
         break;
@@ -595,7 +595,7 @@ function cleanPrice(p){p=String(p==null?"":p).trim(); const n=priceNum(p); if(n=
 
 const RIGS={
   ember:{name:"Ember",c:"#FF5B14"},
-  mower:{name:"Mower red",c:"#D94B3D"},
+  mower:{name:"Mower red",c:"#CF4335"},
   forest:{name:"Forest",c:"#245B45"},
   gold:{name:"Gold",c:"#F5B800"},
   cobalt:{name:"Cobalt",c:"#3E8BFF"},
@@ -1150,6 +1150,7 @@ function genSite(c){
   const initial=esc((c.first||"A").charAt(0).toUpperCase());
   const pin=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>`;
   const shield=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>`;
+  const priceTag=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5V5a1.5 1.5 0 011.5-1.5h7.5l8 8a1.5 1.5 0 010 2.1l-6.9 6.9a1.5 1.5 0 01-2.1 0z"/><circle cx="8.2" cy="8.2" r="1.3"/></svg>`;
   const arrows=`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg>`;
   const star=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg>`;
   const proofHTML=(c.proof&&c.proof.length)?`<section id="work"><h2>The work</h2><div class="work">${c.proof.map(p=>`<figure class="fig"><div class="ba"><img src="${esc(p.a)}" alt="After"><div class="bef"><img src="${esc(p.b)}" alt="Before"></div><span class="tg l">Before</span><span class="tg r">After</span><i class="ln"></i><i class="kn">${arrows}</i><input type="range" min="0" max="100" value="50" aria-label="Slide to compare before and after"></div>${p.cap?`<figcaption class="capt">${esc(p.cap)}</figcaption>`:""}</figure>`).join("")}</div></section>`:"";
@@ -1375,6 +1376,41 @@ body{font-size:18px}
 .sent .sent-acts .btn{min-height:54px;font-size:17px;width:100%}
 .meta{font-size:16.5px}.meta span{padding:8px 14px}
 .std p,.how p{font-size:17px}.small{font-size:16px}
+${th==="hustle"?`
+/* hb-tokens:energy  action #CF4335/#FFFFFF  pick #F6F4EF/#20262C  warn #F2B84B  ok #7FD1A0  radius 4px/6px  head Barlow Condensed 900 italic */
+${typeof ENERGY_HEAD!=="undefined"?`@font-face{font-family:"HB Energy";font-weight:900;font-style:italic;font-display:swap;src:url(data:font/woff2;base64,${ENERGY_HEAD}) format("woff2")}`:""}
+:root{--pick:#F6F4EF;--on-pick:#20262C}
+.btn{border-radius:6px;box-shadow:none}
+${!c.font||c.font==="workwear"?`.hero h1,section h2,#book legend,.std h3,.rates .p,.nday b{font-family:"HB Energy","Barlow Condensed","Arial Narrow",sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:0}
+.hero h1{line-height:.88}section h2{font-size:clamp(38px,10vw,56px);line-height:.95}#book legend{font-size:32px}#book .rates .p{font-size:32px}.std h3{font-size:28px}`:""}
+.hero .tag{border:0;padding:0;font-size:19px}
+.hazard,.panel::before{display:none}
+.panel{border:0;border-radius:4px;box-shadow:none}
+.nday{border:0;border-radius:4px}
+@media(max-width:759px){.hero img.scene,.hero.pethead .scene{-webkit-mask-image:none!important;mask-image:none!important}.hero-in{padding-top:22px}}
+`:""}
+${th==="neighbor"?`
+/* hb-tokens:neighbor  action #245B45/#FFFFFF  pick #FBE3A2/#203B30  warn #7A5200  ok #1F6B43  radius 20px/999px  head Fredoka 700 */
+:root{--pick:#FBE3A2;--on-pick:#203B30}
+.btn{border-radius:999px;box-shadow:none}
+.hazard,.panel::before{display:none}
+.panel{border:0;border-radius:24px;box-shadow:0 18px 40px -30px rgba(32,59,48,.55)}
+.nday{border:0;border-radius:18px}
+#book .rates .p{font-size:24px}
+@media(max-width:759px){.hero{padding:14px 14px 0}.hero img.scene,.hero.pethead .scene{border-radius:24px!important;aspect-ratio:2/1}.hero-in{padding:18px 8px 18px!important}}
+`:""}
+${th==="hustle"||th==="neighbor"?`
+/* A choice looks chosen without borrowing the action color. */
+#book .rates li.is-picked{background:var(--pick);color:var(--on-pick)}#book .rates li.is-picked :is(label,.n,.p,.jd){color:var(--on-pick)}
+#book .rates label{padding:10px 10px}#book .rates input{accent-color:${th==="neighbor"?"var(--accent)":"#20262C"}}
+.nday[aria-pressed="true"],.day[aria-pressed="true"]{background:var(--pick);border-color:var(--pick);color:var(--on-pick);box-shadow:none}
+.bsum{border:0;box-shadow:none}
+/* Four facts in two tidy columns, not four pills. */
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;font-size:17px}
+.meta span{padding:0;border:0;border-radius:0;background:none;align-items:flex-start;line-height:1.3}
+.meta svg{width:22px;height:22px;color:currentColor;opacity:.75}
+@media(min-width:760px){.meta{display:flex;gap:26px}}
+`:""}
 ${["clean","paper","friendly","neighbor","retro"].includes(th)||(!th&&day)?`.ferr{color:#B3261E}[aria-invalid="true"]{border-color:#B3261E!important}`:""}
 @media(max-width:759px){.hero img.scene,.hero.pethead .scene{aspect-ratio:2/1}.hero-in{padding-bottom:18px}.hero .tag{margin:10px 0 16px}.hero .meta,.petbar .meta{margin-top:16px}}
 @media(min-width:760px){.nextdays{grid-template-columns:repeat(6,minmax(0,1fr))}.sent .sent-acts .btn{width:auto}}
@@ -1410,10 +1446,10 @@ section{padding-left:16px;padding-right:16px}section h2{font-size:36px}
     <h1 style="font-size:min(${heroFitPx(c.biz,346)}px,11vw)">${esc(c.biz)}</h1>
     <p class="tag">${esc(c.tagline)}</p>
     ${c.type==="pet"?`<div class="cta"><a class="btn" id="heroCta" href="#book">Request a job</a></div>`:`<div class="cta"><a class="btn" id="heroCta" href="#book">Request a job</a></div>`}
-    <p class="meta">${c.town?`<span>${pin}Serving ${esc(c.town)}</span>`:""}${lowest?`<span>${manyPrices?"From ":""}$${lowest}</span>`:""}<span>${shield}A parent confirms every job</span></p>
+    <p class="meta">${c.town?`<span>${pin}Serving ${esc(c.town)}</span>`:""}${lowest?`<span>${priceTag}${manyPrices?"From ":""}$${lowest}</span>`:""}<span>${shield}A parent confirms every job</span></p>
   </div>
 </header>
-${c.type==="pet"?`<div class="petbar"><a class="btn" id="heroCtaMobile" href="#book">Request a job</a><p class="meta">${c.town?`<span>${pin}Serving ${esc(c.town)}</span>`:""}${lowest?`<span>${manyPrices?"From ":""}$${lowest}</span>`:""}<span>${shield}A parent confirms every job</span></p></div>`:""}
+${c.type==="pet"?`<div class="petbar"><a class="btn" id="heroCtaMobile" href="#book">Request a job</a><p class="meta">${c.town?`<span>${pin}Serving ${esc(c.town)}</span>`:""}${lowest?`<span>${priceTag}${manyPrices?"From ":""}$${lowest}</span>`:""}<span>${shield}A parent confirms every job</span></p></div>`:""}
 <div class="hazard"></div>
 
 <main>

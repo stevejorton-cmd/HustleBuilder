@@ -267,7 +267,7 @@ test("Parent inquiry banner uses theme CSS variables, sw.js caches /parents + 5x
   assert.match(html, /var\(--accent/);
   assert.match(html, /var\(--line/);
 
-  assert.match(swSource, /const CACHE = "hustle-shell-10"/);
+  assert.match(swSource, /const CACHE = "hustle-shell-11"/);
   assert.match(swSource, /\/assets\/barlow\.css/);
   assert.match(swSource, /\/assets\/print-libs\.js/);
   assert.match(swSource, /\/assets\/gear-studio\.mjs/);
@@ -306,7 +306,10 @@ test("Poster Studio HEADS covers every job type, pFlakes only snows on snow/both
   }
 
   const flyerFullSrc = part("function flyerFull(", "function hangerOne(");
-  assert.match(flyerFullSrc, /KEEP YOU INFORMED\./);
+  // The flyer leads with the kid and the offer, then the picture, then the code.
+  const order = ["drawHi(", "offerFor(c.type)", "artAndJobs(", "scanBand("].map((k) => flyerFullSrc.indexOf(k));
+  assert.ok(order.every((n, i) => n > 0 && (!i || n > order[i - 1])), String(order));
+  assert.match(part("function scanBand(", "function flyerFull("), /A parent confirms every job\./);
   const drawFlyerStyledSrc = part("function drawFlyerStyled(", "function flyerCfg(");
   assert.doesNotMatch(drawFlyerStyledSrc, /paintPetRow/, "drawFlyerStyled should not stomp cards/tabs/hanger/sign with an overlay pet strip");
 });

@@ -53,7 +53,7 @@ export function normalizeGearBrand(input = {}) {
   return Object.freeze({
     businessName: sample ? 'Taylor’s Yard Crew' : name,
     firstName: first, tagline: cleanText(input.tagline),
-    accent: color(input.accent, input.theme === 'neighbor' ? '#245B45' : '#D94B3D'),
+    accent: color(input.accent, input.theme === 'neighbor' ? '#245B45' : '#CF4335'),
     theme: input.theme === 'neighbor' ? 'neighbor' : (input.theme === 'hustle' ? 'hustle' : (color(input.accent, '') === '#245B45' ? 'neighbor' : 'hustle')),
     font: Object.hasOwn(FONTS, input.font) ? input.font : 'workwear',
     completedJobs: previewOnly ? 0 : Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0,
@@ -82,7 +82,7 @@ function mix(a, b, amount) {
 }
 export function gearInkColors(accent, garmentColor) {
   const cloth = color(garmentColor, GEAR_COLORS[0].hex), ink = luminance(cloth) > .4 ? '#1E2925' : '#FFF9EB';
-  let highlight = color(accent, '#D94B3D');
+  let highlight = color(accent, '#CF4335');
   for (let step = 0; contrast(highlight, cloth) < 3 && step < 16; step++) highlight = mix(highlight, ink, .17);
   return { ink, accent: highlight };
 }

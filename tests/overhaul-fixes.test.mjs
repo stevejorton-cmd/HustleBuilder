@@ -207,7 +207,7 @@ test("visual overhaul removes blocky polygon bricks, skewed bars, and hazard cau
   assert.ok(m, "accentInkFor helper exists");
   const ctx = vm.createContext({});
   vm.runInContext(m[0], ctx);
-  assert.equal(ctx.accentInkFor("#D94B3D"), "#FFFFFF", "mower red uses crisp white text");
+  assert.equal(ctx.accentInkFor("#CF4335"), "#FFFFFF", "mower red uses crisp white text");
   assert.equal(ctx.accentInkFor("#245B45"), "#FFFFFF", "forest green uses crisp white text");
   assert.equal(ctx.accentInkFor("#F59E0B"), "#11181F", "bright amber uses dark ink");
   assert.equal(ctx.accentInkFor("#FACC15"), "#11181F", "bright yellow uses dark ink");

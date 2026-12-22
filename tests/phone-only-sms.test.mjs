@@ -90,7 +90,7 @@ test("phone-only bookings expose customerPhone strictly to the signed-in parent 
 
 test("builder shell accent stays Mower red and standalone parents.html stays lightweight", async () => {
   const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(index, /root\.style\.setProperty\("--accent","#D94B3D"\)/);
+  assert.match(index, /root\.style\.setProperty\("--accent","#CF4335"\)/);
   assert.match(index, /QR business card/);
   assert.match(index, /Door hanger/);
   assert.match(index, /Text confirmed/);

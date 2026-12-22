@@ -25,6 +25,7 @@
 <meta name="twitter:description" content="$9.99 for the season. Never auto-renews.">
 <meta name="twitter:image" content="https://hustlebuilder.org/assets/og-home.png">
 <script src="/config/season.js" defer></script>
+<link rel="stylesheet" href="/assets/heads.css">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:#F7F4EE;color:#16201C;font:16.5px/1.55 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
@@ -38,15 +39,15 @@ a.link{color:#245B45;font-weight:700;text-decoration:underline;text-underline-of
 #forParents{min-height:100vh;min-height:100dvh;background:#F7F4EE;color:#16201C;padding:32px max(20px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
 #forParents .parents-wrap{max-width:1100px;margin:0 auto}
 .parents-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:44px;align-items:start;margin-bottom:32px}
-#forParents h1{font-family:"Barlow",system-ui,sans-serif;font-weight:800;font-size:clamp(34px,4.2vw,52px);line-height:1.06;letter-spacing:-.03em;margin:10px 0 14px;color:#16201C}
+#forParents h1{font-family:"HB Rounded",Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;text-wrap:balance;font-size:clamp(34px,4.2vw,52px);line-height:1.06;letter-spacing:-.01em;margin:10px 0 14px;color:#203B30}
 .parents-kicker{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#FFFFFF;border:1px solid #E3DFD6;font-size:12.5px;font-weight:700;letter-spacing:.03em;margin:0;color:#245B45}
 .parents-price{font-size:20px;font-weight:800;margin:12px 0 4px;color:#16201C}
 .parents-year{margin:0 0 18px;color:#3E4F45;font-size:16px}
 .parents-note{color:#53625A;font-size:15px;margin:12px 0 0;line-height:1.5}
-#parentsStart{background:#245B45;color:#FFFFFF;border-radius:14px;min-height:54px;font-size:17px;box-shadow:0 10px 24px -8px rgba(36,91,69,.48)}
+#parentsStart{background:#245B45;color:#FFFFFF;border-radius:999px;min-height:54px;font-size:17px;box-shadow:0 10px 24px -8px rgba(36,91,69,.48)}
 #parentsStart:hover{background:#1D4A38}
 .parents-trust{margin:10px 0 4px;font-size:13.5px;font-weight:600;color:#2E5947;line-height:1.45}
-#forParents h2{font-family:"Barlow",system-ui,sans-serif;font-weight:800;font-size:24px;letter-spacing:-.02em;margin:32px 0 12px;color:#16201C}
+#forParents h2{font-family:"HB Rounded",Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;font-size:24px;letter-spacing:0;margin:32px 0 12px;color:#203B30}
 .parents-steps{margin-top:24px;background:#FFFFFF;border:1px solid #E5E0D6;border-radius:20px;padding:20px 22px;box-shadow:0 10px 28px -12px rgba(22,32,28,.09)}
 #forParents .parents-steps h2{margin:0 0 10px;font-size:20px}
 .parents-steps ol{margin:0;padding-left:20px}
@@ -78,12 +79,12 @@ a.link{color:#245B45;font-weight:700;text-decoration:underline;text-underline-of
 .parents-example-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(32,38,44,.04) 0%,rgba(32,38,44,.12) 48%,rgba(32,38,44,.86) 84%,#20262C 100%);pointer-events:none}
 .parents-example-body{position:relative;margin-top:-44px;padding:0 22px 20px}
 .parents-example b#parentsExampleName{display:block;font-size:clamp(28px,3.2vw,36px);font-weight:800;line-height:1.05;letter-spacing:-.028em;margin:0 0 10px;color:#FFFFFF;text-shadow:0 4px 18px rgba(0,0,0,.45)}
-.parents-example .parents-example-tag{margin:0 0 16px;padding-left:12px;border-left:3.5px solid #D94B3D;font-size:15px;font-weight:500;line-height:1.35;color:#E2E6EA}
+.parents-example .parents-example-tag{margin:0 0 16px;padding-left:12px;border-left:3.5px solid #CF4335;font-size:15px;font-weight:500;line-height:1.35;color:#E2E6EA}
 .parents-example-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:#BF3E32;color:#FFFFFF;font-family:"Barlow",system-ui,sans-serif;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:0 10px 24px -8px rgba(191,62,50,.55);transition:filter .15s,transform .12s}
 .parents-example-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .parents-example-pills{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px}
 .parents-example-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#2C3640;border:1px solid rgba(255,255,255,.11);font-size:12.5px;font-weight:600;color:#E8ECEF}
-.parents-example-pill::before{content:"";width:6px;height:6px;border-radius:999px;background:#D94B3D;flex:none}
+.parents-example-pill::before{content:"";width:6px;height:6px;border-radius:999px;background:#CF4335;flex:none}
 .parents-example-rates-head{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9BA7B4;margin:0 0 8px}
 .parents-example-rates{display:grid;gap:8px;margin:0}
 .parents-example-rate{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:12px;background:#2C3640;border:1px solid rgba(255,255,255,.1)}
