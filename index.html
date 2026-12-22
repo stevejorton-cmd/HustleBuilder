@@ -1858,7 +1858,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
   <button type="button" class="studio-card" id="previewBusinessGear"><span class="sc-top"><b>My Business Gear</b><span class="sc-tag">Free logo &amp; files</span></span><span class="sc-sub">Preview your logo on a real tee, hoodie, or cap — free print-ready PNG &amp; SVG downloads.</span></button>
 
   <div class="flyer-workbench"><div class="flyer-controls">
-  <button type="button" class="studio-card" id="openStudio"><span class="sc-top"><b>Poster Studio</b><span class="sc-tag">14 layouts</span></span><span class="sc-sub">Choose from 14 layouts. Change the colors, words, and stickers, then save or print.</span></button>
+  <button type="button" class="studio-card" id="openStudio"><span class="sc-top"><b>Poster Studio</b><span class="sc-tag">10 layouts</span></span><span class="sc-sub">Choose from 10 layouts. Change the colors, words, and stickers, then save or print.</span></button>
 
   <div class="mf"><label>Print it</label><div class="chips" id="fFmt"></div></div>
   <div class="mf"><label>Post it online</label><div class="chips" id="fFmt2"></div><small class="help2" id="fFmtHelp"></small></div>
@@ -5850,7 +5850,11 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[da
 
 /* ============ Poster Studio ============ */
 const PW=850,PH=1100,PM=56;
-const LAYOUT_NAMES=["Billboard","Worksite","Skyline","Split","Notice","Scoreboard","Sideline","Blueprint","Tape","Clean","Polaroid","Ticket","Chalkboard","Pennant"];
+// A saved poster stores its layout number, so the numbers never change. Four
+// layouts were retired; a poster saved with one opens in the closest one left.
+const LAYOUT_NAMES=["Billboard","Worksite","Skyline","Split","","Scoreboard","Sideline","","Tape","","Polaroid","Ticket","Chalkboard",""];
+const RETIRED_LAYOUT={4:1,7:1,9:0,13:0};
+const LAYOUT_IDS=LAYOUT_NAMES.map((n,i)=>n?i:-1).filter(i=>i>=0);
 const HEADS={
   lawn:["Now booking.","Mowing season is on.","Your lawn, dialed in.","Book your day.","Fresh cuts. Fair prices.","Lawns done right."],
   snow:["Now booking.","Snow cleared with care.","Snow day? We’re on it.","Book your driveway.","Careful shoveling. Clear paths.","Winter, handled."],
@@ -5876,6 +5880,7 @@ function ensureStudio(clearHistory){
   S.studio=Object.assign(studioDefaults(),(S&&S.studio&&typeof S.studio==="object")?S.studio:{});
   if(!RIGS[S.studio.rig])S.studio.rig=RIGS[S.palette]?S.palette:"mower";
   S.studio.layout=Math.max(0,Math.min(LAYOUT_NAMES.length-1,S.studio.layout|0));
+  if(S.studio.layout in RETIRED_LAYOUT)S.studio.layout=RETIRED_LAYOUT[S.studio.layout];
   if(!Array.isArray(S.studio.pkg))S.studio.pkg=[];
   if(clearHistory){stHist=[];const undoBtn=typeof $==="function"?$("#stUndo"):null;if(undoBtn)undoBtn.disabled=true;}
   return S.studio;
@@ -5991,7 +5996,7 @@ function pTrim(ctx,p,t,x,y,w,h,swap){const c1=swap?t.hz[1]:t.hz[0],c2=swap?t.hz[
   else if(m==="waves"){const vert=h>w,L=vert?h:w,T=vert?w:h,amp=T*.28,per=T*1.6;ctx.beginPath();if(vert){ctx.moveTo(x,y);for(let i=0;i<=L;i+=4)ctx.lineTo(x+T*.5+Math.sin(i/per*Math.PI*2)*amp,y+i);ctx.lineTo(x,y+L);}else{ctx.moveTo(x,y+T);for(let i=0;i<=L;i+=4)ctx.lineTo(x+i,y+T*.5+Math.sin(i/per*Math.PI*2)*amp);ctx.lineTo(x+L,y+T);}ctx.closePath();ctx.fill();}
   else if(m==="dots"){const vert=h>w,T=vert?w:h,L=vert?h:w,r=T*.26,st=T*.95;for(let i=0;i*st<L+st;i++){const c=i*st+st*.5;ctx.beginPath();ctx.arc(vert?x+T/2:x+c,vert?y+c:y+T/2,r,0,7);ctx.fill();}}
   ctx.restore();}
-/* ---------- the 14 layouts ---------- */
+/* ---------- the 10 layouts ---------- */
 function L_billboard(ctx,p,t){
   const W=PW,H=PH,l=!p.flip,ax=l?PM:W-PM,al=l?"left":"right",bandH=250,nR=rateRowsFor(p).length;
   pTrim(ctx,p,t,0,0,W,24);pLabel(ctx,p,ax,80,t.accText,30,al);
@@ -6044,18 +6049,6 @@ function L_split(ctx,p,t){
   if(!p.photo){const aw=290;flyerArt(ctx,p,l?PM:W-PM-aw,mid-d-88,aw,166,{ink:ti,bg:t.inkSaver?"#FFFFFF":t.acc,art:t.inkSaver?"#FFFFFF":t.acc},l?"left":"right");}
   pBadge(ctx,p,t,l?W-170:170,mid+6,l?-9:9);
 }
-function L_notice(ctx,p,t){
-  const W=PW,H=PH,cx=W/2,nR=rateRowsFor(p).length;
-  ctx.strokeStyle=t.ink;ctx.lineWidth=5;ctx.strokeRect(30,30,W-60,H-60);ctx.strokeStyle=t.acc;ctx.lineWidth=2;ctx.strokeRect(46,46,W-92,H-92);
-  fnt(ctx,900,34,FFD,true);try{ctx.letterSpacing="4px";}catch(e){}const lw=ctx.measureText(p.headText.toUpperCase()).width;try{ctx.letterSpacing="0px";}catch(e){}
-  pLabel(ctx,p,cx+2,112,t.accText,34,"center");ctx.fillStyle=t.line;const rw=Math.max(40,(W-2*90-lw-40)/2);ctx.fillRect(90,98,rw,3);ctx.fillRect(W-90-rw,98,rw,3);
-  const nf=pName(ctx,p,W-200,2,150,56,230);let y=pDrawName(ctx,nf,cx,136,"center",t.ink,p)+8;
-  y=pTag(ctx,p,cx,y,W-240,t.mute,28,"center");ctx.fillStyle=t.line;ctx.fillRect(cx-150,y+4,300,3);y+=24;
-  if(nR){pRates(ctx,p,t,(W-520)/2,y,520,48,28,38,4);y+=nR*48+16;}
-  const bw=212,gap=14,bx=(W-3*bw-2*gap)/2,by=Math.max(y+10,720);pFill(ctx,p,t,y,by);
-  [["1","SCAN THE CODE"],["2","PICK A DAY"],["3","PARENT CONFIRMS"]].forEach((s,i)=>{const x=bx+i*(bw+gap);ctx.fillStyle=t.panel;ctx.fillRect(x,by,bw,74);ctx.strokeStyle=t.line;ctx.lineWidth=2;ctx.strokeRect(x,by,bw,74);fnt(ctx,900,44,FFD,true);ctx.fillStyle=t.pPrice;ctx.textAlign="left";ctx.fillText(s[0],x+14,by+54);const z=fitSize(ctx,s[1],bw-70,22,13,900,FFD,true);fnt(ctx,900,z,FFD,true);ctx.fillStyle=t.pInk;ctx.fillText(s[1],x+54,by+45);});
-  const qs=150,qy=by+100;pQR(ctx,p,t,cx-qs/2,qy,qs);pCaption(ctx,p,t,cx,qy+qs+34,W-200,"center",t.ink,34);pBadge(ctx,p,t,p.flip?W-190:190,qy+qs/2,p.flip?9:-9);
-}
 function L_scoreboard(ctx,p,t){
   const W=PW,H=PH,l=!p.flip,ax=l?PM:W-PM,al=l?"left":"right",nR=p.rates?Math.min(4,p.services.length):0;
   pTrim(ctx,p,t,0,0,W,22);
@@ -6085,23 +6078,6 @@ function L_sideline(ctx,p,t){
   const qs=Math.min(230,cw-20),qy=Math.max(y+30,H-64-qs-110);pFill(ctx,p,t,y,qy,0,0,cx0,cw);pQR(ctx,p,t,cx0+4,qy,qs);const e=pCaption(ctx,p,t,cx0+4,qy+qs+44,cw,"left",t.ink,40);
   pPhone(ctx,p,t.mute,cx0+4,e,cw,"left");pFooter(ctx,p,t.mute,cx0+4,H-36,cw,"left");pBadge(ctx,p,t,l?W-160:W-bw-170,qy+qs/2+40,l?-8:8);
 }
-function L_blueprint(ctx,p,t){
-  const W=PW,H=PH,l=!p.flip,nR=rateRowsFor(p).length;
-  ctx.save();ctx.strokeStyle=t.inkSaver?"#B9BEC2":t.line;ctx.globalAlpha=.55;ctx.lineWidth=1;for(let x=0;x<=W;x+=25){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<=H;y+=25){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}ctx.globalAlpha=1;ctx.lineWidth=2;for(let x=0;x<=W;x+=125){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<=H;y+=125){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}ctx.restore();
-  ctx.strokeStyle=t.ink;ctx.lineWidth=5;ctx.strokeRect(36,36,W-72,H-72);
-  fnt(ctx,700,20,FFB,false);ctx.fillStyle=t.mute;try{ctx.letterSpacing="3px";}catch(e){}ctx.fillText("SPEC SHEET  /  "+p.headText.toUpperCase(),64,80);try{ctx.letterSpacing="0px";}catch(e){}
-  ctx.fillStyle=t.bg;ctx.fillRect(56,100,W-112,260);ctx.strokeStyle=t.acc;ctx.lineWidth=5;ctx.strokeRect(56,100,W-112,260);
-  const nf=pName(ctx,p,W-176,2,150,52,200),nh=nf.lines.length*nf.lh;pDrawName(ctx,nf,W/2,100+(260-nh)/2,"center",t.ink,p);
-  let y=394;if(p.tag){const noteTxt="NOTE: "+p.tagline,ns=fitSize(ctx,noteTxt,W-140,26,13,600,FFB,false);fnt(ctx,600,ns,FFB,false);{const nw=ctx.measureText(noteTxt).width;ctx.fillStyle=t.bg;ctx.fillRect(W/2-nw/2-10,y-ns-2,nw+20,ns+14);}ctx.fillStyle=t.mute;ctx.textAlign="center";ctx.fillText(noteTxt,W/2,y);ctx.textAlign="left";}
-  y+=30;const tx=56,tw=l?470:W-56-470-0;const tbx=l?56:W-56-470;
-  if(nR){ctx.fillStyle=t.panel;ctx.fillRect(tbx,y,470,46+nR*56);ctx.strokeStyle=t.ink;ctx.lineWidth=3;ctx.strokeRect(tbx,y,470,46+nR*56);fnt(ctx,800,20,FFB,false);ctx.fillStyle=t.pInk;try{ctx.letterSpacing="3px";}catch(e){}ctx.fillText("ITEM",tbx+16,y+31);ctx.textAlign="right";ctx.fillText("PRICE",tbx+454,y+31);ctx.textAlign="left";try{ctx.letterSpacing="0px";}catch(e){}ctx.fillStyle=t.acc;ctx.fillRect(tbx,y+44,470,4);
-    rateRowsFor(p).forEach((r,i)=>rateRow(ctx,tbx+16,y+48+34+i*56,438,r.n,r.p,24,40,t.pInk,t.pPrice,t.line));}
-  const qs=230,qx=l?W-56-qs-8:56+8,qy=y;ctx.fillStyle=t.panel;ctx.fillRect(qx-14,qy-14,qs+28,qs+84);ctx.strokeStyle=t.ink;ctx.lineWidth=3;ctx.strokeRect(qx-14,qy-14,qs+28,qs+84);drawQR(ctx,qx,qy,qs,p.ok?p.qrText:"");
-  fnt(ctx,700,20,FFB,false);ctx.fillStyle=t.pInk;ctx.textAlign="center";ctx.fillText("FIG. 1: "+(p.qrMode==="sms"?"SCAN TO TEXT":"SCAN TO BOOK"),qx+qs/2,qy+qs+36);ctx.textAlign="left";
-  const bh=130,by=H-36-bh;pFill(ctx,p,t,y+Math.max(46+nR*56,nR?0:0,qs+84),by-20);ctx.strokeStyle=t.ink;ctx.lineWidth=3;ctx.fillStyle=t.bg;ctx.fillRect(W-56-420,by-20,420,bh);ctx.fillRect(56,H-104,308,58);ctx.strokeRect(W-56-420,by-20,420,bh);
-  fnt(ctx,700,20,FFB,false);ctx.fillStyle=t.ink;ctx.fillText("DRAWN BY: "+p.first.toUpperCase(),W-56-420+16,by+14);ctx.fillText("SCALE: 1 TO 1     REV: A",W-56-420+16,by+46);const u=p.urlText||"your link here";drawUrl(ctx,u,W-56-420+16,by+61,388,22,t.ink);
-  pPhone(ctx,p,t.ink,64,by+4,300,"left");pFooter(ctx,p,t.mute,64,H-60,292,"left");pBadge(ctx,p,t,200,886,-6);
-}
 function L_tape(ctx,p,t){
   const W=PW,H=PH,nR=p.rates?Math.min(4,p.services.length):0,l=!p.flip;
   const hs=HEADS[p.type]||HEADS.lawn;pLabel(ctx,p,W/2,100,t.accText,30,"center");
@@ -6114,15 +6090,6 @@ function L_tape(ctx,p,t){
   p.services.slice(0,p.rates?4:0).forEach((s,i)=>{const x=PM+(i%2)*(cw+20),y=cy+Math.floor(i/2)*92;ctx.fillStyle=t.panel;ctx.fillRect(x,y,cw,80);ctx.fillStyle=t.acc;ctx.fillRect(x,y,10,80);const pr=fmtPrice(s.p);fnt(ctx,900,52,FFD,true);const pw=ctx.measureText(pr).width;ctx.fillStyle=t.pPrice;ctx.fillText(pr,x+cw-pw-16,y+56);const ns=fitSize(ctx,s.n,cw-pw-70,24,13,700,FFB,false);fnt(ctx,700,ns,FFB,false);ctx.fillStyle=t.pInk;ctx.fillText(s.n,x+26,y+47);});
   if(p.pkg&&p.rates){rateRow(ctx,PM,cy+(nR>2?2:1)*92+28,W-2*PM,p.pkg.label,money(p.pkg.total),28,40,t.ink,t.price,t.line);}const qs=162,qy=Math.min(H-qs-60,cy+(nR>2?2:1)*92+24+((p.pkg&&p.rates)?36:0)),qx=l?PM:W-PM-qs;pQR(ctx,p,t,qx,qy,qs);const tx=l?PM+qs+36:PM,tw=W-2*PM-qs-36,tal=l?"left":"left";
   const e=pCaption(ctx,p,t,tx,qy+50,tw,"left",t.ink,50);pPhone(ctx,p,t.ink,tx,e+4,tw,"left");pFooter(ctx,p,t.mute,W/2,H-34,W-2*PM,"center");pBadge(ctx,p,t,l?W-170:170,584,l?-8:8);
-}
-function L_clean(ctx,p,t){
-  const W=PW,H=PH,l=!p.flip,ax=l?100:W-100,al=l?"left":"right",nR=rateRowsFor(p).length;
-  ctx.fillStyle=t.acc;ctx.fillRect(l?100:W-100-34,110,34,34);pLabel(ctx,p,l?100+54:W-100-54,138,t.ink,26,al);
-  const nf=pName(ctx,p,W-200,2,128,48,190);let y=pDrawName(ctx,nf,ax,196,al,t.ink,p)+12;
-  ctx.fillStyle=t.ink;ctx.fillRect(100,y,W-200,3);y+=22;y=pTag(ctx,p,ax,y,W-260,t.mute,30,al);
-  if(nR){y+=18;rateRowsFor(p).forEach((r,i)=>{const yy=y+i*60,pr=r.p;fnt(ctx,900,40,FFD,true);const pw=ctx.measureText(pr).width;const maxW=Math.max(12,W-200-pw-28);let size=28;fnt(ctx,600,size,FFB,false);while(size>13&&ctx.measureText(r.n).width>maxW){size-=1;fnt(ctx,600,size,FFB,false);}ctx.fillStyle=t.ink;ctx.textAlign="left";ctx.fillText(r.n,100,yy+30);fnt(ctx,900,40,FFD,true);ctx.fillStyle=t.price;ctx.textAlign="right";ctx.fillText(pr,W-100,yy+32);ctx.textAlign="left";ctx.fillStyle=t.line;ctx.fillRect(100,yy+46,W-200,2);});y+=nR*60;}
-  const qs=160,qy=H-116-qs,qx=l?W-100-qs:100;pFill(ctx,p,t,y,qy);pQR(ctx,p,t,qx,qy,qs);
-  const tx=l?100:100+qs+40,tw=W-200-qs-40;const e=pCaption(ctx,p,t,tx,qy+40,tw,"left",t.ink,40);pPhone(ctx,p,t.mute,tx,e+4,tw,"left");pFooter(ctx,p,t.mute,100,H-60,W-200,"left");pBadge(ctx,p,t,l?W-190:190,150,l?-8:8);
 }
 function L_polaroid(ctx,p,t){
   const W=PW,H=PH,tilt=p.flip?.025:-.025;
@@ -6226,43 +6193,7 @@ function L_chalkboard(ctx,p,t){
   pFooter(ctx,p,sub,W/2,H-64,W-160,"center");
   pBadge(ctx,p,t,p.flip?W-132:132,126,p.flip?9:-9);
 }
-function L_pennant(ctx,p,t){
-  const W=PW,H=PH,flagY=72,flagH=310,dir=p.flip?-1:1;
-  // Bold club pennant flag banner across the top
-  ctx.save();
-  ctx.beginPath();
-  if(dir>0){ctx.moveTo(PM,flagY);ctx.lineTo(W-PM,flagY+flagH/2);ctx.lineTo(PM,flagY+flagH);}
-  else{ctx.moveTo(W-PM,flagY);ctx.lineTo(PM,flagY+flagH/2);ctx.lineTo(W-PM,flagY+flagH);}
-  ctx.closePath();
-  ctx.fillStyle=t.inkSaver?"#111111":t.acc;ctx.fill();
-  ctx.lineWidth=8;ctx.strokeStyle=t.ink;ctx.stroke();
-  ctx.restore();
-  // Vertical pole stripe
-  ctx.fillStyle=t.ink;ctx.fillRect(dir>0?PM-12:W-PM,flagY-16,14,flagH+32);
-  const nf=pName(ctx,p,W-360,2,78,32,96);
-  pDrawName(ctx,nf,dir>0?PM+46:W-PM-46,flagY+flagH/2-nf.lines.length*nf.size*.48,dir>0?"left":"right",t.inkSaver?"#FFFFFF":t.onAcc,p);
-  let y=flagY+flagH+36;
-  pLabel(ctx,p,PM,y+16,t.accText,26,"left");y+=36;
-  if(p.tag)y=pTag(ctx,p,PM,y,W-2*PM,t.mute,28,"left")+20;
-  const rows=rateRowsFor(p),cw=(W-2*PM-20)/2;
-  rows.slice(0,6).forEach((r,i)=>{
-    const cx=PM+(i%2)*(cw+20),cy=y+Math.floor(i/2)*96;
-    ctx.fillStyle=t.panel;ctx.fillRect(cx,cy,cw,82);
-    ctx.fillStyle=t.inkSaver?"#111":t.acc;ctx.fillRect(cx,cy,cw,6);
-    fnt(ctx,900,44,FFD,true);const pw=ctx.measureText(r.p).width;
-    ctx.fillStyle=t.pPrice;ctx.textAlign="right";ctx.fillText(r.p,cx+cw-18,cy+56);
-    const ns=fitSize(ctx,r.n,cw-pw-54,24,13,700,FFB,false);fnt(ctx,700,ns,FFB,false);ctx.fillStyle=t.pInk;ctx.textAlign="left";ctx.fillText(r.n,cx+18,cy+50);
-  });
-  const qs=176,qy=H-qs-94;pFill(ctx,p,t,y+Math.ceil(Math.min(6,rows.length)/2)*96,qy);
-  const qx=dir>0?W-PM-qs:PM;
-  pQR(ctx,p,t,qx,qy,qs);
-  const tx=dir>0?PM:PM+qs+36,tw=W-2*PM-qs-36;
-  const e=pCaption(ctx,p,t,tx,qy+48,tw,"left",t.ink,44);
-  pPhone(ctx,p,t.mute,tx,e+6,tw,"left");
-  pFooter(ctx,p,t.mute,W/2,H-48,W-2*PM,"center");
-  pBadge(ctx,p,t,dir>0?W-140:140,flagY+54,dir>0?10:-10);
-}
-const LAYOUTS=[L_billboard,L_worksite,L_skyline,L_split,L_notice,L_scoreboard,L_sideline,L_blueprint,L_tape,L_clean,L_polaroid,L_ticket,L_chalkboard,L_pennant];
+const LAYOUTS=[L_billboard,L_worksite,L_skyline,L_split,null,L_scoreboard,L_sideline,null,L_tape,null,L_polaroid,L_ticket,L_chalkboard,null];
 function drawPoster(ctx,p){setPosterFont(p.font||"workwear");try{drawPoster2(ctx,p);}finally{setPosterFont("workwear");}}
 function drawPoster2(ctx,p){const t=pTheme(p);ctx.save();ctx.textBaseline="alphabetic";ctx.textAlign="left";ctx.fillStyle=t.bg;ctx.fillRect(0,0,PW,PH);if(t.grit)pGrit(ctx);pFlakes(ctx,p,t);LAYOUTS[p.layout](ctx,p,t);ctx.restore();}
 function renderPoster(scale){const cv=document.createElement("canvas");cv.width=Math.round(PW*scale);cv.height=Math.round(PH*scale);const ctx=cv.getContext("2d");ctx.scale(scale,scale);drawPoster(ctx,pcfg());if(typeof draftWatermarkNeeded==="function"&&draftWatermarkNeeded())drawDraftWatermark(ctx,PW,PH);return cv;}
@@ -6271,7 +6202,7 @@ function renderPoster(scale){const cv=document.createElement("canvas");cv.width=
 function stSnapshot(){return JSON.stringify(ensureStudio(false));}
 function stSet(patch,opt){opt=opt||{};const st=ensureStudio(false);if(!opt.noHist){stHist.push(JSON.stringify(st));if(stHist.length>40)stHist.shift();}Object.assign(st,patch);save();drawStudio();if(opt.panel!==false)renderPanel();$("#stUndo").disabled=!stHist.length;}
 function drawStudio(){const cv=$("#pCanvas");if(!cv)return;const ctx=cv.getContext("2d"),p=pcfg();if(p.font!=="workwear"&&!FONT_OK[p.font]){loadFont(p.font).then(()=>{if(stOpen){drawStudio();if(stTab===0)renderPanel();}});}drawPoster(ctx,p);const wm=typeof draftWatermarkNeeded==="function"&&draftWatermarkNeeded();if(wm)drawDraftWatermark(ctx,PW,PH);$("#pHint").textContent=!p.ok?p.why:(wm?"Draft preview includes a light watermark. Publish free for 14 days to remove it.":"");const pa=$("#pAskPublish");if(pa){pa.hidden=!wm;pa.onclick=()=>{if(typeof closeStudio==="function")closeStudio();setMode("build");go(7);};}["#pPdf","#pPng","#pPrint","#pShop"].forEach(id=>{$(id).disabled=!p.ok;});}
-function stSurprise(){const r=n=>Math.floor(Math.random()*n),keys=Object.keys(RIGS),hs=HEADS[pKind()]||HEADS.lawn,st=ensureStudio(false);stSet({layout:(st.layout+1+r(LAYOUT_NAMES.length-1))%LAYOUT_NAMES.length,rig:keys[r(keys.length)],bg:BG_OPTS[r(BG_OPTS.length)][0],nameStyle:NS_OPTS[r(NS_OPTS.length)][0],trim:["stripes","waves","dots","bar"][r(4)],sky:SKY_OPTS[r(SKY_OPTS.length)][0],head:r(hs.length),custom:"",badge:r(BADGES.length),flip:Math.random()>.5});}
+function stSurprise(){const r=n=>Math.floor(Math.random()*n),keys=Object.keys(RIGS),hs=HEADS[pKind()]||HEADS.lawn,st=ensureStudio(false);stSet({layout:LAYOUT_IDS[(LAYOUT_IDS.indexOf(st.layout)+1+r(LAYOUT_IDS.length-1))%LAYOUT_IDS.length],rig:keys[r(keys.length)],bg:BG_OPTS[r(BG_OPTS.length)][0],nameStyle:NS_OPTS[r(NS_OPTS.length)][0],trim:["stripes","waves","dots","bar"][r(4)],sky:SKY_OPTS[r(SKY_OPTS.length)][0],head:r(hs.length),custom:"",badge:r(BADGES.length),flip:Math.random()>.5});}
 function renderPanel(){
   const el=$("#stPanel");if(!el)return;el.innerHTML="";const st=ensureStudio(false);
   const tabs=$("#stTabs");tabs.innerHTML="";
@@ -6282,9 +6213,9 @@ function renderPanel(){
   const onoff=(label,key,extra)=>{const d=mf(label,chips([["on","On"],["off","Off"]],st[key]?"on":"off",v=>stSet({[key]:v==="on"})));if(extra)d.appendChild(note(extra));};
   if(stTab===0){
     const g=document.createElement("div");g.className="lay-grid";
-    LAYOUT_NAMES.forEach((nm,i)=>{const b=document.createElement("button");b.type="button";b.className="lay";b.setAttribute("aria-pressed",String(st.layout===i));b.setAttribute("aria-label","Layout "+(i+1)+": "+nm);
+    LAYOUT_IDS.forEach((i,k)=>{const nm=LAYOUT_NAMES[i],b=document.createElement("button");b.type="button";b.className="lay";b.setAttribute("aria-pressed",String(st.layout===i));b.setAttribute("aria-label","Layout "+(k+1)+": "+nm);
       const cv=document.createElement("canvas");cv.width=200;cv.height=Math.round(200*PH/PW);const c2=cv.getContext("2d");c2.scale(200/PW,200/PW);try{drawPoster(c2,pcfg({layout:i}));}catch(e){}
-      b.appendChild(cv);const s=document.createElement("b");s.textContent=(i+1)+". "+nm;b.appendChild(s);b.onclick=()=>stSet({layout:i});g.appendChild(b);});
+      b.appendChild(cv);const s=document.createElement("b");s.textContent=(k+1)+". "+nm;b.appendChild(s);b.onclick=()=>stSet({layout:i});g.appendChild(b);});
     const baseKind=S.type==="lawn"||S.type==="snow"||S.type==="both";
     const kindOpts=baseKind?[["lawn","Lawn"],["snow","Snow shoveling"],["both","Lawn and snow"]]:[[S.type,"My work ("+typeInfo(S.type).label+")"],["lawn","Lawn"],["snow","Snow shoveling"],["both","Lawn and snow"]];
     mf("This poster is about",chips(kindOpts,pKind(),v=>stSet({kind:(v===S.type&&!baseKind)?null:v,head:0,custom:"",name:"",tagText:""})));
