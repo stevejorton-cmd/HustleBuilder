@@ -16,7 +16,10 @@ export function withParentInquiry(html,slug) {
   const out=String(html||'');
   if(!/^[a-z0-9][a-z0-9-]{1,40}$/.test(String(slug||''))||out.includes('id="hb-parent-inquiry"'))return out;
   const block='<aside id="hb-parent-inquiry" style="font:15.5px/1.5 inherit;margin:0 0 20px;padding:18px 20px;background:var(--card,transparent);color:var(--bone,inherit);border:1px solid var(--line,currentColor);border-radius:18px;box-shadow:0 8px 22px -12px rgba(0,0,0,.22)"><b style="display:block;font-size:17px;margin-bottom:5px">A question before booking?</b><p style="margin:0 0 12px;color:var(--mute,inherit)">Ask the parent about the work, supplies, price, or timing. Asking a question does not book a job.</p><a href="/api/inquiry/'+escAttr(slug)+'" target="_top" style="display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--accent,currentColor);color:var(--bone,inherit);font-weight:700;text-decoration:none">Ask the parent</a></aside>';
-  if(/<section\b[^>]*id=["']book["']/i.test(out))return out.replace(/(<section\b[^>]*id=["']book["'][^>]*>)/i,tag=>tag+block);
+  // The question box sits after the form, never between the button and the form.
+  if(out.includes('<!--hb-ask-->'))return out.replace('<!--hb-ask-->',()=>block);
+  const book=out.search(/<section\b[^>]*id=["']book["']/i),end=book<0?-1:out.indexOf('</section>',book);
+  if(end>0)return out.slice(0,end)+block+out.slice(end);
   return /<\/body>/i.test(out)?out.replace(/<\/body>/i,()=>block+'</body>'):out+block;
 }
 
@@ -50,6 +53,29 @@ export function decoratePage(html, { title, description, image, url, indexable }
     }
   }
   return out;
+}
+
+// Reviews a parent chose to show. They are added as the page is served, so the
+// parent can show or hide one without publishing again, on any page.
+export function withShownReviews(html, reviews) {
+  const list = (Array.isArray(reviews) ? reviews : []).filter((r) => r && r.status === "shown" && r.name && r.text).slice(-12);
+  const out = String(html || "");
+  if (!list.length || out.includes("<!--hb-shown-reviews-->")) return out;
+  const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg>';
+  const cards = "<!--hb-shown-reviews-->" + list.map((r) => {
+    const stars = Math.max(1, Math.min(5, Math.round(Number(r.stars) || 5)));
+    return `<div class="rev"><div class="stars" role="img" aria-label="${stars} out of 5 stars">${star.repeat(stars)}</div><q>${escAttr(r.text)}</q><div class="rwho">${escAttr(r.name)}</div></div>`;
+  }).join("");
+  if (/<div class="revs">/.test(out)) return out.replace(/<div class="revs">/, (tag) => tag + cards);
+  const section = `<section id="reviews"><h2>What neighbors say</h2><div class="revs">${cards}</div></section>`;
+  for (const id of ["standard", "promise", "book"]) {
+    const at = out.search(new RegExp(`<section\\b[^>]*id=["']${id}["']`, "i"));
+    if (at < 0) continue;
+    // On older pages the form comes last, so reviews go just above it.
+    if (id !== "book" && out.search(/<section\b[^>]*id=["']book["']/i) > at) continue;
+    return out.slice(0, at) + section + out.slice(at);
+  }
+  return out.includes("</body>") ? out.replace("</body>", () => section + "</body>") : out + section;
 }
 
 function firstPricedService(html) {

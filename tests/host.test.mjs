@@ -587,7 +587,7 @@ test("something else takes its name from the note, and email plus phone both sta
   assert.equal(kept.html.includes("24025550108"), false);
   const src = await readFile(new URL("../host/lib/site-gen.mjs", import.meta.url), "utf8");
   assert.match(src, /id="otherHint"/);
-  assert.match(src, /For something else, write what you need/);
+  assert.match(src, /The first words become the job name/);
   assert.match(src, /otherOn\(\)&&!note/);
 });
 
@@ -1091,7 +1091,7 @@ test("the builder hides the phone unless the parent turns it on", async () => {
   assert.match(genSrc, /const publicPhone=false/);
   assert.equal(src.includes("mailto:${esc(c.email)}"), false);
   assert.equal(genSrc.includes("mailto:${esc(c.email)}"), false);
-  assert.match(genSrc, /href="#book">Open request form</);
+  assert.match(genSrc, /<!--hb-ask-->/);
   assert.doesNotMatch(src, /mailto:bookings@hustlebuilder\.org/);
   assert.equal(src.includes("app.netlify.com"), false);
   assert.equal(src.includes("Manage deployments"), false);

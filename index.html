@@ -492,6 +492,10 @@ body.parent-here [data-step="7"]>h2,body.parent-here [data-step="7"]>.lead,[data
 .acct-waiting-row b,.acct-waiting-row span{display:block}
 .acct-waiting-row span{color:var(--muted);font-size:15px}
 .acct-waiting-row .btn{flex:none;min-height:48px}
+.acct-waiting.is-quiet{border:1px solid var(--line)}
+.acct-review{padding:12px 0;border-top:1px solid var(--line)}
+.acct-review p{margin:0 0 10px}.acct-review b,.acct-review span{display:block}
+.acct-review .btn{min-height:46px;font-size:15.5px}
 #accountLead .link{font-size:inherit}
 body.account-view :is(#pubBox,#launchPitch,#extrasBox,#missing,#afterPublish,#parentChecklist,#backupBox){display:none!important}
 .acct .kid-actions .btn{flex:1 1 0;min-width:0;padding-inline:8px}
@@ -3294,6 +3298,9 @@ function previewStandIns(cfg){
       if(/^<(?:script|style)\b/.test(part))return part;
       part=part.replace(/\uF8F0[^\uF8F0]*\uF8F0/g,"").split(stood).join(week?"I’m free: "+esc(week)+" ":"");
       part=part.replace(/(<div class="mono" aria-hidden="true">)[^<]*/,(_,open)=>open+"\uF8F1");
+      // Which price is lowest is worked out here, so not even the order is sent.
+      const costs=[...new Set(services.map(x=>priceNum(x.p)).filter(n=>n>0))].sort((a,b)=>a-b);
+      part=part.replace(/<span>(?:From )?\$9\d{6}<\/span>/g,costs.length?"<span>"+(costs.length>1?"From ":"")+fmtPrice(costs[0])+"</span>":"");
       part=part.replace(/(<h1 style="font-size:min\()\d+px/,(_,open)=>open+heroFirstPx(real.biz)+"px");
       part=part.replace(/href="https:\/\/venmo\.com\/[^"]*"/g,href=>href.replace(/%EE%8[0-3]%[89AB][0-9A-F]/g,code=>encodeURIComponent(values[decodeURIComponent(code).charCodeAt(0)-0xE000]||"")));
       if(site)part=site.ours?part.split("https://hustlebuilder.org/stand-in").join(esc(site.url)):part.split("https://stand-in.invalid/x").join(esc(site.url)).split("https://stand-in.invalid").join(esc(site.origin));
@@ -7598,6 +7605,22 @@ function renderSignedOutAccount(hadHint, message){
   if(box)box.innerHTML="";
   if(msg)msg.textContent=typeof message==="string"?message:hadHint?"Sign in again with a new code.":"";
 }
+function reviewRow(site,r,msg){
+  const row=document.createElement("div");row.className="acct-review";
+  const text=document.createElement("p"),b=document.createElement("b"),q=document.createElement("span");
+  b.textContent=r.name+", "+r.stars+" of 5 stars"+(site.kid?" for "+site.kid:"");q.textContent="“"+r.text+"”";text.append(b,q);
+  const btns=document.createElement("div");btns.className="mbtns";
+  const act=(label,action,cls,done)=>{const x=document.createElement("button");x.type="button";x.className=cls;x.textContent=label;x.setAttribute("aria-label",label+": review from "+r.name);x.onclick=async()=>{
+    x.disabled=true;
+    try{const res=await pubApi("/api/account/review",{body:{slug:site.slug,id:r.id,action}});if(!res.ok){if(msg)msg.textContent=res.message||"Could not save that. Try again.";return;}await showAccount(done);}
+    catch(e){if(msg)msg.textContent="Could not save that. Check your connection and try again.";}
+    finally{x.disabled=false;}
+  };btns.appendChild(x);};
+  if(r.status==="shown")act("Hide from the page","hide","btn ghost","The review is off the page.");
+  else act("Show on the page","show","btn","The review is on the page.");
+  act("Delete","delete","btn outline","The review is deleted.");
+  row.append(text,btns);return row;
+}
 function requestWaiting(r){return r.status==="new"||r.status==="inquiry"||(!!r.cancelRequested&&r.status!=="done"&&r.status!=="cancelled");}
 async function showAccount(message){
   const loadId=++accountLoadId,epoch=privateViewEpoch;
@@ -7656,6 +7679,16 @@ async function showAccount(message){
       row.append(text,go);card.appendChild(row);
     });
     if(waiting.length>6){const more=document.createElement("p");more.className="small2";more.textContent="And "+(waiting.length-6)+" more in My jobs.";card.appendChild(more);}
+    box.appendChild(card);
+  }
+  /* A neighbor's review waits here. Nothing shows until the parent says so. */
+  const fresh=[];
+  if(Array.isArray(data.sites))data.sites.forEach(site=>(site.reviews||[]).forEach(r=>{if(r.status!=="shown")fresh.push({site,r});}));
+  if(fresh.length&&box){
+    const card=document.createElement("section");card.className="acct-waiting is-quiet";card.id="acctReviews";
+    const h=document.createElement("h3");h.textContent=fresh.length===1?"A neighbor left a review":fresh.length+" neighbors left reviews";card.appendChild(h);
+    const p=document.createElement("p");p.className="small2";p.textContent="Only you can see these. Show one if you know they hired your kid.";card.appendChild(p);
+    fresh.slice(0,6).forEach(({site,r})=>card.appendChild(reviewRow(site,r,msg)));
     box.appendChild(card);
   }
   if(otherOwnerNotice&&box){
@@ -7899,6 +7932,8 @@ async function showAccount(message){
     });
     card.appendChild(reqs);
     card.appendChild(more);
+    const shown=(site.reviews||[]).filter(r=>r.status==="shown");
+    if(shown.length){const rh=document.createElement("p");rh.className="acct-subhead";rh.textContent="Reviews on the page";more.appendChild(rh);shown.forEach(r=>more.appendChild(reviewRow(site,r,msg)));}
     const actions=document.createElement("div"); actions.className="mbtns acct-sec-actions";
     const pause=document.createElement("button"); pause.type="button"; pause.className="btn outline"; pause.textContent=site.status==="paused"?"Turn the page back on":"Pause the page";
     pause.onclick=async()=>{

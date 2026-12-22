@@ -203,7 +203,29 @@ function siteMain(){
   function gcalLink(title,loc,details){var st=pickedStart();if(!st)return "";var en=new Date(st.getTime()+36e5);function f(d){return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+"T"+pad2(d.getHours())+pad2(d.getMinutes())+"00";}return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&dates="+f(st)+"/"+f(en)+"&details="+encodeURIComponent(details||"")+"&location="+encodeURIComponent(loc||"");}
   function $(id){return document.getElementById(id);}
   function longDate(d){return FULL[d.getDay()]+", "+MONTHS[d.getMonth()]+" "+d.getDate();}
+  // The next open days as large buttons. The full calendar is one tap away.
+  function renderNext(){
+    var box=$("nextDays");if(!box)return;box.innerHTML="";
+    var shown=0;
+    for(var i=0;i<=120&&shown<6;i++){
+      var d=new Date(earliest.getFullYear(),earliest.getMonth(),earliest.getDate()+i);
+      if(d>latest)break;
+      if(!C.days[d.getDay()]||((C.inbox||(C.publish&&busy.length))&&slotsFor(d).length===0))continue;
+      var b=document.createElement("button"),sm=document.createElement("small");
+      b.type="button";b.className="nday";sm.textContent=FULL[d.getDay()].slice(0,3);b.appendChild(sm);
+      b.appendChild(document.createTextNode(MONTHS[d.getMonth()].slice(0,3)+" "+d.getDate()));
+      b.setAttribute("aria-label",longDate(d));b.setAttribute("aria-pressed",(picked&&d.getTime()===picked.getTime())?"true":"false");
+      (function(dd,at){b.onclick=function(){picked=dd;fieldErr("errDay","");render();showPicked();var again=$("nextDays").children[at];if(again)again.focus({preventScroll:true});};})(d,shown);
+      box.appendChild(b);shown++;
+    }
+    if(!shown){var more=$("moreDays");if(more)more.open=true;}
+  }
+  function fieldErr(id,msg,field){
+    var el=$(id);if(el){el.textContent=msg||"";el.hidden=!msg;}
+    if(field){if(msg){field.setAttribute("aria-invalid","true");if(id)field.setAttribute("aria-describedby",id);}else field.removeAttribute("aria-invalid");}
+  }
   function render(){
+    renderNext();
     $("calTitle").textContent=MONTHS[view.getMonth()]+" "+view.getFullYear();
     var g=$("cal"); g.innerHTML="";
     DOW.forEach(function(n){var s=document.createElement("span");s.className="dow";s.textContent=n;g.appendChild(s);});
@@ -219,7 +241,7 @@ function siteMain(){
       b.disabled=!open; if(isFull){b.className+=" full";}
       b.setAttribute("aria-pressed",(picked && d.getTime()===picked.getTime())?"true":"false");
       b.setAttribute("aria-label",longDate(d)+(isFull?" (full, join the waitlist)":""));
-      (function(dd){b.onclick=function(){picked=dd;render();showPicked();};})(d);
+      (function(dd){b.onclick=function(){picked=dd;fieldErr("errDay","");render();showPicked();};})(d);
       g.appendChild(b);
     }
     $("prev").disabled=(view.getFullYear()===today.getFullYear() && view.getMonth()===today.getMonth());
@@ -251,12 +273,12 @@ function siteMain(){
     box.innerHTML="";
     var b=document.createElement("b"); b.textContent="Your request: ";
     var sp=document.createElement("span"); sp.textContent=parts.join(" · ");
-    var sm=document.createElement("small"); sm.textContent=picked?"A parent confirms the final price and time before anything is booked.":"Pick a day above to finish your request.";
+    var sm=document.createElement("small"); sm.textContent=picked?"A parent confirms the final price and time.":"Pick a day to finish your request.";
     box.appendChild(b); box.appendChild(sp); box.appendChild(sm);
   }
   function showPicked(){
     var tw=$("timeWrap"),tm=$("tm");
-    if(!picked){$("picked").textContent=monthOpen?"Tap a day to pick it.":"No open days this month. Tap the next arrow.";tw.hidden=true;waiting=false;updateSummary();return;}
+    if(!picked){$("picked").textContent="";tw.hidden=true;waiting=false;updateSummary();return;}
     var sc=(C.sched&&C.sched[picked.getDay()])||null,txt="Selected: "+longDate(picked)+".";
     if(sc&&sc.from&&sc.to){
       txt+=" I’m free "+t12(sc.from)+" to "+t12(sc.to)+".";
@@ -274,6 +296,7 @@ function siteMain(){
   $("prev").onclick=function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);render();};
   $("next").onclick=function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);render();};
   var sel=$("svc"), extraSvcs=[];
+  var none=document.createElement("option");none.value="";none.textContent="";sel.appendChild(none);
   C.services.forEach(function(s){var o=document.createElement("option");o.value=s.n;o.textContent=s.n+(s.p?" ("+s.p+")":"");if(s.d)o.setAttribute("data-d",s.d);sel.appendChild(o);});
   function svcPriceNum(name){var n=0;(C.services||[]).forEach(function(s){if(s&&s.n===name){var pm=String(s.p||"").match(/\d+(?:\.\d{1,2})?/);if(pm)n=Number(pm[0])||0;}});return n;}
   function selectedServiceNames(){
@@ -295,30 +318,16 @@ function siteMain(){
     var total=selectedServicePriceNum();
     return total>0?"$"+(total%1===0?total:total.toFixed(2)):"";
   }
-  function renderSvcMulti(){
-    var wrap=$("svcMulti");if(!wrap)return;
-    wrap.innerHTML="";
-    var others=(C.services||[]).filter(function(s){return s&&s.n&&s.n!==(sel?sel.value:"");});
-    if(!others.length||(sel&&sel.value==="Something else")){wrap.hidden=true;return;}
-    wrap.hidden=false;
-    var lbl=document.createElement("p");lbl.className="svc-multi-lbl";lbl.textContent="Add more jobs (optional)";wrap.appendChild(lbl);
-    var grid=document.createElement("div");grid.className="svc-multi-grid";
-    others.forEach(function(s){
-      var on=extraSvcs.indexOf(s.n)>=0;
-      var lb=document.createElement("label");lb.className="svc-extra"+(on?" is-on":"");
-      var cb=document.createElement("input");cb.type="checkbox";cb.checked=on;
-      cb.addEventListener("change",function(){
-        if(cb.checked){if(extraSvcs.indexOf(s.n)<0)extraSvcs.push(s.n);}
-        else{extraSvcs=extraSvcs.filter(function(x){return x!==s.n;});}
-        lb.classList.toggle("is-on",cb.checked);
-        syncVenmoPay();syncRateHighlight();updateSummary();
-      });
-      var sp=document.createElement("span");sp.textContent=s.n+(s.p?" ("+s.p+")":"");
-      lb.appendChild(cb);lb.appendChild(sp);grid.appendChild(lb);
-    });
-    wrap.appendChild(grid);
+  // The ticked jobs drive the one hidden list that pricing and pay links read.
+  function jobBoxes(){return Array.prototype.slice.call(document.querySelectorAll('.rates input[name="job"]'));}
+  function syncJobs(changed){
+    var boxes=jobBoxes();
+    if(changed&&changed.checked)boxes.forEach(function(b){if(b!==changed&&(b.value==="Something else"||changed.value==="Something else"))b.checked=false;});
+    var on=boxes.filter(function(b){return b.checked;}).map(function(b){return b.value;});
+    extraSvcs=on.slice(1);sel.value=on[0]||"";
+    if(on.length)fieldErr("errJob","");
+    sel.dispatchEvent(new Event("change"));
   }
-  function syncSvcDesc(){var note=$("svcDesc");if(!note||!sel)return;var opt=sel.options[sel.selectedIndex];var d=opt?opt.getAttribute("data-d"):"";note.hidden=!d;note.textContent=d||"";}
   var other=document.createElement("option");other.value="Something else";other.textContent="Something else (tell me in the note)";sel.appendChild(other);
   function otherOn(){return sel.value==="Something else";}
   function syncOther(){
@@ -327,15 +336,16 @@ function siteMain(){
     if(hint)hint.hidden=!on;
     if(!note)return;
     note.placeholder=on?"What job do you need?":"";
+    fieldErr("errNote","",note);
     note.setAttribute("aria-required",on?"true":"false");
     var lab=note.parentNode;
     if(lab&&lab.nodeName==="LABEL"&&lab.firstChild&&lab.firstChild.nodeType===3){
       if(!lab.getAttribute("data-base"))lab.setAttribute("data-base",lab.firstChild.nodeValue||"");
-      lab.firstChild.nodeValue=on?"What do you need? The first words become the job name.":(lab.getAttribute("data-base")||lab.firstChild.nodeValue);
+      lab.firstChild.nodeValue=on?"What do you need?":(lab.getAttribute("data-base")||lab.firstChild.nodeValue);
     }
   }
-  sel.addEventListener("change",function(){extraSvcs=extraSvcs.filter(function(x){return x!==sel.value;});syncOther();renderSvcMulti();});
-  syncOther();renderSvcMulti();
+  sel.addEventListener("change",function(){syncOther();});
+  jobBoxes().forEach(function(b){b.addEventListener("change",function(){syncJobs(b);});});
   function calLine(nm,addr,svc){var l=gcalLink(svc+" for "+nm,addr,"Booked from the "+C.biz+" website. Not confirmed until "+C.first+"’s parent replies.");return l?"\nAdd to calendar: "+l:"";}
   function bookPlain(){
     var svcLabel=selectedServiceLabel(),price=selectedServicePriceText();
@@ -366,25 +376,35 @@ function siteMain(){
     var access=val("access");
     return " Pet: "+val("petKind")+(val("petCount")?" x"+val("petCount"):"")+(val("petNames")?". Names: "+val("petNames"):"")+(val("petSize")?". Dog size: "+val("petSize"):"")+(val("dayPart")?". Time of day: "+val("dayPart"):"")+"."+away+(access?" Access for the parent only: "+access+".":"");
   }
+  // Every problem is said beside the field that has it, and the first one is opened.
   function build(needContact){
-    var err=$("err"); err.textContent="";
+    var err=$("err"),bad=[]; err.textContent="";
     var nm=$("nm").value.trim(), addr=$("addr").value.trim(), note=$("note").value.trim(), ct=$("ct")?$("ct").value.trim():"";
-    if(!picked){err.textContent="Pick a day first.";return null;}
-    if(!nm){err.textContent="Add your first name so I know who’s asking.";return null;}
-    if(!addr){err.textContent="Add the address for the job.";return null;}
-    if(needContact&&!ct){err.textContent="Add a phone number or email so my parent can reach you.";return null;}
+    function need(id,msg,field){if(typeof fieldErr==="function")fieldErr(id,msg,field&&field.setAttribute?field:null);if(msg)bad.push([msg,field]);}
+    need("errJob",sel.value?"":"Pick at least one job.",document.querySelector?document.querySelector('.rates input'):null);
+    need("errDay",picked?"":"Pick a day.",document.querySelector?document.querySelector('.nday'):null);
+    need("errNm",nm?"":"Add your first name.",$("nm"));
+    if(needContact)need("errCt",ct?"":"Add a phone number or email, so a parent can reply.",$("ct"));
+    need("errAddr",addr?"":"Add the address for the job.",$("addr"));
     if(C.pet){
       var count=Number(val("petCount"));
-      if(!Number.isInteger(count)||count<1||count>20){err.textContent="Enter a whole number of pets from 1 to 20.";return null;}
+      need("errPet",Number.isInteger(count)&&count>=1&&count<=20?"":"Enter a whole number of pets from 1 to 20.",$("petCount"));
+      var away="";
       if($("freq").value==="While I'm away"){
         var from=val("awayFrom"),to=val("awayTo");
-        if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)){err.textContent="Add the first and last day you are away.";return null;}
-        if(to<from){err.textContent="The last day away must be on or after the first day.";return null;}
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to))away="Add the first and last day you are away.";
+        else if(to<from)away="The last day away must be on or after the first day.";
       }
+      need("errAway",away,$("awayTo"));
     }
-    if(otherOn()&&!note){err.textContent="Add a note that says what you need. The first words become the job name.";var box=$("note");if(box)box.focus();return null;}
+    need("errNote",otherOn()&&!note?"Say what you need. The first words become the job name.":"",$("note"));
+    if(bad.length){
+      err.textContent=bad.length===1?bad[0][0]:"Please fix the "+bad.length+" things marked above. First: "+bad[0][0];
+      var at=bad[0][1];if(at&&at.focus){at.focus({preventScroll:true});if(at.scrollIntoView)at.scrollIntoView({block:"center",behavior:"smooth"});}
+      return null;
+    }
     var m="Hi "+C.first+"! This is "+nm+". I’d like to book: "+sel.value+" on "+longDate(picked)+(($("timeWrap").hidden||!$("tm").value)?"":" at "+t12($("tm").value))+"."+petLine()+" "+($("sz")&&$("sz").value?"Size: "+$("sz").value+". ":"")+"How often: "+$("freq").value+". Address: "+addr+"."+(note?" Note: "+note:"")+(ct?" Reply to: "+ct+".":"")+" (Sent from the "+C.biz+" website)"+calLine(nm,addr,sel.value);
-    $("out").value=m; $("outWrap").hidden=false;
+    $("out").value=m;
     return m;
   }
   var t=$("sendText");
@@ -431,25 +451,30 @@ function siteMain(){
       var box=$("sentBox"); box.hidden=false;
       if(r&&r.ok){
         box.innerHTML="";
-        var msgP=document.createElement("p"); msgP.style.margin="0";
-        msgP.textContent="Request saved! "+C.first+"’s parent will be notified and will confirm with you. Nothing is booked until they reply.";
-        box.appendChild(msgP);
-        var actRow=document.createElement("div"); actRow.className="sent-acts";
+        var add=function(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;box.appendChild(e);return e;};
+        var who=C.first?C.first+"’s parent":"The parent";
+        add("h3","Request sent.");
+        add("p",svcLabel+(price?" ($"+price+")":"")+" · "+payload.when).style.margin="0";
+        var ol=add("ol");
+        [who+" has your request now.","They reply to you at "+ct+" to confirm the day, time, and price. Nothing is booked until then.","You pay after the job is done."].forEach(function(t){var li=document.createElement("li");li.textContent=t;ol.appendChild(li);});
+        if(r.manageUrl)add("p","No reply by the day before? Open your request and ask.").style.margin="0";
+        var actRow=add("div","","sent-acts");
         if(r.manageUrl){
-          var mg=document.createElement("a"); mg.className="btn"; mg.href=r.manageUrl; mg.target="_top"; mg.textContent="Open booking status & questions";
+          var mg=document.createElement("a"); mg.className="btn"; mg.href=r.manageUrl; mg.target="_top"; mg.textContent="See or change my request";
           actRow.appendChild(mg);
-          var cp=document.createElement("button"); cp.type="button"; cp.className="btn alt"; cp.setAttribute("data-label","Copy booking link"); cp.textContent="Copy booking link";
+          var cp=document.createElement("button"); cp.type="button"; cp.className="btn alt"; cp.setAttribute("data-label","Copy the link to my request"); cp.textContent="Copy the link to my request";
           cp.onclick=function(){copyPlain(r.manageUrl,cp);};
           actRow.appendChild(cp);
         }
-        var gcal=gcalLink(sel.value+" with "+C.biz,$("addr").value.trim(),"Requested via "+C.biz+". Not confirmed until "+C.first+"’s parent replies.");
+        var gcal=gcalLink(svcLabel+" with "+C.biz,$("addr").value.trim(),"Requested via "+C.biz+". Not confirmed until "+C.first+"’s parent replies.");
         if(gcal){
           var ga=document.createElement("a"); ga.className="btn alt"; ga.href=gcal; ga.target="_blank"; ga.rel="noopener"; ga.textContent="Add to Google Calendar";
           actRow.appendChild(ga);
         }
-        if(actRow.childNodes.length)box.appendChild(actRow);
-        var grow=document.createElement("a"); grow.href="https://hustlebuilder.org/?for=parents&ref="+encodeURIComponent((C.publish&&C.publish.slug)||""); grow.textContent="Make one for your kid, free for 14 days"; grow.style.display="block"; grow.style.marginTop="12px"; box.appendChild(grow);
-        showCopy(true); $("outWrap").hidden=true;
+        var grow=add("a","Make one for your kid, free for 14 days"); grow.href="https://hustlebuilder.org/?for=parents&ref="+encodeURIComponent((C.publish&&C.publish.slug)||""); grow.style.display="block"; grow.style.marginTop="18px";
+        $("askForm").classList.add("is-sent");
+        var bk=$("book");if(bk)bk.classList.add("is-sent");if(bk)bk.scrollIntoView({block:"start",behavior:"auto"});box.focus({preventScroll:true});
+        $("outWrap").hidden=true;
       }
       else if(r&&r.error==="fast"){box.textContent=r.message||"Wait a few seconds, then send it again.";}
       else if(r&&r.error==="limit"){box.textContent="Too many requests today. Try again tomorrow.";}
@@ -477,18 +502,11 @@ function siteMain(){
     var pickedList=selectedServiceNames();
     document.querySelectorAll(".rates li[data-svc]").forEach(function(li){li.classList.toggle("is-picked",pickedList.indexOf(li.getAttribute("data-svc"))>=0);});
   }
-  if(sel){sel.addEventListener("change",function(){syncSvcDesc();syncVenmoPay();syncRateHighlight();updateSummary();});syncSvcDesc();}
-  document.querySelectorAll(".rates li[data-svc]").forEach(function(li){
-    function pickRate(){
-      var svc=li.getAttribute("data-svc");
-      if(sel&&svc){sel.value=svc;sel.dispatchEvent(new Event("change"));}
-      var bk=$("book");if(bk){var top=bk.getBoundingClientRect().top+(window.pageYOffset||0);window.scrollTo({top:top,behavior:"smooth"});}
-    }
-    li.addEventListener("click",pickRate);
-    li.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pickRate();}});
-  });
+  if(sel){sel.addEventListener("change",function(){syncVenmoPay();syncRateHighlight();updateSummary();});}
   syncVenmoPay(); syncRateHighlight();
-  render(); showPicked();
+  // The first answer clears its own warning.
+  [["nm","errNm"],["ct","errCt"],["addr","errAddr"],["petCount","errPet"],["note","errNote"]].forEach(function(p){var el=$(p[0]);if(el)el.addEventListener("input",function(){$("err").textContent="";if(el.value.trim())fieldErr(p[1],"",el);});});
+  render(); showPicked(); syncJobs();
   if(C.inbox){jsonp({action:"busy"},function(r){if(r&&r.busy){busy=[];for(var i=0;i<r.busy.length;i++){var a=parseLocal(r.busy[i][0]),b=parseLocal(r.busy[i][1]);if(a&&b)busy.push([a,b]);}render();showPicked();}},8000);}
   else if(C.publish&&C.publish.book&&C.publish.slug){fetch(C.publish.book+"?busy="+encodeURIComponent(C.publish.slug)).then(function(r){return r.ok?r.json():null;}).then(function(r){if(r&&r.ok&&Array.isArray(r.busy)&&r.busy.length){busy=[];for(var i=0;i<r.busy.length;i++){var a=parseLocal(r.busy[i][0]),b=parseLocal(r.busy[i][1]);if(a&&b)busy.push([a,b]);}render();showPicked();}}).catch(function(){});}
   var sh=$("shareSite");
@@ -498,18 +516,29 @@ function siteMain(){
     function set(){ba.style.setProperty("--pos",r.value+"%");}
     r.addEventListener("input",set);set();
   });
+  var hostReview=!!(C.publish&&C.publish.book&&C.publish.slug);
   function rvBuild(){
     var err=$("rvErr"); err.textContent="";
     var nm=$("rvName").value.trim(), tx=$("rvText").value.trim(), st=$("rvStars").value;
     if(!nm){err.textContent="Add your first name.";return null;}
     if(!tx){err.textContent="Write a line or two about the job.";return null;}
     var m="Review for "+C.biz+": "+st+" out of 5 stars. \""+tx+"\" - "+nm+" (OK to share on your website with my first name)";
-    $("rvOut").value=m; $("rvOutWrap").hidden=false;
+    $("rvOut").value=m; if(!hostReview)$("rvOutWrap").hidden=false;
     return m;
   }
   var rt=$("sendRvText"), re=$("sendRvMail");
   if(rt){rt.onclick=function(){var m=rvBuild(); if(m){window.location.href="sms:"+C.phoneDigits+"?&body="+encodeURIComponent(m);}};}
-  if(re){re.onclick=function(){var m=rvBuild(); if(m)copyPlain(m,re);};}
+  if(re){re.onclick=function(){
+    var m=rvBuild(); if(!m)return;
+    if(!hostReview){copyPlain(m,re);return;}
+    var back=re.getAttribute("data-label"); re.disabled=true; re.textContent="Sending...";
+    var stop=function(text){re.disabled=false; re.textContent=back; $("rvErr").textContent=text;};
+    fetch(C.publish.book,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"review",slug:C.publish.slug,name:$("rvName").value.trim(),stars:Number($("rvStars").value),text:$("rvText").value.trim(),hp:($("rvHp")&&$("rvHp").value)||"",t:Date.now()-openedAt})}).then(function(r){return r.json();}).then(function(r){
+      if(!r||!r.ok){stop((r&&r.message)||"I couldn’t send that. Please try again in a minute.");return;}
+      var done=$("rvSent"); done.textContent="Thank you. "+(C.first?C.first+"’s parent":"The parent")+" will read it and decide if it goes on this page."; done.hidden=false;
+      re.hidden=true; ["rvName","rvStars","rvText"].forEach(function(id){$(id).disabled=true;});
+    }).catch(function(){stop("I couldn’t send that. Please try again in a minute.");});
+  };}
   var dock=$("dock"), heroCta=$("heroCta"), booking=$("book");
   function upd(){
     if(!dock||!heroCta||!booking)return;
@@ -1065,16 +1094,20 @@ function genSite(c){
   const cfg={first:c.first,biz:c.biz,venmo:c.venmo||"",phoneDigits:"",email:"",days:sched.map(x=>!!x.on),sched:sched.map(x=>({on:!!x.on,from:x.from,to:x.to})),inbox:(c.inboxUrl?{url:c.inboxUrl,key:c.inboxKey}:null),publicUrl:c.publicUrl||"",publish:(c.publish&&c.publish.slug&&c.publish.book)?{slug:String(c.publish.slug),book:String(c.publish.book)}:null,pet:c.type==="pet",theme:th,services:c.services.map(s=>{const row={n:s.n,p:fmtPrice(s.p)};if(s.d)row.d=s.d;return row;})};
   const cfgJson=JSON.stringify(cfg).replace(/</g,"\\u003c");
   const hasContact=!!(c.phoneDigits||c.email);
-  const rows=c.services.map(s=>`<li data-svc="${esc(s.n)}" role="button" tabindex="0"><span class="n">${esc(s.n)}${s.d?`<small class="jd">${esc(s.d)}</small>`:""}<small class="rtap">Tap to select</small></span><span class="p">${esc(fmtPrice(s.p))}</span></li>`).join("");
+  // The price list is the first question on the form, so each job is said once.
+  const rows=c.services.map(s=>`<li data-svc="${esc(s.n)}"><label><input type="checkbox" name="job" value="${esc(s.n)}"${c.services.length===1?" checked":""}><span class="n">${esc(s.n)}${s.d?`<small class="jd">${esc(s.d)}</small>`:""}</span><span class="p">${esc(fmtPrice(s.p))}</span></label></li>`).join("")+`<li class="else"><label><input type="checkbox" name="job" value="Something else"><span class="n">Something else</span></label></li>`;
+  const kid=esc(c.first||"The kid"),kidParent=c.first?esc(c.first)+"’s parent":"A parent";
+  const lowest=(c.services||[]).map(s=>priceNum(s&&s.p)).filter(p=>p>0).sort((a,b)=>a-b)[0]||0;
+  const manyPrices=new Set((c.services||[]).map(s=>priceNum(s&&s.p)).filter(p=>p>0)).size>1;
   const dayNames=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const workDays=dayNames.filter((d,i)=>c.days[i]).join(", ");
   const schedText=schedSummary(sched);
   const nTrig=c.snowTrigger==="any"?0:parseInt(c.snowTrigger,10)||2;
-  const snowPlan=(c.type==="snow"||c.type==="both")?`<p class="small"><b>Snow plan:</b> ${nTrig?"I shovel when there is "+nTrig+" inch"+(nTrig>1?"es":"")+" or more of snow.":"I shovel after any snow."} I clear the driveway, the sidewalk, and the steps. A typical visit is about 45 minutes. Please move cars first, and tell me about anything that could get buried, like lights or edging.</p>`:"";
+  const snowPlan=(c.type==="snow"||c.type==="both")?`<p class="small"><b>Snow plan:</b> ${nTrig?"I shovel when there is "+nTrig+" inch"+(nTrig>1?"es":"")+" or more of snow.":"I shovel after any snow."} Please move cars first, and tell me about anything that could get buried, like lights or edging.</p>`:"";
   const howHTML=`<section id="how">
   <h2>How it works</h2>
   <ol class="how">
-    <li><b>1</b><div><strong>Pick a day.</strong><p>Choose a working day and a preferred start time below.</p></div></li>
+    <li><b>1</b><div><strong>You pick a job and a day.</strong><p>It takes about a minute. No account, and no payment.</p></div></li>
     <li><b>2</b><div><strong>A parent confirms.</strong><p>Your request goes to my parent first, so we can check the day, the time, and the price.</p></div></li>
     <li><b>3</b><div><strong>I show up and get it done.</strong><p>${c.venmo?"You pay after the job is done. A parent arranges cash or an eligible Venmo payment.":"You pay after the job is done. My parent will confirm how to pay."}</p></div></li>
   </ol>
@@ -1090,10 +1123,13 @@ function genSite(c){
   const offersPrep=c.type==="prep"||(c.services||[]).some(s=>/yard cleanup|trim (?:hedges, hand clippers|small hedges)|clear dead plants/i.test(s.n||""));
   const prepTitle=(typeof snowSeasonNow==="function"&&snowSeasonNow())?"Yard cleanup and winter prep":"Yard cleanup";
   const prepSafe=offersPrep?`<section id="prepsafe"><h2>${prepTitle}</h2><p class="promise">Leaf cleanup, weeding, and seasonal yard work. My parent confirms the tasks before we start.</p></section>`:"";
-  const petFields=c.type==="pet"?`<label>What kind of pet?<select id="petKind"><option>Dog</option><option>Cat</option><option>Other</option></select></label><label>How many pets?<input id="petCount" inputmode="numeric" value="1" autocomplete="off"></label><label>Pet name or names<input id="petNames" autocomplete="off"></label><label>Dog size, if it is a dog<select id="petSize"><option value="">Not a dog</option><option>Small</option><option>Medium</option><option>Large</option></select></label><label>Preferred time of day<select id="dayPart"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label><div id="awayWrap" hidden><label>First day you are away<input id="awayFrom" type="date"></label><label>Last day you are away<input id="awayTo" type="date"></label></div>`:"";
+  const petFields=c.type==="pet"?`<div class="two"><label>What kind of pet?<select id="petKind"><option>Dog</option><option>Cat</option><option>Other</option></select></label><label>How many?<input id="petCount" inputmode="numeric" value="1" autocomplete="off"></label></div>`:"";
+  const petMore=c.type==="pet"?`<label>Pet name or names<input id="petNames" autocomplete="off"></label><label>Dog size, if it is a dog<select id="petSize"><option value="">Not a dog</option><option>Small</option><option>Medium</option><option>Large</option></select></label><label>Best time of day<select id="dayPart"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>`:"";
+  const awayFields=c.type==="pet"?`<div id="awayWrap" hidden><label>First day you are away<input id="awayFrom" type="date"></label><label>Last day you are away<input id="awayTo" type="date"></label></div>`:"";
   const sizeField=["pet","tutor","help","sit","other"].includes(c.type)?"":`<label>How big is the ${esc(typeInfo(c.type).target)}?<select id="sz"><option value="">Not sure</option><option>Small</option><option>Medium</option><option>Large</option></select></label>`;
   const jobNote=({lawn:"Gate access, pets, or areas to avoid",snow:"Where to put the snow or any buried obstacles",both:"Gate access, pets, or where to put snow",prep:"Gate access, cleanup tasks, or where to put yard waste",wash:"Vehicle size, water access, or anything to avoid",help:"Tasks, how long you need help, or anything the parent should know",tutor:"Reading level, school subject, or what to practice",sit:"Bedtime, snacks, or anything the parent should know",odd:"The tasks, time needed, or access instructions",other:"Describe the job and what you would like done"})[c.type]||"Anything else about this job";
-  const noteField=(c.type==="pet"?`<label>Leash habits, allergies, or anything else<textarea id="note"></textarea></label><p class="small">Medicine stays with a parent. A kid does not give medicine.</p><label>How do we get in? Gate, key, or lockbox. This goes only to the parent.<textarea id="access"></textarea></label>`:`<label>${esc(jobNote)}<textarea id="note"></textarea></label>`)+`<p class="small" id="otherHint" hidden>For something else, write what you need. The first words become the job name, like Dog walking.</p>`;
+  const noteField=`<label>Anything else to know? (optional)<small class="eg">${c.type==="pet"?"Leash habits, allergies, or anything else":esc(jobNote)}</small><textarea id="note"></textarea></label><p class="small" id="otherHint" hidden>The first words become the job name, like Dog walking.</p>`;
+  const accessField=c.type==="pet"?`<label>How do we get in? Gate, key, or lockbox. This goes only to the parent.<textarea id="access"></textarea></label><p class="small">Medicine stays with a parent. A kid does not give medicine.</p>`:"";
   const freqOpts=freqList.map(f=>`<option>${esc(f)}</option>`).join("");
   const inboxOn=!!c.inboxUrl;
   const hostOn=!!(c.publish&&c.publish.slug&&c.publish.book);
@@ -1101,8 +1137,9 @@ function genSite(c){
   const canEmail=hostOn||inboxOn;
   const contactHTML=`<section id="contact">
   <h2>Contact my parent</h2>
-  <p class="small">${esc(c.parentName||"My parent")} helps run this business. Add questions about the job in your request note. A parent replies before confirming.</p>
-  <div class="btns">${canEmail?`<a class="btn alt" href="#book">Open request form</a>`:""}<button type="button" class="btn alt" id="shareSite">Share this page</button></div>
+  <p>${esc(c.parentName||"My parent")} helps run this business and answers every request.</p>
+  <!--hb-ask-->
+  <div class="btns"><button type="button" class="btn alt" id="shareSite">Share this page</button></div>
 </section>`;
   const seasonHTML=(c.seasonOn&&c.seasonPrice)?`<div class="season"><div><strong>Snow service package</strong><p>I clear your driveway every time it snows this winter. My parent confirms which visits and tasks the package includes.</p></div><span class="p">${esc(fmtPrice(c.seasonPrice))}</span></div>`:"";
   const pay=c.venmo?`<a class="venmo" id="venmoPay" href="https://venmo.com/${encodeURIComponent(c.venmo)}?txn=pay&amp;note=${encodeURIComponent((c.first?c.first+": ":"")+c.biz)}" target="_blank" rel="noopener">Pay with Venmo</a><p class="small">Pay @${esc(c.venmo)} after the job. Neighbors see this Venmo name. Confirm it in the Venmo app.</p>`:`<p>My parent will confirm how to pay after the job.</p>`;
@@ -1117,7 +1154,7 @@ function genSite(c){
   const star=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg>`;
   const proofHTML=(c.proof&&c.proof.length)?`<section id="work"><h2>The work</h2><div class="work">${c.proof.map(p=>`<figure class="fig"><div class="ba"><img src="${esc(p.a)}" alt="After"><div class="bef"><img src="${esc(p.b)}" alt="Before"></div><span class="tg l">Before</span><span class="tg r">After</span><i class="ln"></i><i class="kn">${arrows}</i><input type="range" min="0" max="100" value="50" aria-label="Slide to compare before and after"></div>${p.cap?`<figcaption class="capt">${esc(p.cap)}</figcaption>`:""}</figure>`).join("")}</div></section>`:"";
   const revHTML=(c.reviews&&c.reviews.length)?`<section id="reviews"><h2>What neighbors say</h2><div class="revs">${c.reviews.map(r=>`<div class="rev"><div class="stars" role="img" aria-label="${r.r||5} out of 5 stars">${star.repeat(r.r||5)}</div><q>${esc(r.q)}</q><div class="rwho">${esc(r.n)}</div></div>`).join("")}</div></section>`:"";
-  const revForm=canEmail?`<section id="review"><h2>Been a customer?</h2><p>Write a review, then copy it to share with my parent using the contact details you arranged for the job. This form does not send or publish it.</p><div class="panel"><label>Your first name<input id="rvName" autocomplete="given-name"></label><label>How did I do?<select id="rvStars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option></select></label><label>Your review<textarea id="rvText"></textarea></label><div class="btns"><button type="button" class="btn" id="sendRvMail" data-label="Copy my review">Copy my review</button></div><p class="err" id="rvErr" role="alert"></p><div id="rvOutWrap" hidden><label>Your review to share with ${esc(c.parentName||"my parent")}<textarea id="rvOut" readonly></textarea></label></div></div></section>`:"";
+  const revForm=canEmail?`<section id="review"><h2>Been a customer?</h2><p>${hostOn?`Tell us how it went. ${kidParent} reads it first and decides if it goes on this page.`:"Write a review, then copy it to share with my parent using the contact details you arranged for the job. This form does not send or publish it."}</p><div class="panel"><label>Your first name<input id="rvName" autocomplete="given-name"></label><label>How did I do?<select id="rvStars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option></select></label><label>Your review<textarea id="rvText"></textarea></label><div class="btns"><button type="button" class="btn alt" id="sendRvMail" data-label="${hostOn?"Send my review":"Copy my review"}">${hostOn?"Send my review":"Copy my review"}</button></div><div class="hp" aria-hidden="true"><label>Company<input id="rvHp" tabindex="-1" autocomplete="off"></label></div><p class="err" id="rvErr" role="alert"></p><p id="rvSent" class="sent" role="status" hidden></p><div id="rvOutWrap" hidden><label>Your review to share with ${esc(c.parentName||"my parent")}<textarea id="rvOut" readonly></textarea></label></div></div></section>`:"";
   return `<!DOCTYPE html>
 <html lang="en"${th?` data-theme="${th}"`:""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(c.biz)}${c.town?" - "+esc(c.town):""}</title>
@@ -1288,6 +1325,59 @@ ${c.type==="pet"?`.hero.pethead{display:grid;grid-template-columns:minmax(0,1fr)
 .petrow figcaption{font-size:13px;font-weight:700;margin-top:4px}
 .pthero-set{display:grid;grid-template-columns:repeat(var(--pet-n,2),minmax(0,1fr));gap:8px;padding:8px;background:#16352c;overflow:hidden}
 .pthero-set img{width:100%;height:100%;object-fit:cover;border-radius:12px;position:relative;inset:auto;aspect-ratio:auto}`:""}
+/* Made for a neighbor who scanned a flyer: big type, clear edges, large targets. */
+body{font-size:18px}
+[hidden]{display:none!important}
+#book{padding-top:26px;padding-bottom:26px}
+#book h2{margin-bottom:8px}
+#book .lead{margin:0 0 20px;font-size:18px;line-height:1.5;max-width:60ch}
+#book .panel{max-width:720px;padding:24px 20px}
+#book fieldset{min-width:0;margin:0 0 30px;padding:0;border:0}
+#book legend{display:flex;align-items:center;gap:12px;padding:0;margin:0 0 14px;font-family:var(--display);font-weight:800;font-size:24px;line-height:1.15}
+#book legend b{flex:none;width:36px;height:36px;border-radius:999px;background:var(--bone);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:18px}
+#book .rates{display:block;border-top:1px solid var(--line)}
+#book .rates li{display:block;margin:0;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;transform:none}
+#book .rates label{display:flex;align-items:center;gap:14px;min-height:60px;margin:0;padding:10px 4px;cursor:pointer;font-size:18px}
+#book .rates input{flex:none;width:28px;height:28px;min-height:0;margin:0;padding:0;accent-color:var(--accent)}
+#book .rates .n{flex:1;min-width:0;font-size:18px;font-weight:600;line-height:1.3}
+#book .rates .p{font-size:22px}
+#book .rates .jd{font-size:16px;color:var(--mute)}
+#book .rates li.is-picked{box-shadow:none;background:color-mix(in srgb,var(--accent) 9%,transparent)}
+#book .rates li.is-picked .n{font-weight:800}
+.nextdays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.nday{min-height:68px;padding:8px 4px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg2);color:var(--bone);font:inherit;font-weight:700;font-size:18px;line-height:1.25;cursor:pointer}
+.nday small{display:block;font-size:16px;font-weight:600;color:var(--mute)}
+.nday[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.nday[aria-pressed="true"] small{color:inherit}
+#book details>summary{min-height:48px;display:flex;align-items:center;font-size:17px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer;list-style:none}
+#book details>summary::-webkit-details-marker{display:none}
+#book details[open]>summary{margin-bottom:8px}
+#book .day{font-size:17px}
+#book .picked{margin:12px 0 16px;font-size:18px}
+#book .panel label{font-size:18px}
+#book .panel input,#book .panel select,#book .panel textarea{font-size:18px;min-height:54px}
+#book .small{margin:0 0 14px;font-size:16px}
+#book #ctHelp{margin-top:-8px}
+.eg{display:block;margin-top:2px;font-size:16px;font-weight:500;color:var(--mute)}
+#book.is-sent>h2,#book.is-sent>.lead{display:none}
+.sent>a{display:block;padding:12px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+.ferr{margin:-6px 0 16px;font-size:17px;font-weight:700;color:#FF948A}
+#book fieldset>.ferr{margin-top:8px}
+#book label+.ferr{margin-top:-8px}
+[aria-invalid="true"]{border-color:#FF948A!important}
+#book .send .btn{width:100%;min-height:60px;font-size:20px}
+#book .bsum{font-size:17px}#book .bsum small{font-size:16px}
+#askForm.is-sent>fieldset,#askForm.is-sent>.bsum,#askForm.is-sent>.send,#askForm.is-sent>.err{display:none}
+#askForm.is-sent .sent{margin:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;font-size:18px}
+.sent h3{margin:0 0 6px;font-size:28px}
+.sent ol{margin:16px 0;padding:0 0 0 24px}.sent li{margin:0 0 10px;padding-left:4px}
+.sent .sent-acts .btn{min-height:54px;font-size:17px;width:100%}
+.meta{font-size:16.5px}.meta span{padding:8px 14px}
+.std p,.how p{font-size:17px}.small{font-size:16px}
+${["clean","paper","friendly","neighbor","retro"].includes(th)||(!th&&day)?`.ferr{color:#B3261E}[aria-invalid="true"]{border-color:#B3261E!important}`:""}
+@media(max-width:759px){.hero img.scene,.hero.pethead .scene{aspect-ratio:2/1}.hero-in{padding-bottom:18px}.hero .tag{margin:10px 0 16px}.hero .meta,.petbar .meta{margin-top:16px}}
+@media(min-width:760px){.nextdays{grid-template-columns:repeat(6,minmax(0,1fr))}.sent .sent-acts .btn{width:auto}}
 ${(th==="neighbor"||(th==="hustle"&&c.type==="pet"))?`
 @media(min-width:1000px){
 .hero,.hero.pethead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:36px;max-width:1280px;margin:0 auto;padding:40px 28px;min-height:520px}
@@ -1320,11 +1410,71 @@ section{padding-left:16px;padding-right:16px}section h2{font-size:36px}
     <h1 style="font-size:min(${heroFitPx(c.biz,346)}px,11vw)">${esc(c.biz)}</h1>
     <p class="tag">${esc(c.tagline)}</p>
     ${c.type==="pet"?`<div class="cta"><a class="btn" id="heroCta" href="#book">Request a job</a></div>`:`<div class="cta"><a class="btn" id="heroCta" href="#book">Request a job</a></div>`}
-    <p class="meta">${c.town?`<span>${pin}Serving ${esc(c.town)}</span>`:""}${(()=>{const first=(c.services||[]).find(s=>priceNum(s&&s.p)>0);const p=first?priceNum(first.p):0;return p?`<span>From $${p}</span>`:"";})()}<span>${shield}Parent-backed. Every job confirmed.</span></p>
+    <p class="meta">${c.town?`<span>${pin}Serving ${esc(c.town)}</span>`:""}${lowest?`<span>${manyPrices?"From ":""}$${lowest}</span>`:""}<span>${shield}A parent confirms every job</span></p>
   </div>
 </header>
-${c.type==="pet"?`<div class="petbar"><a class="btn" id="heroCtaMobile" href="#book">Request a job</a><p class="meta">${c.town?`<span>${pin}Serving ${esc(c.town)}</span>`:""}${(()=>{const first=(c.services||[]).find(s=>priceNum(s&&s.p)>0);const p=first?priceNum(first.p):0;return p?`<span>From $${p}</span>`:"";})()}<span>${shield}Parent-backed. Every job confirmed.</span></p></div>`:""}
+${c.type==="pet"?`<div class="petbar"><a class="btn" id="heroCtaMobile" href="#book">Request a job</a><p class="meta">${c.town?`<span>${pin}Serving ${esc(c.town)}</span>`:""}${lowest?`<span>${manyPrices?"From ":""}$${lowest}</span>`:""}<span>${shield}A parent confirms every job</span></p></div>`:""}
 <div class="hazard"></div>
+
+<main>
+<section id="book">
+  <h2>Request a job</h2>
+  <p class="lead">This goes to ${kidParent} first. Nothing is booked until they say yes, and you pay after the job is done.</p>
+  <form class="panel" id="askForm" novalidate onsubmit="return false">
+    <fieldset id="askJob"><legend><b>1</b>What do you need?</legend>
+      <ul class="rates">${rows}</ul>
+      <select id="svc" hidden aria-hidden="true" tabindex="-1"></select><span id="svcMulti" hidden></span>
+      <p class="ferr" id="errJob" hidden></p>
+    </fieldset>
+    <fieldset id="askDay"><legend><b>2</b>Which day?</legend>
+      <p class="small">${schedText?"I’m free: "+esc(schedText)+" ":(workDays?"I work "+esc(workDays)+". ":"")}${c.hours?esc(c.hours):""}</p>
+      <div class="nextdays" id="nextDays" role="group" aria-label="Next open days"></div>
+      <details id="moreDays"><summary>Pick another day</summary>
+        <div class="cal-head"><button type="button" id="prev" aria-label="Previous month">&lsaquo;</button><strong id="calTitle"></strong><button type="button" id="next" aria-label="Next month">&rsaquo;</button></div>
+        <div id="cal"></div>
+      </details>
+      <p class="picked" id="picked" aria-live="polite"></p>
+      <div id="timeWrap" hidden><label>What time should I start?<select id="tm"></select></label></div>
+      <p class="ferr" id="errDay" hidden></p>
+    </fieldset>
+    <fieldset id="askYou"><legend><b>3</b>How do we reach you?</legend>
+      <label>Your first name<input id="nm" autocomplete="given-name"></label><p class="ferr" id="errNm" hidden></p>
+      ${(inboxOn||hostOn)?`<label>Phone or email<input id="ct" autocomplete="email" aria-describedby="ctHelp"></label><p class="ferr" id="errCt" hidden></p><p class="small" id="ctHelp">Only the parent uses this, to reply to you.</p>`:""}
+      <label>Address for the job<input id="addr" autocomplete="street-address"></label><p class="ferr" id="errAddr" hidden></p>
+      ${petFields}<p class="ferr" id="errPet" hidden></p>
+      ${c.type==="pet"?`<label>How often?<select id="freq">${freqOpts}</select></label>${awayFields}<p class="ferr" id="errAway" hidden></p>`:""}
+      ${noteField}<p class="ferr" id="errNote" hidden></p>
+      <details id="moreAsk"><summary>Add more details (optional)</summary>
+      ${c.type==="pet"?petMore:sizeField+`<label>How often?<select id="freq">${freqOpts}</select></label>`}
+      ${accessField}
+      </details>
+      <div class="hp" aria-hidden="true"><label>Company<input id="hp" name="company" tabindex="-1" autocomplete="off"></label></div>
+      ${inboxOn?`<label>A photo of the ${target}, if you want (optional)<input type="file" id="ph" accept="image/*"></label><p class="small" id="phNote" style="margin:-6px 0 12px">Photos of your yard or driveway only, please. No people. It goes to my parent only.</p><img id="phPrev" alt="Your photo" hidden style="max-width:100%;max-height:180px;border-radius:8px;margin:0 0 12px">`:""}
+    </fieldset>
+      <div id="bookSummary" class="bsum" hidden aria-live="polite"></div>
+      ${(inboxOn||hostOn)?`<div class="btns send">${hostOn?`<button type="button" class="btn" id="sendHost">Send my request</button>`:`<button type="button" class="btn" id="sendInbox">Send my request</button>`}</div>`:`<p class="small">This is a draft preview. A parent publishes the website at Go live to enable booking requests.</p>${c.publicUrl?`<p><a class="btn" href="${esc(c.publicUrl)}" target="_blank" rel="noopener">Request on my live website</a></p>`:""}`}
+      <p class="err" id="err" role="alert"></p>
+      <div id="sentBox" class="sent" hidden role="status" tabindex="-1"></div>
+      <button type="button" id="copyBook" hidden>Copy job</button>
+      <div id="outWrap" hidden><label>Copy these job details to share with ${esc(c.parentName||"my parent")}<textarea id="out" readonly></textarea></label></div>
+  </form>
+</section>
+
+<section id="rates">
+  <h2>About the price</h2>
+  <p>${esc(({pet:"Prices are per walk or visit, for the time listed. A parent confirms the number of pets and care needed.",tutor:"Prices are per session. A parent confirms the session length and subject before we start.",help:"Prices are per listed task or session. A parent stays home and confirms the time and tasks.",sit:"Prices are per listed visit. A parent stays home and confirms the time.",wash:"Prices are per vehicle. A parent confirms its size, condition, and what cleaning is included.",snow:"Prices are per clearing unless a season plan is listed. Depth, ice, and driveway size can change the quote.",both:"Prices are per listed job. Yard size, snow depth, and extra tasks can change the quote."})[c.type]||"Prices are per listed job. Yard size, condition, and cleanup time can change the quote.")} A parent confirms the final price before work starts.</p>
+  ${snowPlan}
+  ${seasonHTML}
+</section>
+
+${howHTML}
+
+${proofHTML}
+
+${revHTML}
+
+${petSafe}
+${prepSafe}
 
 <section id="standard">
   <h2>The standard</h2>
@@ -1335,60 +1485,7 @@ ${c.type==="pet"?`<div class="petbar"><a class="btn" id="heroCtaMobile" href="#b
   </div>
 </section>
 
-<section id="rates">
-  <h2>Rates</h2>
-  <ul class="rates">${rows}</ul>
-  <p class="small">${esc(({pet:"Prices are per walk or visit, for the time listed. A parent confirms the number of pets and care needed.",tutor:"Prices are per session. A parent confirms the session length and subject before we start.",help:"Prices are per listed task or session. A parent stays home and confirms the time and tasks.",sit:"Prices are per listed visit. A parent stays home and confirms the time.",wash:"Prices are per vehicle. A parent confirms its size, condition, and what cleaning is included.",snow:"Prices are per clearing unless a season plan is listed. Depth, ice, and driveway size can change the quote.",both:"Prices are per listed job. Yard size, snow depth, and extra tasks can change the quote."})[c.type]||"Prices are per listed job. Yard size, condition, and cleanup time can change the quote.")} A parent confirms the final price before work starts.</p>
-  ${snowPlan}
-  ${seasonHTML}
-</section>
-
-${petSafe}
-${prepSafe}
-${howHTML}
-
-${proofHTML}
-
-${revHTML}
-
 ${promiseHTML}
-
-<section id="book">
-  <h2>Request a job</h2>
-  <p class="small" style="margin:0 0 14px"><b>1.</b> Pick a day &nbsp;→&nbsp; <b>2.</b> Parent confirms by text or email &nbsp;→&nbsp; <b>3.</b> Pay after the job is done.</p>
-  <div class="panel">
-    <div class="q"><b>1</b><span>Pick a day</span></div>
-    <p class="small" style="margin:0 0 14px">${schedText?"I’m free: "+esc(schedText)+" ":(workDays?"I work "+esc(workDays)+". ":"")}${c.hours?esc(c.hours):""}</p>
-    <div class="cal-head"><button type="button" id="prev" aria-label="Previous month">&lsaquo;</button><strong id="calTitle"></strong><button type="button" id="next" aria-label="Next month">&rsaquo;</button></div>
-    <div id="cal"></div>
-    <p class="picked" id="picked" aria-live="polite"></p>
-    <div id="timeWrap" hidden><label>Preferred start time<select id="tm"></select></label></div>
-    <form onsubmit="return false">
-      <div class="q"><b>2</b><span>Tell me the job</span></div>
-      <label>What do you need?<select id="svc"></select></label>
-      <div id="svcMulti" class="svc-multi" hidden></div>
-      <p class="small" id="svcDesc" hidden></p>
-      ${petFields}
-      ${sizeField}
-      <label>How often?<select id="freq">${freqOpts}</select></label>
-      <label>Your first name<input id="nm" autocomplete="given-name"></label>
-      ${(inboxOn||hostOn)?`<label>Your phone or email, so my parent can confirm<input id="ct" autocomplete="email"></label><p class="small" style="margin:-10px 0 14px">Email unlocks instant confirmation, calendar invites, and a private status link. Phone works too.</p>`:""}
-      <label>Address for the job<input id="addr" autocomplete="street-address"></label>
-      ${noteField}
-      <div class="hp" aria-hidden="true"><label>Company<input id="hp" name="company" tabindex="-1" autocomplete="off"></label></div>
-      ${inboxOn?`<label>A photo of the ${target}, if you want (optional)<input type="file" id="ph" accept="image/*"></label><p class="small" id="phNote" style="margin:-6px 0 12px">Photos of your yard or driveway only, please. No people. It goes to my parent only.</p><img id="phPrev" alt="Your photo" hidden style="max-width:100%;max-height:180px;border-radius:8px;margin:0 0 12px">`:""}
-      <div class="q"><b>3</b><span>Send it</span></div>
-      <div id="bookSummary" class="bsum" hidden aria-live="polite"></div>
-      <p class="small" style="margin:6px 0 12px">No payment today — you pay only after the job is done.</p>
-      ${(inboxOn||hostOn)?`<div class="btns">${hostOn?`<button type="button" class="btn" id="sendHost">Send my request</button>`:`<button type="button" class="btn" id="sendInbox">Send my request</button>`}</div>`:`<p class="small">This is a draft preview. A parent publishes the website at Go live to enable booking requests.</p>${c.publicUrl?`<p><a class="btn" href="${esc(c.publicUrl)}" target="_blank" rel="noopener">Request on my live website</a></p>`:""}`}
-      <p class="err" id="err" role="alert"></p>
-      <div id="sentBox" class="sent" hidden role="status"></div>
-      <button type="button" id="copyBook" hidden>Copy job</button>
-      <div id="outWrap" hidden><label>Copy these job details to share with ${esc(c.parentName||"my parent")}<textarea id="out" readonly></textarea></label></div>
-    </form>
-  </div>
-  <p class="small">Your request goes to my parent first. Nothing is booked until they confirm the day, time, and price with you.</p>
-</section>
 
 <div class="band">
   <section id="pay">
@@ -1402,6 +1499,7 @@ ${promiseHTML}
   ${revForm}
   ${contactHTML}
 </div>
+</main>
 
 <footer><div class="hazard"></div><p>${esc(c.biz)}${c.town?", "+esc(c.town):""}. Kid-owned. Parent-backed.</p><p class="small"><a href="/privacy">Privacy</a> · <a href="/security">Security</a> · <a href="/retention">Retention</a> · <a href="/terms">Terms</a></p>${c.publish&&c.publish.slug?`<p class="small"><a href="/api/report/${esc(c.publish.slug)}">Report this page</a></p>`:""}</footer>
 
