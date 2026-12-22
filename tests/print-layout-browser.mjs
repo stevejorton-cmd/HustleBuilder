@@ -34,10 +34,17 @@ try{
       for(const [grp,n] of [['#fFmt',6],['#fFmt2',2]])for(let i=1;i<=n;i++){const nm=await p.evaluate(([g,i])=>{const e=document.querySelector(`${g} button:nth-child(${i})`);e.click();return e.innerText.trim();},[grp,i]);await zz(90);await look('#fCanvas',grp==='#fFmt'?12.45:0,nm+(st===1?' ink':' color'));}}
     await p.evaluate(()=>document.querySelector('#openStudio').click());await zz(700);
     for(const mode of ['Ink saver','Full color']){await p.evaluate(m=>{const b=[...document.querySelectorAll('#stPanel button')].find(x=>x.innerText.trim().startsWith(m));b.click();},mode);await zz(300);
-      for(let i=0;i<14;i++){const nm=await p.evaluate(i=>{const e=document.querySelectorAll('#stPanel .lay')[i];e.click();return e.innerText.trim();},i);await zz(110);await look('#pCanvas',12.45,nm+' '+mode);}}
-    assert.deepEqual(bad,[],c.type+' '+c.theme+' '+c.biz);assert.deepEqual(errors,[]);assert.equal(drawn,44);
-    pass(`${c.biz} (${c.type}, ${c.theme}, ${c.n} job${c.n>1?'s':''}): 16 flyers and 28 posters are clear, at least 9 pt, code uncovered`);
+      for(let i=0;i<10;i++){const nm=await p.evaluate(i=>{const e=document.querySelectorAll('#stPanel .lay')[i];e.click();return e.innerText.trim();},i);await zz(110);await look('#pCanvas',12.45,nm+' '+mode);}}
+    assert.deepEqual(bad,[],c.type+' '+c.theme+' '+c.biz);assert.deepEqual(errors,[]);assert.equal(drawn,36);
+    pass(`${c.biz} (${c.type}, ${c.theme}, ${c.n} job${c.n>1?'s':''}): 16 flyers and 20 posters are clear, at least 9 pt, code uncovered`);
     await ctx.close();
   }
+  // Posters saved with a retired layout open in the closest one that is left.
+  {const ctx=await browser.createBrowserContext(),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.setViewport({width:1366,height:900});
+    for(const [old,now] of [[4,'2. Worksite'],[7,'2. Worksite'],[9,'1. Billboard'],[13,'1. Billboard'],[8,'7. Tape'],[12,'10. Chalkboard']]){
+      await p.goto(base+'/?build=1',{waitUntil:'domcontentloaded'});await p.evaluate(n=>{localStorage.setItem('hb-anonymous-draft','1');localStorage.setItem('hustle-builder-v3',JSON.stringify({type:'snow',first:'Maya',town:'Elkhorn',builderStep:7,studio:{layout:n,bg:'ink'}}));},old);
+      await p.reload({waitUntil:'networkidle0'});await p.evaluate(()=>{const i=document.getElementById('intro');if(i&&!i.hidden)document.getElementById('introStart').click();});await p.click('#mFlyers');await zz(400);await p.evaluate(()=>document.querySelector('#openStudio').click());await zz(500);
+      assert.deepEqual(await p.$$eval('#stPanel .lay[aria-pressed="true"]',e=>e.map(x=>x.innerText.trim())),[now],'saved layout '+old);}
+    assert.equal(await p.$$eval('#stPanel .lay',e=>e.length),10);assert.deepEqual(errors,[]);await ctx.close();pass('ten layouts, and a poster saved with a retired one still opens');}
   console.log('PRINT '+checks+' passed');
 }finally{if(browser)await browser.close();child.kill();await rm(dir,{recursive:true,force:true});}
