@@ -2528,7 +2528,10 @@ function flyerMeasure(){
 }
 function flyerNameWidth(name){
   const ctx=flyerMeasure();
-  ctx.font='600 19px "Barlow",system-ui,sans-serif';
+  // Measured at the smallest size a job line prints (13 px, just over 9 pt). At
+  // the full 19 px a normal name passed or failed depending on whether the font
+  // had arrived, so a slow phone cut "Brush snow off the car" to "Brush snow off".
+  ctx.font='600 13px "Barlow",system-ui,sans-serif';
   return ctx.measureText(cleanLine(name)).width;
 }
 function flyerNameFits(name){
