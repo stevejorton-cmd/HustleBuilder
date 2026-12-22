@@ -891,7 +891,7 @@ body.flyers-on #flyers{display:block}
 .factions .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .factions .btn{padding:10px 14px;font-size:15.5px}
 .flyer-workbench{display:grid;gap:28px}.flyer-controls,.flyer-output{min-width:0}
-@media(max-width:999px){.flyer-output{order:-1}#flyers{display:flex;flex-direction:column}#flyers>h2,#flyers>.lead{order:-2}#flyers>.flyer-workbench{order:-1}}
+@media(max-width:999px){.flyer-output{order:-1}body.flyers-on #flyers{display:flex;flex-direction:column}#flyers>h2,#flyers>.lead{order:-2}#flyers>.flyer-workbench{order:-1}}
 @media(min-width:1000px){.flyer-workbench{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.flyer-output{position:sticky;top:90px}.flyer-output .fprev{margin-top:0}}
 
 details.help{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:inset 4px 0 0 var(--accent),var(--shadow-sm);padding:12px 16px 12px 20px;margin:16px 0 0;overflow:hidden}
@@ -1315,7 +1315,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
   <main class="edit">
 
     <fieldset class="style-picker"><legend>Choose your style</legend><div class="themes" id="themes"></div><small id="themeHelp"></small></fieldset>
-    <div class="seg" id="seg" role="progressbar" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1"></div>
+    <div class="seg" id="seg" role="progressbar" aria-label="Website steps" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1"></div>
     <div class="step-tools"><p class="plabel" id="plabel">Step 1 of 8</p><label class="step-jump"><span class="sr-only">Jump to a step</span><select id="stepJump"><option value="0">1 · Your work</option><option value="1">2 · Name</option><option value="2">3 · Prices</option><option value="3">4 · Schedule</option><option value="4">5 · Parent &amp; payment</option><option value="5">6 · Style</option><option value="6">7 · Photos (optional)</option><option value="7">8 · Go live</option></select></label></div>
     <p id="saveState" class="save-state" role="status" hidden></p>
 
@@ -3546,6 +3546,9 @@ function applyShare(){
   const u=normUrl(S.siteUrl);
   if(u&&ta.value.indexOf("[paste your link]")>=0)ta.value=ta.value.split("[paste your link]").join(u);
 }
+// The announcement belongs to the build on screen. Rewrite it whenever another
+// build (or a restored draft) is painted, so it never carries another kid's name.
+function paintShare(){shareEdited=false;applyShare();}
 function updateLaunch(){
   const m=missing(), box=$("#missing"), btn=$("#download"), open=$("#openSite");
   if(m.length){
@@ -5568,7 +5571,9 @@ function pOnAcc(hex){
 function pTheme(p){const a=p.accent;
   const _oa=hex=>{const m=String(hex||"").trim().match(/^#?([0-9a-f]{6})$/i);if(!m)return "#0B0C0D";const n=parseInt(m[1],16),ch=[n>>16,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return (0.2126*ch[0]+0.7152*ch[1]+0.0722*ch[2])>0.36?"#0B0C0D":"#FFFFFF";};
   const oa=_oa(a);
-  if(p.bg==="ink")return {bg:"#FFFFFF",ink:"#111111",mute:"#333333",line:"#111111",acc:"#111111",onAcc:"#FFFFFF",panel:"#FFFFFF",pInk:"#111111",price:"#111111",pPrice:"#111111",accText:"#111111",hz:["#111111","#FFFFFF"],dark:false,inkSaver:true};
+  // Ink saver outlines the color bands instead of filling them, so text on a band
+  // must be dark: white there printed as blank paper on five layouts.
+  if(p.bg==="ink")return {bg:"#FFFFFF",ink:"#111111",mute:"#333333",line:"#111111",acc:"#111111",onAcc:"#111111",panel:"#FFFFFF",pInk:"#111111",price:"#111111",pPrice:"#111111",accText:"#111111",hz:["#111111","#FFFFFF"],dark:false,inkSaver:true};
   if(p.bg==="light")return{bg:"#F4F1EA",ink:"#111214",mute:"#565A5F",line:"#C9C4B8",acc:a,onAcc:oa,panel:"#FFFFFF",pInk:"#111214",price:"#111214",pPrice:"#111214",accText:"#111214",hz:[a,"#111214"],dark:false};
   if(p.bg==="concrete")return{bg:"#30353A",ink:"#F4F2EE",mute:"#BAC0C6",line:"#58606A",acc:a,onAcc:oa,panel:"#23272B",pInk:"#F4F2EE",price:oa==="#FFFFFF"?"#F4F2EE":a,pPrice:oa==="#FFFFFF"?"#F4F2EE":a,accText:oa==="#FFFFFF"?"#F4F2EE":a,hz:[a,"#0B0C0D"],dark:true,grit:true};
   if(p.bg==="accent")return{bg:a,ink:oa,mute:oa==="#FFFFFF"?"rgba(255,255,255,.8)":"rgba(11,12,13,.74)",line:oa==="#FFFFFF"?"rgba(255,255,255,.38)":"rgba(11,12,13,.35)",acc:oa,onAcc:a,panel:oa==="#FFFFFF"?"rgba(0,0,0,.38)":"#0B0C0D",pInk:"#F4F2EE",price:oa,pPrice:oa==="#FFFFFF"?"#F4F2EE":a,accText:oa,hz:[oa,a],dark:oa==="#FFFFFF"};
@@ -8279,6 +8284,7 @@ function applyDraft(d){
   save();
   renderTiles();renderServices();renderDays();renderRigs();renderProof();renderRevs();if(typeof renderParentChecks==="function")renderParentChecks();syncPlaceholders();syncOther();refresh();
   if(typeof syncLiveUrlFields==="function")syncLiveUrlFields();
+  paintShare();
   if(typeof renderKidBar==="function")renderKidBar();
 }
 function hydrateDraftSiteUrl(draft, slug){
@@ -8495,6 +8501,7 @@ function paintCurrentBuild(){
   const cj=$("#customJob"); if(cj)cj.value=S.customJob||"";
   renderTiles();renderServices();renderDays();renderRigs();renderProof();renderRevs();if(typeof renderParentChecks==="function")renderParentChecks();syncPlaceholders();syncOther();refresh();
   if(typeof syncLiveUrlFields==="function")syncLiveUrlFields();
+  paintShare();
   if(typeof renderKidBar==="function")renderKidBar();
 }
 function confirmStartNew(){
