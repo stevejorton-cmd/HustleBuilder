@@ -58,18 +58,23 @@ try {
   await page.click("#next");
   await page.type('input[data-k="first"]', "Sam");
   await page.type('input[data-k="town"]', "Elkhorn");
-  await page.type("#tagline", "Clean edges.");
   for (let i = 0; i < 2; i++) await page.click("#next");
   await page.evaluate(() => document.querySelectorAll("#days button")[1].click());
   await page.click("#next");
+  // Five steps reach Go live; the rest are optional extras that come back to it.
+  await clickControl(page, "#extrasBox > summary");
+  await clickControl(page, '[data-extra="4"]');
   await page.type('input[data-k="phone"]', "4025550148");
   await page.click("#next");
+  check("an extra returns to Go live", (await page.$eval("#plabel", (e) => e.textContent)) === "Step 5 of 5");
+  await clickControl(page, '[data-extra="5"]');
+  await page.type("#tagline", "Clean edges.");
   await clickControl(page,'section[data-step="5"] details.help > summary');
   await clickControl(page,'#siteFonts button:nth-child(3)');
   check('first draft selects Anton through the website font control',await page.$eval('#siteFonts button:nth-child(3)',el=>el.textContent==='Anton'&&el.getAttribute('aria-pressed')==='true'));
-  for (let i = 0; i < 2; i++) await page.click("#next");
+  await page.click("#next");
   await page.waitForSelector("#pubEmail");
-  check("on publish step", (await page.$eval("#plabel", (e) => e.textContent)) === "Step 8 of 8");
+  check("on publish step", (await page.$eval("#plabel", (e) => e.textContent)) === "Step 5 of 5");
   const ov = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
   check("desktop overflow", ov.sw <= ov.cw + 2, JSON.stringify(ov));
   await page.evaluate(() => document.getElementById("pubEmail").scrollIntoView({ block: "center", behavior: "instant" }));

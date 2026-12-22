@@ -54,14 +54,14 @@ try{
     ?request.respond({status:200,contentType:'application/javascript',body:seasonSource.replace(seasonLine,'const SEASON = "snow";')})
     :request.continue());
   await p.setViewport({width:1366,height:900});await openBuilder(p);
-  assert.equal(await p.$eval('#plabel',el=>el.textContent),'Step 1 of 8');
+  assert.equal(await p.$eval('#plabel',el=>el.textContent),'Step 1 of 5');
   assert.deepEqual(await p.$$eval('#themes .tn',els=>els.map(el=>el.textContent)),['Energy','Neighbor']);
   for(const width of [1366,390,320]){
     await p.setViewport({width,height:900});
     for(const theme of ['hustle','neighbor']){
       await click(p,'#themes [data-brand-style="'+theme+'"]');
       for(const type of types){
-        await click(p,'.tile[data-type="'+type+'"]');
+        await p.$eval('#moreWork',el=>{el.open=true;});await click(p,'.tile[data-type="'+type+'"]');
         const f=await preview(p,theme);
         const shell=await p.evaluate(()=>{
           const root=getComputedStyle(document.documentElement),b=document.querySelector('#themes button[aria-pressed="true"]');
@@ -74,7 +74,9 @@ try{
         if(type==='pet')assert.equal(site.pet,schemes[theme].bg);
         await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
         const picker=await p.$eval('#themes',el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,header:document.querySelector('header.top').getBoundingClientRect().bottom};});
-        assert.ok(picker.top>=picker.header-1&&picker.bottom<900,'style buttons visible at the start of Step 1');
+        // The picker now sits under the kinds of work, and the page itself is the first thing shown.
+        assert.ok(picker.top>=picker.header-1,'style buttons sit below the header');
+        if(width<960){const strip=await p.$eval('.phone',el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom};});assert.ok(strip.top>=picker.header-1&&strip.bottom<340,'live page strip is visible at the start of Step 1');}
         pass('visible style, builder and preview: '+theme+' '+type+' '+width);
       }
     }

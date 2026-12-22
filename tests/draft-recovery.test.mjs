@@ -100,7 +100,7 @@ test('unknown legacy ownerless data is backed up without being shown before an e
 
 for(const owned of [false,true])test(`startup navigation ${owned?'cannot overwrite locked owner work':'saves restored anonymous work, not blank defaults'}`,()=>{
  const data=new Map([['draft',JSON.stringify({first:'OfflineSam',builderStep:1})],...(owned?[['hb-draft-owner','parent@example.com']]:[['hb-anonymous-draft','1']])]);
- const el={hidden:true,textContent:'',value:'',disabled:false};const c=vm.createContext({LS:'draft',defaults:()=>({first:''}),document:{getElementById:()=>el,querySelectorAll:()=>[]},$ :()=>el,localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},step:0,STEPS:8,seg:{querySelectorAll:()=>[],setAttribute(){}},window:{scrollTo(){}},updateLaunch(){}});
+ const el={hidden:true,textContent:'',value:'',disabled:false};const c=vm.createContext({LS:'draft',defaults:()=>({first:''}),document:{getElementById:()=>el,querySelector:()=>null,querySelectorAll:()=>[]},$ :()=>el,localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},step:0,STEPS:8,PATH:[0,1,2,3,7],PATH_NAMES:{},extraReturn:7,stepPath:()=>[0,1,2,3,7],seg:{querySelectorAll:()=>[],setAttribute(){}},window:{scrollTo(){}},updateLaunch(){}});
  vm.runInContext('function hydrateDraft(raw){S=Object.assign(defaults(),raw||{});}',c);
  vm.runInContext(part('function draftBelongsTo(', '/* The flyer link'),c);
  vm.runInContext(part('let S=defaults();','function resolve('),c);
@@ -120,8 +120,8 @@ test('a late identity check cannot restore signed-out family data',async()=>{
 test('opening Go live after sign-out does not block the owner archive from restoring',async()=>{
  const {c,data}=harness({owner:'parent@example.com',email:'parent@example.com'});
  c.sessionEmail='parent@example.com';assert.equal(c.archiveDeviceDraft(),true);
- c.document.querySelectorAll=()=>[];c.seg={querySelectorAll:()=>[],setAttribute(){}};
- c.STEPS=8;c.step=0;c.updateLaunch=()=>{};c.window={scrollTo(){}};
+ c.document.querySelectorAll=()=>[];c.document.querySelector=()=>null;c.seg={querySelectorAll:()=>[],setAttribute(){}};
+ c.STEPS=8;c.step=0;c.PATH=[0,1,2,3,7];c.PATH_NAMES={};c.extraReturn=7;c.stepPath=()=>c.PATH;c.updateLaunch=()=>{};c.window={scrollTo(){}};
  c.suggestSlug=()=>{};
  vm.runInContext(part('function go(n){','$("#stepJump").onchange='),c);c.go(7);
  assert.equal(c.draftDirty,false);assert.equal(data.has('draft'),false);

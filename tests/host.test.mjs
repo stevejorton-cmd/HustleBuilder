@@ -2298,7 +2298,7 @@ test("price rows stay with the job they were made under", async () => {
   assert.equal(svcRowsOwner(starterServices("both", 1), "pet"), "", "a lawn+snow tie proves nothing");
 
   // the load paths run the repair
-  assert.match(src, /fixSvcRows\(\);\n\s*if\(!S\.svcEdited\)/);
+  assert.match(src, /fixSvcRows\(\);[\s\S]{0,420}if\(!S\.svcEdited&&!keepJobs\)/);
   assert.match(src, /if\(!PRESETS\[S\.type\]\)S\.type="lawn";\n\s*fixSvcRows\(\);/);
 });
 

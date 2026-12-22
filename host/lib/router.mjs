@@ -3750,7 +3750,7 @@ async function routeRequest(req) {
     // so it cannot use up the room's share. Callers without a label share 180.
     const tab = String((req.headers && req.headers["x-hb-tab"]) || "");
     const labelled = /^[0-9a-f]{16}$/.test(tab);
-    if (!(labelled ? allowBurst("previewtab", tab, 60) : allowBurst("previewbare", clientIp(req), 180)) || !allowBurst("preview", clientIp(req), 1200)) return rateLimitedResp(req.headers && req.headers.origin, "Preview is refreshing too fast. Pause for a moment.");
+    if (!(labelled ? allowBurst("previewtab", tab, 120) : allowBurst("previewbare", clientIp(req), 180)) || !allowBurst("preview", clientIp(req), 1200)) return rateLimitedResp(req.headers && req.headers.origin, "Preview is refreshing too fast. Pause for a moment.");
     if (!body || !body.cfg || typeof body.cfg !== "object" || Array.isArray(body.cfg)) {
       return withCors(json(400, { ok: false, error: "cfg" }), req.headers && req.headers.origin);
     }

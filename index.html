@@ -261,7 +261,15 @@ img.scene{object-fit:cover;object-position:60% 45%;display:block}
 .petcard b{display:block;font-size:16px}
 .petcard span{color:var(--muted);font-size:14px}
 .svcrow .offer{font-size:15px;font-weight:700}
-.svcrow{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-sm)}
+.svcrow{margin:0 0 10px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-sm)}
+.svcrow.off{opacity:.62}
+.svc-line{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 0}
+.svc-name{flex:1;min-width:0;display:block;min-height:56px;padding:8px 6px 8px 16px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:14px}
+.svc-name b{display:block;font-size:17px;line-height:1.22;font-weight:700;overflow-wrap:anywhere}
+.svc-name span{display:block;margin-top:2px;font-size:13.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.svcrow.off .svc-name span{text-decoration:none}
+.svc-more{padding:4px 16px 16px;display:grid;gap:14px}
+.svc-more[hidden]{display:none}
 .svc-copy{min-width:0}
 .svc-flyer,.svc-desc{display:block;min-width:0;margin:0}
 .svc-flyer>span,.svc-desc>span{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
@@ -274,13 +282,8 @@ img.scene{object-fit:cover;object-position:60% 45%;display:block}
 .svc-flyer.over .svc-count,.field.over .svc-count{color:var(--danger)}
 .svc-flyer.over input,.field.over input{border-color:var(--danger);color:var(--danger)}
 .svc-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.svcrow>.price{max-width:160px}
 .svc-cap{margin:0 0 12px}
 @media(min-width:640px){
-  .svcrow{grid-template-columns:minmax(0,1fr) 120px auto;align-items:start}
-  .svc-copy{grid-column:1;grid-row:1}
-  .svcrow>.price{grid-column:2;grid-row:1;margin-top:25px;max-width:none}
-  .svc-actions{grid-column:3;grid-row:1;margin-top:25px}
 }
 .tile.emoji{height:116px;background:var(--surface);filter:none}
 .tile.emoji .emo{position:absolute;left:12px;top:16px;z-index:2;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px}
@@ -296,6 +299,37 @@ img.scene{object-fit:cover;object-position:60% 45%;display:block}
 .price{position:relative}
 .price em{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-weight:700}
 .price input{padding-left:28px}
+.svc-line .price{display:flex;align-items:center;flex:none}
+.svc-line .price em{left:55px}
+.svc-line .price input{width:64px;min-height:48px;padding:8px 4px 8px 24px;border-radius:10px;text-align:left;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.bump{width:44px;height:48px;flex:none;border:0;background:none;color:var(--ink);font-size:26px;font-weight:600;line-height:1;cursor:pointer;border-radius:12px}
+.bump:active{background:var(--raised)}
+.step h2:focus{outline:none}
+.name-ideas .fold-tools{display:flex;gap:18px;margin-top:10px}
+.extras{display:grid;gap:10px;margin-top:12px}
+.extra{display:block;width:100%;min-height:60px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.extra b{display:block;font-size:17px}
+.extra span{display:block;margin-top:2px;color:var(--muted);font-size:14.5px}
+#moreWork{margin-top:14px}
+#tiles>.tile:last-child:nth-child(odd){grid-column:1/-1;min-height:112px}
+.edit,.edit .step,.step-jump,.step-jump select{min-width:0;max-width:100%}
+@media(max-width:359px){
+  body .top .brand{flex-wrap:nowrap;gap:4px}
+  body .top .brand .word{font-size:15px;white-space:nowrap}
+  body .top .brand :is(.parents-link,.header-signin,.header-signout){padding:0 8px;font-size:12px;white-space:nowrap}
+  .edit .step-tools{gap:8px}.edit .step-jump{flex:0 1 176px}.edit .step-jump select{width:100%;font-size:15px}
+  .edit .hrow{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}
+  .edit .hrow .dn{grid-column:1/-1}
+}
+.next-up h2{margin:4px 0 8px;font-size:clamp(28px,8vw,38px)}
+.next-up .btn+.btn{margin-top:10px}
+body.boss-on #boss.is-fresh{display:flex;flex-direction:column}
+.bcard.next-up,.bcard.quiet{grid-column:1/-1}
+.bcard>p:first-child{margin-top:0}
+.next-up .who2{margin:0;font-weight:700;color:var(--muted);font-size:15px}
+#boss.is-fresh #bossBody{margin-bottom:18px}
+#boss.is-fresh #bossBody{order:-1}
+.peek-strip{display:none}
 .icon{border:1.5px solid var(--line);background:var(--raised);border-radius:12px;cursor:pointer;font-size:20px;line-height:1;min-width:44px;min-height:48px;transition:border-color .15s,background .15s}
 .icon:hover:not([disabled]){border-color:var(--accent)}
 
@@ -385,6 +419,25 @@ img.scene{object-fit:cover;object-position:60% 45%;display:block}
   .shell.sheet .phone iframe{position:absolute;left:0;top:0;width:100%;height:100%;transform:translateZ(0)}
 }
 .caption{display:none}
+/* Phones: a strip of the real page stays above the step, so every choice shows. */
+@media(max-width:959px){
+  .shell{display:flex;flex-direction:column}
+  body .top{position:relative}
+  .edit{padding-top:14px}
+  body .edit :where(button,a,input,textarea,select,label,summary){scroll-margin-top:170px;scroll-margin-bottom:90px}
+  .step-tools{margin-bottom:12px}
+  .shell:not(.sheet) .stage{display:block;order:-1;position:sticky;top:0;z-index:12;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .shell:not(.sheet) .stage .bar{display:none}
+  .shell:not(.sheet) .phone{height:138px;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+  .shell:not(.sheet) .phone iframe{position:absolute;left:0;top:0;width:1000px;height:560px;transform-origin:0 0;transform:scale(var(--strip,.36));pointer-events:none}
+  .shell:not(.sheet) .preview-note{padding:6px 10px;margin-bottom:6px;border-radius:10px;font-size:14px}
+  .shell:not(.sheet) .peek-strip{display:flex;align-items:flex-start;justify-content:flex-end;position:absolute;inset:8px 14px;border:0;border-radius:14px;background:none;padding:8px;cursor:pointer}
+  .peek-strip span{padding:6px 12px;border-radius:999px;background:rgba(13,17,21,.86);color:#fff;font:700 13.5px/1.3 Barlow,system-ui,sans-serif}
+  .shell:not(.sheet)[data-screen="4"] .stage,.shell:not(.sheet)[data-screen="6"] .stage{display:none}
+  .shell:not(.sheet)[data-screen="7"] .stage{position:relative}
+}
+@media(min-width:600px) and (max-width:959px) and (min-height:800px){.shell:not(.sheet) .phone{height:250px}}
+@media(max-width:959px) and (max-height:620px){.shell:not(.sheet) .stage{position:relative}}
 
 @media (min-width:960px){
   .shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(480px,46%)}
@@ -1297,7 +1350,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
       <p><b>1. Get back in anytime:</b> Go to <b>hustlebuilder.org/account</b>, enter your parent email, and tap the link or enter the 6-digit code. You can stay signed in on more than one phone or computer at once.</p>
       <p><b>2. Add more than one kid:</b> Inside your account, tap <b>+ Add another kid's page</b>. One family plan covers every kid, and each kid gets their own card with <b>Edit website</b>, <b>Flyers</b>, and <b>Jobs</b>.</p>
       <p><b>3. Let kids edit safely:</b> On each kid’s card, tap <b>Send edit link to [Name]</b> so they can update services, prices, schedule, flyers, and their own jobs from their own phone or Chromebook — without access to billing, Venmo, or siblings’ pages. You can revoke the link anytime.</p>
-      <p><b>4. Start a brand-new draft:</b> A kid can also visit <b>hustlebuilder.org/?build=1</b> without signing in, build their draft, and tap <b>Email my parent an invitation</b> on Step 8 for you to approve.</p>
+      <p><b>4. Start a brand-new draft:</b> A kid can also visit <b>hustlebuilder.org/?build=1</b> without signing in, build their draft, and tap <b>Email my parent an invitation</b> on the last step for you to approve.</p>
     </details>
     <button type="button" class="btn ghost block" id="parentsKid" onclick="hbCloseParents(true)">I'm a kid, let me build</button>
   </div>
@@ -1317,14 +1370,13 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
 <div class="shell" id="shell" data-type="prep">
   <main class="edit">
 
-    <fieldset class="style-picker"><legend>Choose your style</legend><div class="themes" id="themes"></div><small id="themeHelp"></small></fieldset>
-    <div class="seg" id="seg" role="progressbar" aria-label="Website steps" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1"></div>
-    <div class="step-tools"><p class="plabel" id="plabel">Step 1 of 8</p><label class="step-jump"><span class="sr-only">Jump to a step</span><select id="stepJump"><option value="0">1 · Your work</option><option value="1">2 · Name</option><option value="2">3 · Prices</option><option value="3">4 · Schedule</option><option value="4">5 · Parent &amp; payment</option><option value="5">6 · Style</option><option value="6">7 · Photos (optional)</option><option value="7">8 · Go live</option></select></label></div>
+    <div class="seg" id="seg" role="progressbar" aria-label="Website steps" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"></div>
+    <div class="step-tools"><p class="plabel" id="plabel">Step 1 of 5</p><label class="step-jump"><span class="sr-only">Jump to a step</span><select id="stepJump"><option value="0">1 · Your work</option><option value="1">2 · Your name</option><option value="2">3 · Your jobs</option><option value="3">4 · Your days</option><option value="7">5 · Go live</option><optgroup label="Extras, if you want them"><option value="5">Slogan, story &amp; look</option><option value="6">Photos &amp; reviews</option><option value="4">Parent &amp; payment</option></optgroup></select></label></div>
     <p id="saveState" class="save-state" role="status" hidden></p>
 
     <section class="step on" data-step="0">
       <h2>Pick your work.</h2>
-<p class="lead">Pick what you want to do first — you can add more jobs on the Prices step. Build your draft free; a parent approves it before it goes live.</p>
+<p class="lead">Tap one. You can change it any time.</p>
       <div class="tiles" id="tiles"></div>
       <details class="petfront" id="petFront" hidden><summary>Tips for pet care jobs</summary>
         <p class="small2" id="petChoiceHelp">Tap each animal you can care for. You can pick more than one. They show on your page, your flyers, and the picture people see when you share the link.</p>
@@ -1342,10 +1394,14 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
           <div><b>Safety for kids.</b><br>A parent approves the tools for each job. <span data-prep-snow hidden>Snow shoveling is driveways, sidewalks, and steps.</span></div>
         </div>
       </details>
-      <h3 class="h3">More ways to earn</h3>
+      <details class="fold" id="moreWork"><summary>More kinds of work</summary><div class="fold-body">
       <div class="moretiles" id="moreTiles"></div>
       <div id="otherBox" hidden style="margin-top:14px">
         <label class="field" for="customJob"><span>What kind of work do you do?</span><input type="text" id="customJob" maxlength="50" autocomplete="off" placeholder="Like: Bike repair, trash bin cleaning, or baking"><small>We’ll tailor your name ideas and starter page to match.</small></label>
+      </div>
+      </div></details>
+      <div id="stylePickHome">
+    <fieldset class="style-picker"><legend>Pick a style</legend><div class="themes" id="themes"></div><small id="themeHelp"></small></fieldset>
       </div>
       <button type="button" class="btn ghost block" id="myJobsBtn" hidden style="margin-top:16px">My jobs</button>
       <details class="help builder-tools"><summary>Saved work &amp; app settings</summary>
@@ -1362,36 +1418,19 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
 
     <section class="step" data-step="1">
       <h2>Put your name on it.</h2>
-      <p class="lead">First name only — keep your last name, school, age, and street address off the page.</p>
-      <button type="button" class="btn ghost" id="surprise" style="margin-bottom:22px">Surprise me</button>
+      <p class="lead">First name and town only. Keep your last name, school, age, and street address off the page.</p>
       <div class="two">
-        <label class="field"><span>Kid’s first name</span><input type="text" data-k="first" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Taylor"></label>
-        <label class="field"><span>Town or neighborhood</span><input type="text" data-k="town" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Elkhorn"></label>
+        <label class="field"><span>Your first name</span><input type="text" data-k="first" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Taylor"></label>
+        <label class="field"><span>Your town or neighborhood</span><input type="text" data-k="town" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Elkhorn"></label>
       </div>
-      <label class="field"><span>Business name</span><input type="text" data-k="bizName" id="bizName" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Taylor's Lawn Co."><small>Leave it blank and we’ll build one from your name. Or open Name ideas below.</small></label>
-      <details class="fold" id="foldNames"><summary>Name ideas</summary><div class="fold-body"><div class="fold-tools"><button type="button" class="link" id="shuffleNames">Shuffle</button></div><div class="chips" id="nameChips"></div><p class="help2" id="nameHint"></p><p class="help2">Before you pick one, search it online to make sure no business near you already uses it.</p></div></details>
+      <label class="field"><span>Business name</span><input type="text" data-k="bizName" id="bizName" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Taylor's Lawn Co."><small>Tap an idea, or type your own.</small></label>
+      <div class="name-ideas" id="foldNames"><div class="chips" id="nameChips"></div><div class="fold-tools"><button type="button" class="link" id="shuffleNames">More ideas</button><button type="button" class="link" id="surprise">Surprise me</button></div><p class="help2" id="nameHint"></p><p class="help2">Before you pick one, search it online to make sure no business near you already uses it.</p></div>
       <details class="fold" id="funnyIdeas"><summary>Funny name ideas</summary><div class="fold-body"><div class="fold-tools"><button type="button" class="link" id="shuffleFunny">Shuffle</button></div><div id="funnyCats"></div></div></details>
-      <label class="field" id="taglineField"><span>Your short slogan (optional)</span><input type="text" data-k="tagline" id="tagline" maxlength="120" autocomplete="off" aria-describedby="taglineHelp taglineWarn"><em class="svc-count" id="taglineCount"></em><small id="taglineHelp">This is what prints on your flyer.</small><small class="svc-warn" id="taglineWarn" role="status" hidden></small></label>
-      <details class="fold" id="foldTags"><summary>Slogan ideas</summary><div class="fold-body"><div class="fold-tools"><button type="button" class="link" id="shuffleTags">Shuffle</button></div><div id="tagList"></div></div></details>
-      <div class="story-wrap">
-        <label class="field" for="aboutCustom"><span>Your story (optional)</span><textarea data-k="aboutCustom" id="aboutCustom" rows="3" maxlength="220" placeholder="Leave blank for our starter story, or tell neighbors what you’re saving for and why you work hard."></textarea><small>Tell neighbors what you’re saving for — people hire kids with a real goal. No last name, school, age, or street address.</small></label>
-        <div class="story-chips" id="storyChips" aria-label="Story starter ideas"></div>
-      </div>
     </section>
 
     <section class="step" data-step="2">
-      <h2>Set your rates.</h2>
+      <h2>Your jobs and prices.</h2>
       <p class="lead" id="rateLead">Start with these prices and tweak them to fit your neighborhood.</p>
-      <div class="callout" id="priceTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><div><b>Pick a fair starting price.</b><br>These are example prices. Ask a parent to help you cover your time and supplies, then agree on the price before each job. A price over $200 asks you to confirm it. A price over $999 cannot be published.</div></div>
-      <details class="help price-level"><summary>Help me choose starter prices</summary><div class="lvl" id="lvlBox">
-        <label class="lvl-q" for="lvl">Choose your starter-price level</label>
-        <div class="lvl-name" id="lvlName"></div>
-        <input type="range" id="lvl" min="1" max="5" step="1" value="1">
-        <div class="lvl-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
-        <p class="lvl-say" id="lvlSay" aria-live="polite"></p><p class="small2">This only updates the suggested numbers — any price you type yourself stays put. A parent should check the job size, time, supplies, and local prices.</p>
-      </div>
-      <div class="callout" id="extrasTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><div id="extrasTipText">Price tip: spell out what’s included up front, and only charge extra when a job actually takes more work.</div></div>
-      </details>
       <div id="petArtBox" hidden style="margin:0 0 16px">
         <label class="lvl-q" id="petArtLabel">Choose your pet pictures</label>
         <div class="chips" id="petArt" role="group" aria-labelledby="petArtLabel"></div>
@@ -1400,14 +1439,23 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
       <p class="small2" id="priceRepairNote" role="status" hidden></p>
       <div id="svcList"></div>
       <p class="small2" id="svcCapNote" style="margin:0 0 16px">Put your best-selling job at the top. Websites show full descriptions; flyers print the short name.</p>
-      <div class="mbtns"><button type="button" class="btn" id="moreJobs">Add more jobs</button><button type="button" class="btn ghost" id="addSvc">Add your own</button></div>
+      <div class="mbtns"><button type="button" class="btn ghost" id="moreJobs">Add more jobs</button><button type="button" class="btn ghost" id="addSvc">Add your own</button></div>
+      <details class="help price-level"><summary>Help me choose prices</summary><div class="callout" id="priceTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><div><b>Pick a fair starting price.</b><br>These are example prices. Ask a parent to help you cover your time and supplies, then agree on the price before each job. A price over $200 asks you to confirm it. A price over $999 cannot be published.</div></div><div class="lvl" id="lvlBox">
+        <label class="lvl-q" for="lvl">Choose your starter-price level</label>
+        <div class="lvl-name" id="lvlName"></div>
+        <input type="range" id="lvl" min="1" max="5" step="1" value="1">
+        <div class="lvl-ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+        <p class="lvl-say" id="lvlSay" aria-live="polite"></p><p class="small2">This only updates the suggested numbers — any price you type yourself stays put. A parent should check the job size, time, supplies, and local prices.</p>
+      </div>
+      <div class="callout" id="extrasTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><div id="extrasTipText">Price tip: spell out what’s included up front, and only charge extra when a job actually takes more work.</div></div>
+      </details>
       <div id="earnEst" class="earn-est" aria-live="polite" hidden></div>
       <div class="mf seasonbox" id="seasonBox" hidden style="margin-top:24px"><label>Snow service package (optional)</label><div class="chips" id="seasonChips"></div><div id="seasonField" hidden><label class="field"><span>Price for the whole winter ($)</span><input type="text" inputmode="decimal" id="seasonPrice" autocomplete="off"><small id="seasonHint"></small></label></div><small class="help2">This is what customers pay you for snow removal, separate from your Hustle Builder hosting plan.</small></div>
     </section>
 
     <section class="step" data-step="3">
-      <h2>Lock in your schedule.</h2>
-      <p class="lead">Tap the days you’re free to work, then pick your hours.</p>
+      <h2>When can you work?</h2>
+      <p class="lead">Tap the days you’re free. A parent confirms every job, so you can still say no.</p>
       <div class="days" id="days" role="group" aria-label="Days you work"></div>
       <p class="small2" id="daysHint" aria-live="polite"></p>
       <div id="hoursBox"></div>
@@ -1417,7 +1465,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
 
     <section class="step" data-step="4">
       <h2>Parent &amp; payment.</h2>
-      <p class="lead">Grab a parent for this step — or skip it for now and fill it in before you go live.</p>
+      <p class="lead">Do this one with a parent. None of it is needed to go live.</p>
       <div class="callout">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
         <div>Booking requests go to the email your parent verifies at Go live. Phone and payment details below are optional.</div>
@@ -1440,9 +1488,16 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
     </section>
 
     <section class="step" data-step="5">
-      <h2>Choose your look.</h2>
-      <p class="lead">Pick Energy or Neighbor up top, then dial in your font and colors for your site and flyers.</p>
-      <details class="help"><summary>Customize your style</summary>
+      <h2>Slogan, story and look.</h2>
+      <p class="lead">Your page already has good ones. Change them if you want.</p>
+      <label class="field" id="taglineField"><span>Your short slogan (optional)</span><input type="text" data-k="tagline" id="tagline" maxlength="120" autocomplete="off" aria-describedby="taglineHelp taglineWarn"><em class="svc-count" id="taglineCount"></em><small id="taglineHelp">This is what prints on your flyer.</small><small class="svc-warn" id="taglineWarn" role="status" hidden></small></label>
+      <details class="fold" id="foldTags"><summary>Slogan ideas</summary><div class="fold-body"><div class="fold-tools"><button type="button" class="link" id="shuffleTags">Shuffle</button></div><div id="tagList"></div></div></details>
+      <div class="story-wrap">
+        <label class="field" for="aboutCustom"><span>Your story (optional)</span><textarea data-k="aboutCustom" id="aboutCustom" rows="3" maxlength="220" placeholder="Leave blank for our starter story, or tell neighbors what you’re saving for and why you work hard."></textarea><small>Tell neighbors what you’re saving for — people hire kids with a real goal. No last name, school, age, or street address.</small></label>
+        <div class="story-chips" id="storyChips" aria-label="Story starter ideas"></div>
+      </div>
+      <div id="stylePickExtra" style="margin-top:28px"></div>
+      <details class="help"><summary>Fonts, colors and pictures</summary>
       <div class="rigs" id="rigs"></div>
       <p class="small2" id="brandArtHelp" hidden>Energy uses charcoal and mower red; Neighbor uses warm cream and forest green. Each style includes artwork for the work you offer. Add your own before-and-after photos on the Photos step.</p>
       <div class="mf" id="lookControls" style="margin-top:26px"><label>Scene lighting</label><div class="chips" id="looks"></div><small class="help2" id="lookHelp"></small></div>
@@ -1453,7 +1508,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
 
     <section class="step" data-step="6">
       <h2>Show your work.</h2>
-      <p class="lead">Just getting started? Skip this for now — add before-and-after shots after your first job.</p>
+      <p class="lead">Come back here after your first job and add before-and-after photos.</p>
       <div class="callout">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
         <div>Show your finished work, such as a tidy yard, clean car, or pet-care setup. No people, faces, house numbers, street signs, or license plates. A parent and the customer should both say yes first. Any phone photo works — we automatically strip hidden location data from every upload.</div>
@@ -1514,6 +1569,13 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         </details>
       </section>
       <div class="missing" id="missing" hidden></div>
+      <details class="help" id="extrasBox"><summary>Add more to your page (optional)</summary>
+        <div class="extras">
+          <button type="button" class="extra" data-extra="5"><b>Slogan, story &amp; look</b><span>Your own words, fonts, and colors</span></button>
+          <button type="button" class="extra" data-extra="6"><b>Photos &amp; reviews</b><span>Best after your first job</span></button>
+          <button type="button" class="extra" data-extra="4"><b>Parent &amp; payment</b><span>Venmo, phone, and your promise</span></button>
+        </div>
+      </details>
       <div class="launch-price" id="launchPitch"><b>Publish free for 14 days.</b><p>The trial starts when your first page goes live and covers your family’s websites, bookings, and flyer downloads. Then choose $9.99 per season or $19.99 per year to continue. Your saved work stays available. Plans never renew automatically.</p></div>      <div id="askInviteNotice" class="launch-price" role="status" hidden></div>
       <div id="pubBox">
         <label class="field" for="pubEmail"><span>Parent’s email</span><input type="email" id="pubEmail" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="parent@email.com"></label>
@@ -1667,12 +1729,12 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
     <div class="bar"><strong>Your site</strong><button type="button" class="btn outline" id="closeSheet" style="min-height:44px;font-size:18px">Back to editing</button></div>
     <p class="preview-note" id="previewNote" role="status" hidden><b>Your work is saved.</b> The preview is catching up and will update by itself.</p>
     <div class="phone"><iframe id="frame" title="Preview of your website" sandbox="allow-scripts"></iframe></div>
+    <button type="button" class="peek-strip" id="peek"><span>See your whole page</span></button>
     <p class="caption">Your website preview. Go live lets a parent publish it. Preview requests are not sent.</p>
   </aside>
 
   <nav class="nav" aria-label="Steps">
     <button type="button" class="btn outline" id="back">Back</button>
-    <button type="button" class="btn outline peek" id="peek">Preview</button>
     <button type="button" class="btn" id="next">Next</button>
   </nav>
 </div>
@@ -2187,6 +2249,9 @@ function chosenTypes(picked){
   });
   return out.length?out:["lawn"];
 }
+// A new snow page starts with four jobs that do not overlap. The other snow
+// jobs wait under "Add more jobs". Drafts saved earlier keep the jobs they have.
+const STARTER_ONLY={snow:["shovel the driveway","clear the walk and steps","salt the walk","brush snow off the car"]};
 function starterServices(picked, level){
   const types=chosenTypes(picked);
   const onlyOther=types.length===1&&types[0]==="other";
@@ -2198,16 +2263,13 @@ function starterServices(picked, level){
     (PRESETS[id]||PRESETS.other).forEach(row=>{
       const key=String(row[0]).toLowerCase();
       if(id==="prep"&&!snowSeason&&key!=="leaf raking"&&key!=="dead plant removal")return;
+      if(STARTER_ONLY[id]&&STARTER_ONLY[id].indexOf(key)<0)return;
       if(seen[key])return;
       seen[key]=1;
       const price=Array.isArray(row[1])?row[1][Math.min(L,row[1].length)-1]:row[1];
       out.push({n:row[0],p:String(price),on:id==="pet"?true:undefined});
     });
   });
-  if(types.length===1&&types[0]==="snow"&&!seen["snow shoveling, about 45 minutes"]){
-    const prices=[12,13,15,16,18];
-    out.push({n:"Snow shoveling, about 45 minutes",p:String(prices[Math.min(L,prices.length)-1])});
-  }
   return out;
 }
 // Repair the old numeric-ceiling artifact once, only for named pet starter jobs.
@@ -2292,7 +2354,10 @@ function flyerMeasure(){
 }
 function flyerNameWidth(name){
   const ctx=flyerMeasure();
-  ctx.font='600 19px "Barlow",system-ui,sans-serif';
+  // Measured at the smallest size a job line prints (13 px, just over 9 pt). At
+  // the full 19 px a normal name passed or failed depending on whether the font
+  // had arrived, so a slow phone cut "Brush snow off the car" to "Brush snow off".
+  ctx.font='600 13px "Barlow",system-ui,sans-serif';
   return ctx.measureText(cleanLine(name)).width;
 }
 function flyerNameFits(name){
@@ -2395,6 +2460,9 @@ function svcRowsOwner(services,type){
     else if(score===bestScore&&score>0)tied=true;
   });
   if(!best||tied||bestScore<2||bestScore<=curScore)return "";
+  // Two jobs' rows together (lawn and snow) belong to neither one alone.
+  const first=svcKnownNames(best),rest=names.filter(n=>!first[n]);
+  if(Object.keys(PRESETS).some(id=>{if(id==="both"||id===best)return false;const known=svcKnownNames(id);return rest.filter(n=>known[n]).length>1;}))return "";
   return best;
 }
 /* Load-time repair for drafts saved before per-job rows: if the stored rows
@@ -2493,7 +2561,10 @@ function hydrateDraft(savedRaw){
   if(blankLawnDefault(savedRaw))S.type=seasonDefaultType();
   if(!PRESETS[S.type])S.type="lawn";
   fixSvcRows();
-  if(!S.svcEdited)S.services=starterServices(undefined, S.lvlApplied||1);
+  // A named draft keeps the jobs it was saved with, so a change to the starter
+  // list never adds or removes jobs on a page a family already made.
+  const keepJobs=!!(savedRaw&&String(savedRaw.first||"").trim()&&S.services.length);
+  if(!S.svcEdited&&!keepJobs)S.services=starterServices(undefined, S.lvlApplied||1);
   migrateFlyerCopy(S);
   const repairedPetPrices=repairPetPriceCaps(S);
   if(repairedPetPrices){const note=document.getElementById("priceRepairNote");note.hidden=false;note.textContent="We corrected saved $500 pet-service prices to the starter amounts. Review each price before sharing.";}
@@ -2579,7 +2650,13 @@ const $=(s,r)=>(r||document).querySelector(s);
 const shell=$("#shell"), frame=$("#frame");
 const STEPS=8; let step=0;
 
-const seg=$("#seg"); for(let i=0;i<STEPS;i++){seg.appendChild(document.createElement("span"));}
+// Screens keep their old numbers so saved drafts, links and browser history
+// still open. PATH is the order a kid walks; the rest are optional extras.
+const PATH=[0,1,2,3,7], EXTRA_NAMES={4:"Parent & payment",5:"Slogan, story & look",6:"Photos & reviews"};
+const PATH_NAMES={0:"Your work",1:"Your name",2:"Your jobs",3:"Your days",7:"Go live"};
+let extraReturn=7;
+function stepPath(){return (typeof kidEditActive==="function"&&kidEditActive())?PATH.slice(0,4):PATH;}
+const seg=$("#seg"); for(let i=0;i<PATH.length;i++){seg.appendChild(document.createElement("span"));}
 
 const TYPE_BY_ID={
   lawn:{id:"lawn",name:"Lawn",blurb:"Mow. Trim. Edge."},
@@ -2659,6 +2736,8 @@ function renderTiles(){
   };
   fill("#tiles",seasonPicker());
   fill("#moreTiles",MORE_TYPES);
+  // A choice from the longer list stays in sight.
+  const moreWork=$("#moreWork");if(moreWork&&MORE_TYPES.some(t=>t.id===S.type))moreWork.open=true;
   syncOther();
   const petFront=$("#petFront");
   if(petFront)petFront.hidden=S.type!=="pet";
@@ -2846,21 +2925,30 @@ function hbPushNavState(mode,stepNum){
 function go(n){
   if(document.body&&document.body.classList&&document.body.classList.contains("modal-open")&&typeof closeModal==="function")closeModal();
   const tEl=$("#toast");if(tEl&&tEl.classList)tEl.classList.remove("show");
-  const maxStep=(typeof kidEditActive==="function"&&kidEditActive())?STEPS-2:STEPS-1;
-  step=Math.max(0,Math.min(maxStep,n));
+  const path=stepPath(),from=step;
+  step=Math.max(0,Math.min(STEPS-1,n));
+  if(step===STEPS-1&&!path.includes(step))step=path[path.length-1];
+  const extra=!PATH.includes(step),at=path.indexOf(step);
+  if(extra&&PATH.includes(from))extraReturn=path.includes(from)?from:path[path.length-1];
   document.querySelectorAll(".step").forEach(s=>s.classList.toggle("on",Number(s.dataset.step)===step));
-  seg.querySelectorAll("span").forEach((s,i)=>s.classList.toggle("on",i<=step));
-  seg.setAttribute("aria-valuenow",String(step+1));
-  $("#plabel").textContent="Step "+(step+1)+" of "+STEPS;
+  seg.hidden=extra;
+  seg.querySelectorAll("span").forEach((s,i)=>{s.hidden=i>=path.length;s.classList.toggle("on",i<=at);});
+  seg.setAttribute("aria-valuemax",String(path.length));
+  seg.setAttribute("aria-valuenow",String(Math.max(0,at)+1));
+  $("#plabel").textContent=extra?"Extra (optional)":"Step "+(at+1)+" of "+path.length;
   $("#stepJump").value=String(step);
-  const narrow=window.innerWidth<=520;
-  $("#next").textContent="Next: "+["Your work","Name","Prices","Schedule",narrow?"Parent":"Parent & payment","Style","Photos","Go live"][Math.min(step+1,STEPS-1)];
+  $("#next").textContent=extra?"Done":"Next: "+(PATH_NAMES[path[at+1]]||"Go live");
+  // One style picker, shown where the kid is choosing a look.
+  const home=$(step===5?"#stylePickExtra":"#stylePickHome"),picker=document.querySelector(".style-picker");
+  if(home&&picker&&picker.parentElement!==home)home.appendChild(picker);
+  if(typeof shell!=="undefined"&&shell&&shell.dataset)shell.dataset.screen=String(step);
+  if(typeof sizePhonePreview==="function")sizePhonePreview();
   S.builderStep=step;
   // Moving through an empty shell is navigation, not a replacement draft.
   // In particular, opening Go live after sign-out must allow owner recovery.
   if(draftDirty||savedRaw||draftOwner||anonymousDraft)save();
-  $("#back").disabled=step===0;
-  $("#next").hidden=(typeof kidEditActive==="function"&&kidEditActive())?step>=STEPS-2:step===STEPS-1;
+  $("#back").disabled=step===0;$("#back").hidden=extra;
+  $("#next").hidden=!extra&&at===path.length-1;
   if(step===STEPS-1){
     updateLaunch();
     if(typeof syncLaunchTrack==="function")syncLaunchTrack();
@@ -2871,6 +2959,13 @@ function go(n){
   if(typeof hbPushNavState==="function")hbPushNavState("build",step);
   window.scrollTo(0,0);
 }
+// Move, then put the keyboard and screen reader on the new screen's heading.
+function walk(n){
+  go(n);
+  const h=document.querySelector(".step.on > h2");
+  if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
+}
+document.querySelectorAll("[data-extra]").forEach(b=>{b.onclick=()=>walk(Number(b.dataset.extra));});
 $("#stepJump").onchange=()=>{if(typeof leaveAccountView==="function")leaveAccountView();go(Number($("#stepJump").value));};
 const acctVenmo=$("#acctVenmo");
 if(acctVenmo)acctVenmo.addEventListener("change",()=>saveFamilyVenmo(acctVenmo.value));
@@ -2909,12 +3004,18 @@ $("#next").onclick=()=>{
     return;
   }
   const hint=$("#daysHint"); if(hint)hint.textContent="";
-  go(step+1);
+  const path=stepPath(),at=path.indexOf(step);
+  walk(at<0?extraReturn:path[Math.min(at+1,path.length-1)]);
 };
-$("#back").onclick=()=>go(step-1);
+$("#back").onclick=()=>{const path=stepPath(),at=path.indexOf(step);walk(at<0?extraReturn:path[Math.max(0,at-1)]);};
 function sizePhonePreview(){
   if(!frame)return;
-  if(!shell.classList.contains("sheet")||window.matchMedia("(min-width:960px)").matches){frame.style.height="";return;}
+  const wide=window.matchMedia("(min-width:960px)").matches,open=shell.classList.contains("sheet"),box=frame.parentElement;
+  // On a phone the preview is a strip of the real page, drawn at desktop width
+  // and scaled down, so the name and picture change as the kid picks.
+  const strip=!wide&&!open;
+  if(box){box.inert=strip;if(strip&&box.clientWidth)box.style.setProperty("--strip",String(box.clientWidth/1000));}
+  if(!open||wide){frame.style.height="";return;}
   const h=frame.parentElement?frame.parentElement.clientHeight:0;
   if(h>0)frame.style.height=h+"px";
 }
@@ -3295,14 +3396,15 @@ function paintFlyerName(s, input, count, warn, flyer){
     ?"Too long for the flyer. Use "+FLYER_NAME_LIMIT+" letters or fewer so the whole name prints."
     :"Too wide for the flyer. Shorten it so the whole name prints.";
 }
+let svcOpen=null;
 function renderServices(f){
   const list=$("#svcList"); list.innerHTML="";
   if(typeof renderSeason==="function")renderSeason();
   const note=$("#svcCapNote");
   const offered=S.services.filter(s=>s&&s.on!==false&&cleanLine(s.n)).length;
   if(note)note.textContent=offered>FLYER_JOB_CAP
-    ?"Use the arrows to change the order. Flyers print the first "+FLYER_JOB_CAP+" flyer names. Every job, and any longer description, stays on your website."
-    :"Use the arrows to change the order. Your website uses this order and can show a longer job description. Flyers print the short flyer name.";
+    ?"Tap a job to change it or move it. Flyers print the first "+FLYER_JOB_CAP+"; your website shows them all."
+    :"Tap a job to change its name, add details, or move it.";
   const chev=d=>'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(d==="up"?"M4 11.5L9 6.5l5 5":"M4 6.5l5 5 5-5")+'"/></svg>';
   if(!S.services.length){
     const empty=document.createElement("div"); empty.className="callout"; empty.id="svcEmptyHint";
@@ -3313,10 +3415,10 @@ function renderServices(f){
     const row=document.createElement("div"); row.className="svcrow"+(S.type==="pet"?" pet-service":""); row.dataset.i=i;
     const copy=document.createElement("div"); copy.className="svc-copy";
     const flyer=document.createElement("label"); flyer.className="svc-flyer";
-    const flyerLabel=document.createElement("span"); flyerLabel.textContent="Flyer name";
+    const flyerLabel=document.createElement("span"); flyerLabel.textContent="Job name";
     const n=document.createElement("input"); n.type="text"; n.value=s.n||""; n.maxLength=80; n.setAttribute("aria-label","Flyer name"); n.autocomplete="off"; n.placeholder="Dog walk, 30 minutes";
     const count=document.createElement("em"); count.className="svc-count";
-    const help=document.createElement("small"); help.className="svc-help"; help.textContent="This is what prints on your flyer. Add more details below for your website.";
+    const help=document.createElement("small"); help.className="svc-help"; help.textContent="Prints on your flyer and shows on your website.";
     const warn=document.createElement("small"); warn.className="svc-warn"; warn.setAttribute("role","status");
     const descLab=document.createElement("label"); descLab.className="svc-desc";
     const descSpan=document.createElement("span"); descSpan.textContent="Job description ";
@@ -3334,7 +3436,7 @@ function renderServices(f){
     const nm=s.n||"service";
     const up=mk("mv-up","Move "+nm+" up",chev("up")), dn=mk("mv-down","Move "+nm+" down",chev("down")), x=mk("rm","Remove "+nm,"\u00d7");
     up.disabled=i===0; dn.disabled=i===S.services.length-1;
-    const move=(d)=>{const j=i+d;if(j<0||j>=S.services.length)return;const t=S.services[i];S.services[i]=S.services[j];S.services[j]=t;S.svcEdited=true;renderServices({i:j,d:d});queue();};
+    const move=(d)=>{svcOpen=s;const j=i+d;if(j<0||j>=S.services.length)return;const t=S.services[i];S.services[i]=S.services[j];S.services[j]=t;S.svcEdited=true;renderServices({i:j,d:d});queue();};
     const paint=()=>paintFlyerName(s,n,count,warn,flyer);
     n.oninput=()=>{s.n=n.value;S.svcEdited=true;paint();renderEarnEst();queue();};
     n.onblur=()=>queue();
@@ -3353,7 +3455,22 @@ function renderServices(f){
     offer.onclick=()=>{s.on=s.on===false;S.svcEdited=true;renderServices();queue();};
     if(S.type==="pet")actions.appendChild(offer);
     actions.append(up,dn,x);
-    row.append(copy,pw,actions);
+    // Closed, a job is one line: its name, and a price you can tap up or down.
+    const line=document.createElement("div"); line.className="svc-line";
+    const more=document.createElement("div"); more.className="svc-more"; more.id="svcMore"+i;
+    const open=svcOpen===s||!cleanLine(s.n);
+    const name=document.createElement("button"); name.type="button"; name.className="svc-name"; name.setAttribute("aria-controls",more.id);
+    const nameText=document.createElement("b"), nameHint=document.createElement("span"); name.append(nameText,nameHint);
+    const paintName=()=>{nameText.textContent=cleanLine(s.n)||"New job";nameHint.textContent=offeredRow?(more.hidden?"Edit":"Close"):"Hidden from your page";};
+    const show=on=>{more.hidden=!on;name.setAttribute("aria-expanded",String(on));row.classList.toggle("open",on);paintName();};
+    name.onclick=()=>{const on=more.hidden;svcOpen=on?s:null;show(on);};
+    n.addEventListener("input",paintName);
+    const bump=(d,label)=>{const b=document.createElement("button");b.type="button";b.className="bump";b.textContent=d<0?"\u2212":"+";b.setAttribute("aria-label",label+" "+nm);
+      b.onclick=()=>{const v=priceNum(p.value)||0,by=v>20||(v===20&&d>0)?5:1,next=Math.max(1,Math.min(200,v+d*by));if(next===v)return;s.p=String(next);p.value=s.p;s.t=1;S.svcEdited=true;renderEarnEst();queue();};return b;};
+    pw.prepend(bump(-1,"Lower the price of")); pw.append(bump(1,"Raise the price of"));
+    row.classList.toggle("off",!offeredRow);
+    line.append(name,pw); more.append(copy,actions); row.append(line,more);
+    show(open);
     paint();
     list.appendChild(row);
   });
@@ -3363,7 +3480,7 @@ function renderServices(f){
   syncTaglineLimit();
 }
 $("#addSvc").onclick=()=>{
-  S.services.push({n:"",p:""});S.svcEdited=true;renderServices();queue();
+  const added={n:"",p:""};S.services.push(added);svcOpen=added;S.svcEdited=true;renderServices();queue();
   const ins=document.querySelectorAll("#svcList .svc-flyer input");const last=ins[ins.length-1];if(last)last.focus();
 };
 
@@ -3520,21 +3637,28 @@ function renderSnowPlan(){
   box.hidden=!(S.type==="snow"||S.type==="both");w.innerHTML="";
   [["1","After 1 inch"],["2","After 2 inches"],["3","After 3 inches"],["any","Any snow"]].forEach(it=>{const b=document.createElement("button");b.type="button";b.textContent=it[1];b.setAttribute("aria-pressed",String((S.snowTrigger||"2")===it[0]));b.onclick=()=>{S.snowTrigger=it[0];renderSnowPlan();queue();};w.appendChild(b);});
 }
+let hoursSplit=false;
 function renderHours(){
   const box=$("#hoursBox"); box.innerHTML="";
   const on=S.sched.map((x,i)=>x.on?i:-1).filter(i=>i>=0);
   $("#daysHint").textContent=on.length?(on.length+" day"+(on.length>1?"s":"")+" on. Faded days are days off."):"All days are off right now. Tap a day to turn it on.";
   if(!on.length){const p=document.createElement("p");p.className="hours-empty";p.textContent="Turn on a day and you can set the hours you are free.";box.appendChild(p);return;}
   const lab=document.createElement("label");lab.className="lvl-q";lab.style.cssText="display:block;font-weight:700;margin:20px 0 10px";lab.textContent="Hours you are free";box.appendChild(lab);
-  on.forEach(i=>{
-    const x=S.sched[i],row=document.createElement("div");row.className="hrow";
-    const dn=document.createElement("span");dn.className="dn";dn.textContent=DFULL[i];
-    const mk=(val,aria)=>{const sel=document.createElement("select");sel.setAttribute("aria-label",DFULL[i]+" "+aria);TIMES.forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t12(t);if(t===val)o.selected=true;sel.appendChild(o);});return sel;};
+  // Days with the same hours share one row until the kid asks to split them.
+  const sets=[];
+  on.forEach(i=>{const k=S.sched[i].from+"|"+S.sched[i].to,g=hoursSplit?null:sets.find(x=>x.k===k);if(g)g.days.push(i);else sets.push({k,days:[i]});});
+  sets.forEach(({days})=>{
+    const i=days[0],x=S.sched[i],row=document.createElement("div");row.className="hrow";
+    const run=days.every((d,at)=>!at||d===days[at-1]+1),label=days.length===1?DFULL[i]:days.length===7?"Every day":run&&days.length>2?DFULL[i].slice(0,3)+" to "+DFULL[days[days.length-1]].slice(0,3):days.map(d=>DFULL[d].slice(0,3)).join(", ");
+    const apply=()=>days.forEach(d=>{S.sched[d].from=x.from;S.sched[d].to=x.to;});
+    const dn=document.createElement("span");dn.className="dn";dn.textContent=label;
+    const mk=(val,aria)=>{const sel=document.createElement("select");sel.setAttribute("aria-label",label+" "+aria);TIMES.forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t12(t);if(t===val)o.selected=true;sel.appendChild(o);});return sel;};
     const a=mk(x.from,"start time"),b=mk(x.to,"end time"),to=document.createElement("span");to.className="to";to.textContent="to";
-    a.onchange=()=>{x.from=a.value;if(tmins(x.from)>=tmins(x.to)){const k=Math.min(TIMES.indexOf(x.from)+2,TIMES.length-1);x.to=TIMES[k];if(x.to===x.from)x.from=TIMES[Math.max(0,k-2)];}renderHours();queue();};
-    b.onchange=()=>{x.to=b.value;if(tmins(x.to)<=tmins(x.from)){const k=Math.max(TIMES.indexOf(x.to)-2,0);x.from=TIMES[k];if(x.to===x.from)x.to=TIMES[Math.min(TIMES.length-1,k+2)];}renderHours();queue();};
+    a.onchange=()=>{x.from=a.value;if(tmins(x.from)>=tmins(x.to)){const k=Math.min(TIMES.indexOf(x.from)+2,TIMES.length-1);x.to=TIMES[k];if(x.to===x.from)x.from=TIMES[Math.max(0,k-2)];}apply();renderHours();queue();};
+    b.onchange=()=>{x.to=b.value;if(tmins(x.to)<=tmins(x.from)){const k=Math.max(TIMES.indexOf(x.to)-2,0);x.from=TIMES[k];if(x.to===x.from)x.to=TIMES[Math.min(TIMES.length-1,k+2)];}apply();renderHours();queue();};
     row.appendChild(dn);row.appendChild(a);row.appendChild(to);row.appendChild(b);box.appendChild(row);
   });
+  if(on.length>1&&(hoursSplit||sets.some(g=>g.days.length>1))){const sp=document.createElement("button");sp.type="button";sp.className="link";sp.textContent=hoursSplit?"Group days with the same hours":"Set each day separately";sp.onclick=()=>{hoursSplit=!hoursSplit;renderHours();};box.appendChild(sp);}
   const ql=document.createElement("label");ql.style.cssText="display:block;font-weight:700;margin:14px 0 6px;font-size:15px";ql.textContent="Quick hours for all my days";box.appendChild(ql);
   const q=document.createElement("div");q.className="hours-quick";
   [["After school","16:00","20:00"],["All day","08:00","20:00"],["Mornings","08:00","12:00"]].forEach(pr=>{const bt=document.createElement("button");bt.type="button";bt.textContent=pr[0]+" ("+t12(pr[1])+" to "+t12(pr[2])+")";bt.onclick=()=>{S.sched.forEach(x=>{if(x.on){x.from=pr[1];x.to=pr[2];}});renderHours();queue();};q.appendChild(bt);});
@@ -3975,7 +4099,36 @@ function goalJobsHTML(profit,goal,avg,services){
 }
 
 let lastProfit=0, showAll=false, showAllCosts=false, PJ={h:2,r:15,c:0};
+// A new kid sees the one thing to do next. Earnings, goals, missions and charts
+// arrive when there is something real to show, or when the kid asks for them.
+let bossShowAll=false;
+function bossRequests(){return typeof jobsFilterRows!=="undefined"&&Array.isArray(jobsFilterRows)?jobsFilterRows.length:0;}
+function bossFresh(){return !bossShowAll&&!B.jobs.length&&!B.costs.length&&!B.upcoming.length;}
+function bossNext(){
+  const need=typeof missing==="function"?missing():[],live=normUrl(S.siteUrl||"");
+  let asked="";try{asked=localStorage.getItem("hb-ask")||"";}catch(e){}
+  if(bossRequests())return {h:"You have a request.",p:"A parent answers it. Then the job shows up here.",b:[]};
+  if(live)return {h:"Tell five neighbors.",p:"Your page is live. Most first jobs come from someone close by, so start with people you know.",b:[["flyers","Print a flyer"],["share","Copy a message to send"]]};
+  if(need.length)return {h:"Finish your page.",p:"It still needs "+need.map(x=>x.t).join(" and ")+".",b:[["build","Keep building"]]};
+  if(asked)return {h:"Waiting for your parent.",p:"They have your invitation. When they are ready, open your page together.",b:[["golive","Open my page"]]};
+  return {h:"Show your page to a parent.",p:"It’s ready. Once they say yes, neighbors can book you.",b:[["golive","Get a parent’s yes"]]};
+}
+function renderBossNext(){
+  const x=bossNext();
+  $("#bossBody").innerHTML='<div class="bcard next-up"><p class="who2">Do this next</p><h2>'+esc(x.h)+'</h2><p class="lead">'+esc(x.p)+'</p>'+x.b.map((b,i)=>'<button type="button" class="btn'+(i?" ghost":"")+' block" data-next="'+b[0]+'">'+esc(b[1])+'</button>').join("")+'</div>'
+    +'<div class="bcard quiet"><p><b>Did a job already?</b> Log it to start tracking what you earn.</p><div class="mbtns"><button type="button" class="btn ghost" data-act="logJob">Log a job</button><button type="button" class="btn ghost" data-next="tools">See all my tools</button></div></div>';
+  $("#bossBody").querySelectorAll("[data-next]").forEach(b=>{b.onclick=()=>{
+    const to=b.dataset.next;
+    if(to==="tools"){bossShowAll=true;renderBoss();window.scrollTo(0,0);}
+    else if(to==="flyers")setMode("flyers");
+    else if(to==="share")copyText(shareText(),"Message copied. Paste it in a text.");
+    else{setMode("build");walk(to==="build"?(missing()[0]||{step:0}).step:7);}
+  };});
+}
 function renderBoss(){
+  const home=document.getElementById("boss"),fresh=bossFresh();
+  if(home&&home.classList)home.classList.toggle("is-fresh",fresh);
+  if(fresh){renderBossNext();return;}
   const newly=syncMissions();
   const st=stats(), ri=rankIndex(st.count), rk=RANKS[ri], nx=RANKS[ri+1], c=resolve(true);
   const prog=nx?Math.round(10*(st.count-rk.min)/(nx.min-rk.min)):10;
@@ -3991,21 +4144,22 @@ function renderBoss(){
   const costRows=shownCosts.map(x=>`<div class="job" role="button" tabindex="0" data-act="editCost" data-id="${esc(x.id)}"><div class="who"><b>${esc(x.label||"Cost")}</b><span>${fmtDate(x.date)}</span></div><div class="amt">${money(-num(x.amount))}</div></div>`).join("");
   const regChips=st.reps.slice(0,6).map(r=>`<button type="button" class="reg-chip" data-act="regMsg" data-name="${esc(r.name)}">${esc(r.name)} (${r.n})</button>`).join("");
   const sugg=Math.ceil(PJ.h*PJ.r+PJ.c);
+  const any=bossShowAll||st.count>0,some=bossShowAll||st.count>2;
   $("#bossBody").innerHTML=`
   ${storageOK?"":`<div class="notice">This browser could not save your records. Export them before leaving, or open Hustle Builder in a browser that allows storage.</div>`}
-  ${weeklyEarningsHTML()}
+  ${any?weeklyEarningsHTML():""}
 
   ${todayHTML()}
 
-  ${missionsHTML()}
+  ${any?missionsHTML():""}
 
-  <div class="bcard rank">
+  ${any?`<div class="bcard rank">
     <p class="who2">${esc(c.biz)}</p>
     <div class="nm">${rk.n}</div>
     <p class="d">${rk.d}</p>
     <div class="pb" aria-hidden="true">${segs}</div>
     <p class="next">${nx?`${nx.min-st.count} more job${nx.min-st.count===1?"":"s"} to ${nx.n}.`:"Top rank. Now stay there."}</p>
-  </div>
+  </div>`:""}
 
   <div class="bcard">
     <div class="money"><div class="big" id="profit">${money(lastProfit)}</div><div class="lbl">Profit</div></div>
@@ -4031,7 +4185,7 @@ function renderBoss(){
     ${moneyJarsHTML(st.profit)}
   </div>
 
-  <div class="bcard">
+  ${some?`<div class="bcard">
     <h3>Last 8 weeks</h3>
     ${chartSVG(st.weeks)}
     <p class="small2">Money collected each week, starting Monday.</p>
@@ -4047,7 +4201,7 @@ function renderBoss(){
     </div>
     ${st.hourly===null?`<p class="small2">Add hours when you log a job and your real hourly rate shows up here.</p>`:""}
     ${regChips?`<p class="small2" style="margin-bottom:4px"><b>Your regulars</b> — tap a name to copy a friendly check-in:</p><div class="reg-chips">${regChips}</div><button type="button" class="link" data-act="seasonMsg">Copy a general check-in</button>`:""}
-  </div>
+  </div>`:""}
 
   <div class="bcard">
     <h3>Business playbook &amp; scripts</h3>
@@ -5150,7 +5304,7 @@ function flyerCfg(){
     else why="Add a valid parent’s phone number in Website, step 5, to use the text option.";
   }else{
     if(url){qrText=url;urlText=url.replace(/^https?:\/\//i,"").replace(/\/$/,"");ok=true;}
-    else why=S.siteUrl.trim()?"That link doesn’t look right. It should look like hustlebuilder.org/sam.":"Publish your website at step 8, or choose “Text my parent” to make a free flyer now.";
+    else why=S.siteUrl.trim()?"That link doesn’t look right. It should look like hustlebuilder.org/sam.":"Publish your website at Go live, or choose “Text my parent” to make a free flyer now.";
   }
   return {fmt:S.flyerFmt,style:S.flyerStyle,theme:S.theme,font:S.siteFont||"",qrMode:S.flyerQr,type:c.type,pets:c.pets||[],biz:c.biz,tagline:c.tagline,town:S.town.trim(),first:c.first,services:c.services.slice(),accent:(RIGS[S.palette]||RIGS.mower).c,qrText,urlText,ok,why,showPhone:!!(S.flyerPhone&&S.phone.trim()),phone:S.phone.trim(),parentName:c.parentName};
 }
@@ -8009,8 +8163,9 @@ function renderFilteredJobs(){
   const empty=$("#jobEmpty");if(empty){const authed=!!((typeof sessionEmail!=="undefined"&&sessionEmail)||(typeof pubSession==="function"&&pubSession()&&pubSession().email)||(typeof kidJobsCode==="function"&&kidJobsCode())||jobsFilterRows.length||jobsFilterChoices.length);empty.hidden=visible.length>0;empty.textContent=!authed?"Sign in with the parent account to see booking requests. Your local job log is below.":(jobsKidFilter?"No booking requests for "+label+" yet. Share their live link or drop 10 flyers — new requests land right here.":"No booking requests yet. Share your link in a neighborhood group or drop 10 flyers — your first request lands right here.");}
   const inquiries=visible.filter(j=>j.inquiry).length,bookings=visible.length-inquiries;
   const summary=$("#jobFilterSummary");if(summary)summary.textContent="Showing "+bookings+" booking"+(bookings===1?"":"s")+(inquiries?" and "+inquiries+" question"+(inquiries===1?"":"s"):"")+" · "+label;
+  // A first request changes what a new kid should do next.
+  if(typeof bossFresh==="function"&&typeof hbCurrentMode==="function"&&hbCurrentMode()==="boss"&&bossFresh())renderBoss();
 }
-
 async function loadMyJobs(options){
   options=options||{};
   if(typeof kidEditActive==="function"&&kidEditActive()){await loadKidScopedJobs(options);return;}
@@ -9512,7 +9667,8 @@ function closeIntro(){
   const box=$("#intro");if(!box||box.hidden)return;
   try{sessionStorage.setItem(INTRO_KEY,"seen");if($("#introRemember").checked)localStorage.setItem(INTRO_KEY,"skip");else localStorage.removeItem(INTRO_KEY);}catch(e){}
   box.hidden=true;document.body.classList.remove("intro-open");introBackground.forEach(el=>el.inert=false);introBackground=[];
-  const target=introReturnFocus&&introReturnFocus!==document.body&&introReturnFocus.isConnected?introReturnFocus:$("#stepJump");
+  const target=introReturnFocus&&introReturnFocus!==document.body&&introReturnFocus.isConnected?introReturnFocus:document.querySelector(".step.on > h2");
+  if(!target)return;if(target.tagName==="H2")target.tabIndex=-1;
   target.focus({preventScroll:true});
 }
 const introStart=$("#introStart"), introSkip=$("#introSkip"), introBox=$("#intro");
@@ -9810,7 +9966,7 @@ else if(accountQ||gearQ){
 }
 else if(cleanJobsSlugQ&&typeof showKidJobs==="function")showKidJobs(cleanJobsSlugQ);
 else if(startQ.get("jobs"))setMode("boss");
-else if(!askQ&&!cleanDraftQ)go(Number.isInteger(S.builderStep)?S.builderStep:0);
+else if(!askQ&&!cleanDraftQ)go(PATH.includes(S.builderStep)?S.builderStep:Number.isInteger(S.builderStep)&&S.builderStep>3?7:0);
 refreshParentLink();
 syncLiveUrlFields();
 paintExampleRates();
