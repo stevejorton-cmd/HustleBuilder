@@ -606,6 +606,8 @@ body.invited :is(.stage,.peek-strip,#missing,#launchTrack,.step-tools,.seg,.nav,
 .look :is(.callout,.launch-price){background:none;box-shadow:none;border:0;border-radius:0;padding:4px 0}
 .look .missing{border-top:4px solid var(--warn2)}
 .look .acct-waiting{border-top:4px solid var(--warn2)}
+.look .kidjob .job-change{padding:12px 14px;border:0;border-top:4px solid var(--warn2);border-radius:0;background:none;padding-inline:0}
+.look .kidjob .job-change p:last-child{margin-bottom:0}
 .look .studio-card .sc-tag{background:none;border-color:var(--line)}
 .look .bcard.booking-inbox,:root[data-business-style="neighbor"] .look .bcard.booking-inbox{background:none;box-shadow:none;padding-inline:0}
 .look .kidjob{border:0;border-radius:var(--r);background:var(--surface);box-shadow:none}
@@ -7485,9 +7487,9 @@ if(pubPayBtn)pubPayBtn.onclick=async()=>{
   const ok=await payPlan(chosenPlan(), t=>{const box=$("#pubOk"); if(box)box.textContent=t;});
   if(ok){try{const me=await pubApi("/api/me",{method:"GET"}); if(me.ok)showHosting(me);}catch(e){}}
 };
-function confirmModal(html, yesLabel){
+function confirmModal(html, yesLabel, noLabel){
   return new Promise(res=>{
-    openModal(html+'<div class="mbtns"><button type="button" class="btn" id="cfYes">'+(yesLabel||"Replace the live page")+'</button><button type="button" class="btn outline" id="cfNo">Cancel</button></div>');
+    openModal(html+'<div class="mbtns"><button type="button" class="btn" id="cfYes">'+(yesLabel||"Replace the live page")+'</button><button type="button" class="btn outline" id="cfNo">'+(noLabel||"Cancel")+'</button></div>');
     modalDismiss=()=>res(false);
     mbody.querySelector("#cfYes").onclick=()=>{modalDismiss=null;closeModal();res(true);};
     mbody.querySelector("#cfNo").onclick=closeModal;
@@ -8513,7 +8515,7 @@ function renderFilteredJobs(){
           bridge='<div class="bridge-row">'+(inLog?'<span class="bridge-done">Logged in earnings ✓</span>':'<button type="button" data-bridge-log="'+esc(j.id)+'">+ Log to earnings</button>')+'</div>';
         }
       }
-      return '<div class="kidjob">'+(owner?'<span class="job-owner">'+esc(owner)+'</span>':'')+'<b>'+esc(j.service)+'</b><span>'+esc(j.when||"")+'</span><span>'+esc(j.firstName)+' · '+esc(j.place)+'</span><span class="jobst">'+esc(jobLabel(j.status))+'</span>'+quote+details+series+cancelNote+proposed+repeating+acts+cancelSeries+ask+pay+smsRow+bridge+'</div>';
+      return '<div class="kidjob">'+(owner?'<span class="job-owner">'+esc(owner)+'</span>':'')+'<b>'+esc(j.service)+'</b><span>'+esc(j.when||"")+'</span><span>'+esc(j.firstName)+' · '+esc(j.place)+'</span><span class="jobst">'+esc(jobLabel(j.status))+'</span>'+quote+details+series+(j.action&&!terminal&&j.clash?'<div class="job-change"><p><b>Same time as another job.</b> '+esc(j.clash)+'</p></div>':'')+cancelNote+proposed+repeating+acts+cancelSeries+ask+pay+smsRow+bridge+'</div>';
     }).join("");
   const empty=$("#jobEmpty");if(empty){const authed=!!((typeof sessionEmail!=="undefined"&&sessionEmail)||(typeof pubSession==="function"&&pubSession()&&pubSession().email)||(typeof kidJobsCode==="function"&&kidJobsCode())||jobsFilterRows.length||jobsFilterChoices.length);empty.hidden=visible.length>0;empty.textContent=!authed?"Sign in with the parent account to see booking requests. Your local job log is below.":(jobsKidFilter?"No booking requests for "+label+" yet. Share their live link or drop 10 flyers — new requests land right here.":"No booking requests yet. Share your link in a neighborhood group or drop 10 flyers — your first request lands right here.");}
   const inquiries=visible.filter(j=>j.inquiry).length,bookings=visible.length-inquiries;
@@ -8641,8 +8643,16 @@ async function updateMyJob(btn){
   const buttons=Array.from($("#jobList").querySelectorAll("button[data-job],button[data-ask-cancel],select[data-series-count]"));buttons.forEach(b=>b.disabled=true);
   const status=$("#jobStatus");if(status)status.textContent="Saving request…";
   try{
-    const data=await pubApi("/api/job/"+btn.getAttribute("data-job"),{body:{status:next,json:true,...((next==="accept-reschedule"||next==="decline-reschedule")?{start:btn.getAttribute("data-start")}: {}),...(next==="approve-series"?{start:seriesStart,...(seriesCount?{count:seriesCount}:{})}:{})}});
+    const save=both=>pubApi("/api/job/"+btn.getAttribute("data-job"),{body:{status:next,json:true,...(both?{both:true}:{}),...((next==="accept-reschedule"||next==="decline-reschedule")?{start:btn.getAttribute("data-start")}: {}),...(next==="approve-series"?{start:seriesStart,...(seriesCount?{count:seriesCount}:{})}:{})}});
+    let data=await save(false);
     if(epoch!==privateViewEpoch||key!==privateViewKey())return;
+    if(!data.ok&&data.error==="clash"){
+      const both=await confirmModal('<h3>Two jobs at the same time?</h3><p>'+esc(data.message||"")+'</p><p class="small2" style="margin:0 0 16px">Nothing has been confirmed yet.</p>',"Confirm anyway","Go back");
+      if(epoch!==privateViewEpoch||key!==privateViewKey())return;
+      if(!both){if(status)status.textContent="Not confirmed. The request is still waiting for your answer.";return;}
+      data=await save(true);
+      if(epoch!==privateViewEpoch||key!==privateViewKey())return;
+    }
     if(!data.ok){if(status)status.textContent=data.message||"Could not save that change. Refresh requests and try again.";return;}
     jobsActionPending=false;
     await loadMyJobs();

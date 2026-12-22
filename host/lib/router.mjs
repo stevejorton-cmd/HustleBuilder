@@ -854,6 +854,60 @@ async function loadRequests(accountId) {
   return keep;
 }
 
+// Every visit is held for one hour. Two visits clash when those hours overlap.
+// A request without a clock time ("Saturday") is a day the family still has to
+// agree on, so it never clashes.
+const VISIT_MINUTES = 60;
+function wallMinutes(start) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(start || ""));
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 60000 : null;
+}
+const hasClock = (when) => /\d{1,2}:\d{2}\s*[ap]\.?m/i.test(String(when || ""));
+// Bookings of the same kid's business in the hour that begins at start.
+function sameTime(rows, start, { slug, gearBusinessId, skip, statuses = ["confirmed"] }) {
+  const at = wallMinutes(start);
+  if (at == null) return [];
+  return rows.filter((row) => row && row.id !== skip && row.kind !== "inquiry" && statuses.includes(row.status)
+    && (row.slug === slug || (gearBusinessId && row.gearBusinessId === gearBusinessId))
+    && hasClock(row.when) && wallMinutes(row.invite?.start) != null && Math.abs(wallMinutes(row.invite.start) - at) < VISIT_MINUTES);
+}
+// Confirmed hours only, with nothing about who booked them.
+function busyTimes(rows, slug, meta) {
+  const nowDay = new Date().toISOString().slice(0, 10);
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const busy = [];
+  for (const row of rows) {
+    if (!row || row.kind === "inquiry" || row.status !== "confirmed") continue;
+    const sameBiz = row.slug === slug || (meta.gearBusinessId && row.gearBusinessId === meta.gearBusinessId);
+    if (!sameBiz) continue;
+    const start = String((row.invite && row.invite.start) || "");
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(start);
+    if (!m || start.slice(0, 10) < nowDay) continue;
+    const mins = (+m[4]) * 60 + (+m[5]) + VISIT_MINUTES;
+    const endH = Math.floor(mins / 60), endM = mins % 60;
+    const end = endH < 24 ? `${m[1]}-${m[2]}-${m[3]}T${pad2(endH)}:${pad2(endM)}` : `${m[1]}-${m[2]}-${m[3]}T23:59`;
+    busy.push([start.slice(0, 16), end]);
+  }
+  return busy;
+}
+// What a parent should know before saying yes: jobs already confirmed at this
+// time, and other neighbors who are still waiting for the same time.
+function clashNote(rows, row) {
+  if (!row.invite?.start && !row.reschedule) return "";
+  if (!(row.status === "new" || (row.status === "confirmed" && row.reschedule))) return "";
+  if (!row.reschedule && !hasClock(row.when)) return "";
+  const start = row.reschedule ? row.reschedule.start : row.invite.start;
+  const where = { slug: row.slug, gearBusinessId: row.gearBusinessId, skip: row.id };
+  const booked = sameTime(rows, start, where), waiting = sameTime(rows, start, { ...where, statuses: ["new"] });
+  if (booked.length) return clashMessage(row, booked);
+  if (waiting.length) return (waiting.length === 1 ? "Another neighbor wants" : waiting.length + " other neighbors want") + " this time too: " + waiting.slice(0, 3).map(clashLine).join("; ") + (waiting.length > 3 ? "; and more" : "") + ".";
+  return "";
+}
+const clashLine = (row) => (row.service || "A job") + " for " + (row.firstName || "a neighbor") + ", " + (row.when || "");
+function clashMessage(row, clashes) {
+  return (row.kid || "Your kid") + " already has " + (clashes.length === 1 ? "a job" : clashes.length + " jobs") + " at that time: " + clashes.slice(0, 3).map(clashLine).join("; ") + (clashes.length > 3 ? "; and more" : "") + ".";
+}
+
 async function saveRequests(accountId, rows) {
   await writeJson("requests/" + accountId + ".json", rows);
 }
@@ -4181,6 +4235,7 @@ async function routeRequest(req) {
     if(row.reschedule){
       return bookingPage(token,row,account,origin,row.reschedule.start===start?"This time change is already waiting for the parent’s approval.":"A time change is already waiting for approval.",row.reschedule.start===start?200:409);
     }
+    if(sameTime(rows,start,{slug:row.slug,gearBusinessId:row.gearBusinessId,skip:row.id}).length)return bookingPage(token,row,account,origin,"That time is already booked. Please choose another time.",409);
     if(await countKey(counterKey("reschedule",token),30))return bookingPage(token,row,account,origin,"Too many time-change requests today. Please try again tomorrow.",429);
     row.reschedule={start,when:new Intl.DateTimeFormat("en-US",{timeZone:tzOf(account),weekday:"short",month:"long",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(instant)),requestedAt:new Date().toISOString()};
     const action=siteOrigin(origin)+"/api/job/"+row.actionToken;
@@ -4292,6 +4347,8 @@ async function routeRequest(req) {
         job.unreadMessages=parentUnread(row);
         const hint=repeatOffer(row);
         if(hint&&!row.reschedule)job.recurrence={...hint,start:row.invite.start};
+        const clash=clashNote(rows,row);
+        if(clash)job.clash=clash;
         const phoneOnly=customerPhoneOnly(row);
         if(phoneOnly){job.customerPhone=phoneOnly;job.phoneOnly=true;}
       }
@@ -4358,6 +4415,24 @@ async function routeRequest(req) {
       if(!["confirmed","done","cancelled","accept-reschedule","decline-reschedule","keep-booking","approve-series","cancel-series"].includes(next))return jobFail(400,"status","Choose a valid booking action.");
       if(["cancelled","done"].includes(row.status)&&next!==row.status&&next!=="cancel-series")return jobFail(409,"terminal","This booking is already finished. Create a new request for another job.");
       if(['confirmed','done','approve-series','accept-reschedule'].includes(next)&&row.quote&&!quoteAccepted(row))return body.json===true?json(409,{ok:false,error:'quote',message:'The customer must accept the current quote revision first.'}):shell(409,'Quote needs acceptance','<h1>Quote needs acceptance</h1><p>The customer must accept the current quote revision before you confirm or finish this job.</p><p><a href="/api/job/'+row.actionToken+'">Review quote and questions</a></p>');
+      // The parent may still take two jobs in one hour. They have to say so.
+      if(body.both!==true&&body.both!=="1"){
+        const clashFail=(message)=>body.json===true?json(409,{ok:false,error:"clash",message}):shell(409,"Two jobs at one time",'<h1>Two jobs at the same time?</h1><p role="alert">'+mailEscape(message)+'</p><p>Nothing has been confirmed yet.</p><form method="post"><input type="hidden" name="both" value="1">'+["start","count"].filter(k=>body[k]!=null).map(k=>'<input type="hidden" name="'+k+'" value="'+mailEscape(String(body[k]).slice(0,40))+'">').join("")+'<button name="status" value="'+next+'">Confirm anyway</button></form><p><a href="/api/job/'+row.actionToken+'">Go back</a></p>');
+        const where={slug:row.slug,gearBusinessId:row.gearBusinessId,skip:row.id};
+        if(next==="confirmed"&&row.status!=="confirmed"&&hasClock(row.when)){
+          const clashes=sameTime(rows,row.invite?.start,where);
+          if(clashes.length)return clashFail(clashMessage(row,clashes));
+        }
+        if(next==="accept-reschedule"&&row.reschedule&&body.start===row.reschedule.start){
+          const clashes=sameTime(rows,row.reschedule.start,where);
+          if(clashes.length)return clashFail(clashMessage(row,clashes));
+        }
+        if(next==="approve-series"&&repeatOffer(row)&&hasClock(row.when)){
+          const starts=recurrencePlan(row,{count:Number(body.count),tz:tzOf(account)})?.starts||[];
+          const clashes=[...new Set(starts.flatMap((start,i)=>i===0&&row.status==="confirmed"?[]:sameTime(rows,start,where)))];
+          if(clashes.length)return clashFail(clashMessage(row,clashes).replace(" at that time: "," during these visits: "));
+        }
+      }
       await ensureBookingLink(row,account);
       if(next==="approve-series"||next==="cancel-series"){
         const result=next==="approve-series"?await approveSeries(account,rows,row,body,origin):await cancelSeries(account,rows,row,origin,"family");
@@ -4410,6 +4485,7 @@ ${updateMessage?`<p role="status"><b>${mailEscape(updateMessage)}</b></p>`:""}
 <p>${mailEscape([row.kid,row.business].filter(Boolean).join(" · "))}</p>
 <p>${mailEscape(row.firstName||"Neighbor")} · ${mailEscape(row.when||"")}</p>
 <p>Status: <b>${mailEscape(row.status)}</b></p>
+${clashNote(rows,row)?'<p role="note"><b>Same time as another job.</b> '+mailEscape(clashNote(rows,row))+'</p>':""}
 ${row.series?`<p>Visit ${Number(row.series.index)} of ${Number(row.series.total)} in the approved repeating schedule. Each visit can be changed separately.</p><form method="post"><p>Cancel all future, uncompleted visits in this schedule. Completed visits and other bookings stay as they are.</p><button name="status" value="cancel-series" class="alt">Cancel remaining visits</button></form>`:""}
 <p>${mailEscape(row.fields?.contact||"")}<br>${mailEscape(row.address||"")}</p>
 ${visitNote?'<h2>Visit details</h2><p>'+mailEscape(visitNote).replace(/\n/g,"<br>")+'</p>':""}
@@ -4451,21 +4527,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     }
     if (!meta || meta.status !== "live" || !meta.accountId) return withCors(json(200, { ok: true, busy: [] }), req.headers && req.headers.origin);
     const rows = await loadRequests(meta.accountId);
-    const nowDay = new Date().toISOString().slice(0, 10);
-    const pad2 = (n) => String(n).padStart(2, "0");
-    const busy = [];
-    for (const row of rows) {
-      if (!row || row.kind === "inquiry" || row.status !== "confirmed") continue;
-      const sameBiz = row.slug === slug || (meta.gearBusinessId && row.gearBusinessId === meta.gearBusinessId);
-      if (!sameBiz) continue;
-      const start = String((row.invite && row.invite.start) || "");
-      const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(start);
-      if (!m || start.slice(0, 10) < nowDay) continue;
-      const mins = (+m[4]) * 60 + (+m[5]) + 60;
-      const endH = Math.floor(mins / 60), endM = mins % 60;
-      const end = endH < 24 ? `${m[1]}-${m[2]}-${m[3]}T${pad2(endH)}:${pad2(endM)}` : `${m[1]}-${m[2]}-${m[3]}T23:59`;
-      busy.push([start.slice(0, 16), end]);
-    }
+    const busy = busyTimes(rows, slug, meta);
     return withCors(json(200, { ok: true, busy }), req.headers && req.headers.origin);
   }
 
@@ -4530,6 +4592,12 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     const startOk = startInstant != null;
     if (start && startOk && start.slice(0, 10) <= wallIn(Date.now(), tzOf(account)).slice(0, 10)) {
       return withCors(json(400, { ok: false, error: "date", message: "Pick a day that is tomorrow or later." }), req.headers && req.headers.origin);
+    }
+    if (startOk && hasClock(fields.when)) {
+      const rows = await loadRequests(account.id);
+      if (sameTime(rows, start, { slug, gearBusinessId: meta.gearBusinessId }).length) {
+        return withCors(json(409, { ok: false, error: "taken", message: "Someone just booked that time. Pick a different time or day, then send your request again.", busy: busyTimes(rows, slug, meta) }), req.headers && req.headers.origin);
+      }
     }
     const blob = Object.values(fields).join(" ") + " " + start;
     const hitsWords = wordHits(blob);
