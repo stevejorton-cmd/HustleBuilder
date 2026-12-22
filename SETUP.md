@@ -192,7 +192,7 @@ Before real families:
 
 - Set `PUBLISH_TEST_MODE=0`.
 - Decide with a lawyer whether the parent card charge plus the consent text is enough, or whether you need a signed form or a phone call as well.
-- Read the privacy page at `/privacy` and the terms at `/terms` and replace them if the lawyer wants different words. Both are written in `host/lib/router.mjs` (`privacyPage` and `termsPage`); change `LEGAL_UPDATED` when you edit them. The terms promise a full refund within 14 days of a payment (`REFUND_DAYS`). To give one, sign in at `/admin` and use the Refund link on the family's row. In Stripe, the webhook endpoint must also send `charge.refunded` and `charge.dispute.created` so a refund or dispute made inside Stripe ends the plan here too.
+- Read the privacy page at `/privacy` and the terms at `/terms` and replace them if the lawyer wants different words. Both are written in `host/lib/router.mjs` (`privacyPage` and `termsPage`); change `PRIVACY_UPDATED` or `LEGAL_UPDATED` when you edit them. The terms promise a full refund within 14 days of a payment (`REFUND_DAYS`). To give one, sign in at `/admin` and use the Refund link on the family's row. In Stripe, the webhook endpoint must also send `charge.refunded` and `charge.dispute.created` so a refund or dispute made inside Stripe ends the plan here too.
 - Do not collect more than the parent email, the public page, and the calendar jobs described above.
 
 ## Background retries and database idle time
