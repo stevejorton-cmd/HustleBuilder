@@ -14,7 +14,7 @@ function part(start, end) {
 
 test("ink saver is the default flyer and poster look for every job", () => {
   const theme = vm.createContext({});
-  vm.runInContext(part("function flyerTheme(", "function drawHeadline("), theme);
+  vm.runInContext(part("function flyerTheme(", "function scanBand("), theme);
   for (const type of ["lawn", "snow", "both", "pet", "prep", "odd", "wash", "help", "tutor", "sit", "other"]) {
     const ink = theme.flyerTheme({ type, style: "ink", accent: "#FF5B14" });
     assert.equal(ink.bg, "#FFFFFF", type);

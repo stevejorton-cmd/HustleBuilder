@@ -41,7 +41,7 @@ test('pet layouts inherit their selected colors and every job keeps the full boo
 });
 
 test('color flyers keep the chosen scheme for pet care and all other jobs',()=>{
-  const code=source.slice(source.indexOf('function flyerTheme('),source.indexOf('\nfunction drawHeadline('));
+  const code=source.slice(source.indexOf('function flyerTheme('),source.indexOf('\nfunction scanBand('));
   const ctx=vm.createContext({});vm.runInContext(code,ctx);
   for(const type of types)for(const theme of ['hustle','neighbor']){
     const accent=theme==='hustle'?'#D94B3D':'#245B45';
