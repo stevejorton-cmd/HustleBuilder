@@ -85,7 +85,7 @@ test('saved website copies do not offer a generic booking email and can point to
 });
 test('pet-care requests validate pet counts and date ranges before building a request',()=>{
  const nodes={err:{textContent:''},nm:{value:'Casey'},addr:{value:'123 Example'},note:{value:''},ct:{value:'casey@example.com'},freq:{value:"While I'm away"},awayFrom:{value:''},awayTo:{value:''},petCount:{value:'1'},out:{value:''},outWrap:{hidden:true},timeWrap:{hidden:true}};
- const c=vm.createContext({$:id=>nodes[id],C:{pet:true,first:'Alex',biz:'Pet Care'},picked:new Date(),otherOn:()=>false,val:id=>nodes[id]?.value||'',longDate:()=> 'Monday',petLine:()=>'',sel:{value:'Pet visit'},calLine:()=>''});vm.runInContext(part('  function build(needContact){','  var t=$("sendText")'),c);
+ const c=vm.createContext({document:{querySelector:()=>null},$:id=>nodes[id],C:{pet:true,first:'Alex',biz:'Pet Care'},picked:new Date(),otherOn:()=>false,val:id=>nodes[id]?.value||'',longDate:()=> 'Monday',petLine:()=>'',sel:{value:'Pet visit'},calLine:()=>''});vm.runInContext(part('  function build(needContact){','  var t=$("sendText")'),c);
  assert.equal(c.build(true),null);assert.match(nodes.err.textContent,/first and last day/);
  nodes.awayFrom.value='2026-12-10';nodes.awayTo.value='2026-12-09';assert.equal(c.build(true),null);assert.match(nodes.err.textContent,/on or after/);
  nodes.awayTo.value='2026-12-12';nodes.petCount.value='0';assert.equal(c.build(true),null);assert.match(nodes.err.textContent,/whole number/);

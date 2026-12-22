@@ -13,7 +13,7 @@ test('hosted customer pages offer one submit action and describe an unconfirmed 
     const body=html.slice(html.indexOf('<body>'),html.indexOf('<script>window.__C='));
     assert.equal((body.match(/id="sendHost"/g)||[]).length,1,type);
     assert.doesNotMatch(body,/id="sendMail"|Email it instead|>Email</,type);
-    assert.match(body,/Nothing is booked until they confirm/,type);
+    assert.match(body,/Nothing is booked until they say yes/,type);
     assert.match(body,/>Request a job</,type);
   }
 });
@@ -29,7 +29,7 @@ test('review action copies locally without sending to a generic inbox',()=>{
   const nodes={rvErr:{textContent:''},rvName:{value:'Casey'},rvText:{value:'Careful work'},rvStars:{value:'5'},rvOut:{value:''},rvOutWrap:{hidden:true},sendRvMail:{}};
   let copied='';
   const c=vm.createContext({C:{biz:'Taylor’s Pet Care'},$:id=>nodes[id],copyPlain:text=>{copied=text;}});
-  const start=genSource.indexOf('  function rvBuild(){'),end=genSource.indexOf('  var dock=',start);
+  const start=genSource.indexOf('  var hostReview='),end=genSource.indexOf('  var dock=',start);
   vm.runInContext(genSource.slice(start,end),c);
   nodes.sendRvMail.onclick();
   assert.match(copied,/Casey/);assert.match(copied,/Careful work/);

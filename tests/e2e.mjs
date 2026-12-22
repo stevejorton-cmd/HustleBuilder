@@ -167,15 +167,16 @@ try {
     return b.textContent;
   });
   check("open day", !!day, day);
+  await site.evaluate(() => document.querySelector('.rates input[name="job"]').click());
   await site.type("#nm", "Riley");
   await site.type("#ct", "402-555-0199");
   await site.type("#addr", "999 Secret Lane");
   await site.waitForFunction(()=>true,{polling:100});
   await new Promise(r=>setTimeout(r,2700));
   await site.click("#sendHost");
-  try{await site.waitForFunction(() => /Request saved!/.test(document.getElementById("sentBox").textContent),{timeout:15000});}catch(e){console.log("booking status:",await site.$eval("#sentBox",el=>el.textContent));throw e;}
+  try{await site.waitForFunction(() => /Request sent/.test(document.getElementById("sentBox").textContent),{timeout:15000});}catch(e){console.log("booking status:",await site.$eval("#sentBox",el=>el.textContent));throw e;}
   const sent = await site.$eval("#sentBox", (e) => e.textContent);
-  check("booking sent", /Request saved!/.test(sent), sent.slice(0, 80));
+  check("booking sent", /Request sent/.test(sent), sent.slice(0, 80));
   const stored = await fetch(url).then((r) => r.text());
   check("address not stored on page", !stored.includes("999 Secret Lane"));
   if(process.env.SHOTS) await site.screenshot({ path: path.join(out, "live_phone_sent.png") });

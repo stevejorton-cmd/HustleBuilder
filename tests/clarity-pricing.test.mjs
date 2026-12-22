@@ -18,7 +18,7 @@ test('hosted booking has one send action and contact labels match their destinat
   const html=genSite(demoCfg());
   assert.match(html,/id="sendHost"/);
   assert.doesNotMatch(html,/<button[^>]*id="sendMail"/);
-  assert.match(html,/href="#book">Open request form/);
+  assert.match(html,/id="heroCta" href="#book">Request a job/);
   const downloaded=genSite(demoCfg({publish:null}));
   assert.doesNotMatch(downloaded,/<button[^>]*id="sendMail"/);
   assert.match(downloaded,/This is a draft preview/);

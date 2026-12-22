@@ -325,7 +325,7 @@ test("Kid features: custom story keeps parent confirmation, Money Jars & Goal Jo
   }));
   assert.match(siteHtml, /data-svc="Dog walk, 15 minutes"/, "rates items should be tappable with data-svc");
   assert.match(siteHtml, /id="bookSummary"/, "booking form should include live summary strip");
-  assert.match(siteHtml, /Open booking status & questions/, "post-booking confirmation should surface manageUrl button");
+  assert.match(siteHtml, /See or change my request/, "post-booking confirmation should surface manageUrl button");
 
   // Boss helpers: calcJars, goalJobsHTML, prepChecklistHTML, csvEsc
   const ctx = vm.createContext({
