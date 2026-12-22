@@ -114,13 +114,13 @@ export function seasonOffer(now = new Date()) {
     id: "summer",
     name: "Summer season, May–Aug",
     end: end(yy, 7, 31),
-    includes: "The page stays online, neighbors can book, and booking emails go to you through August 31, " + yy + "."
+    includes: "Website, booking requests, private messages, flyers, calendar and job tracker for every kid at home, through August 31, " + yy + "."
   });
   const winter = (endYear) => ({
     id: "winter",
     name: "Winter season, Nov–Mar",
     end: end(endYear, 2, 31),
-    includes: "The page stays online, neighbors can book, and booking emails go to you through March 31, " + endYear + "."
+    includes: "Website, booking requests, private messages, flyers, calendar and job tracker for every kid at home, through March 31, " + endYear + "."
   });
   const tooShort = (offer) => Date.parse(offer.end) - now.getTime() < SEASON_MIN_DAYS * 864e5;
   if (m >= 3 && m <= 7) {
@@ -138,7 +138,7 @@ export function yearOffer(now = new Date()) {
     id: "year",
     name: "Full year",
     end,
-    includes: "The page stays online for 365 days, through " + niceDate(end) + ". Booking emails and the family calendar are included."
+    includes: "Everything in the season plan for 365 days, through " + niceDate(end) + "."
   };
 }
 

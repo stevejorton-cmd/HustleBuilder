@@ -49,8 +49,8 @@ try{
  await qrPreview.waitForFunction(()=>{
    if(typeof qrcode!=="function")return false;
    const cv=document.getElementById('exampleFlyer');if(!cv)return false;
-   const q=qrcode(0,'M');q.addData('https://hustlebuilder.org/taylor-demo');q.make();const n=q.getModuleCount(),cell=228/(n+8),ctx=cv.getContext('2d');
-   for(let r=0;r<n;r++)for(let c=0;c<n;c++){const px=ctx.getImageData(Math.floor(56+(c+4.5)*cell),Math.floor(812+(r+4.5)*cell),1,1).data;const dark=px[0]<128&&px[1]<128&&px[2]<128;if(dark!==q.isDark(r,c))return false;}
+   const q=qrcode(0,'M');q.addData('https://hustlebuilder.org/taylor-demo');q.make();const n=q.getModuleCount(),cell=174/(n+8),ctx=cv.getContext('2d');
+   for(let r=0;r<n;r++)for(let c=0;c<n;c++){const px=ctx.getImageData(Math.floor(56+(c+4.5)*cell),Math.floor(844+(r+4.5)*cell),1,1).data;const dark=px[0]<128&&px[1]<128&&px[2]<128;if(dark!==q.isDark(r,c))return false;}
    return true;
  });
  assert.equal(await qrPreview.$eval('#exampleFlyer',el=>el.closest('a').getAttribute('href')),'/taylor-demo');pass('front-page flyer renders a working QR matrix for the Taylor demo after QR library loads');

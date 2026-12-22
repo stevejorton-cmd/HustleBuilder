@@ -190,7 +190,7 @@ test("the builder gives a parent a clear way back in", async () => {
   assert.match(src, /id="acctSignIn"/, "the account screen has its own sign-in form");
   assert.match(src, /id="acctSend"/);
   assert.match(src, /id="acctVerify"/);
-  assert.match(src, /class="intro-parent"><a class="link" href="\/\?account=1">Parent\? Sign in/, "the kid intro offers a parent sign-in");
+  assert.match(src, /class="intro-parent"><a class="link" href="\/parents">Parents: see what \$9\.99 gets you<\/a> <a class="link" href="\/\?account=1">Sign in/, "the kid intro offers a parent the price list and a sign-in");
   assert.match(src, /link\.textContent=signedIn\?"Your account":"For parents"/, "the header link becomes Your account");
   assert.match(src, /return !parent&&!\[/, "the kid intro does not pop up for a signed-in parent");
   assert.equal(src.includes('const addr=$("#webAddress"); if(addr&&pubSession()&&pubSession().slug){addr.hidden=false; setTimeout(()=>addr.scrollIntoView'), false, "account links land on the account, not the web-address box");
