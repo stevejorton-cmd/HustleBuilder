@@ -125,6 +125,10 @@ const PHONE_SOURCE = "(?:\\+\\d{1,3}[\\s.-]*)?(?:\\(\\d{3}\\)|\\d{3})[\\s.-]*\\d
 export function stripParentContact(html) {
   let out = decodeContactObfuscation(String(html || ""));
   out = hidePhone(out, "");
+  // The phone pattern below also matches "+3600000" (one hour in ms), which
+  // left neighbors' Add to Google Calendar events zero minutes long. Write the
+  // hour in a form it cannot match, and repair pages already stored without it.
+  out = out.replace(/var en=new Date\(st\.getTime\(\)(?:\+3600000)?\);/g, "var en=new Date(st.getTime()+36e5);");
   out = out.replace(/<script\b[\s\S]*?<\/script\s*>/gi, (script) => script.replace(new RegExp(PHONE_SOURCE, "g"), ""));
   out = out.replace(/window\.location\.href="mailto:"\+C\.email\+[\s\S]*?;/g, 'var sh=document.getElementById("sendHost");if(C.publish&&C.publish.book&&sh){sh.click();return;}var bk=document.getElementById("book");if(bk)bk.scrollIntoView({block:"start"});');
   out = out.replace(/href\s*=\s*(["'])mailto:(?!bookings@hustlebuilder\.org|support@hustlebuilder\.org)[^"']*\1/gi, 'href="#book"');
