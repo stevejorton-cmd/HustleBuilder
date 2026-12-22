@@ -374,6 +374,9 @@ img.scene{object-fit:cover;object-position:60% 45%;display:block}
 .stage .bar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid var(--line);color:var(--ink);background:var(--bg)}
 .stage .bar strong{font-family:var(--display);font-style:normal;font-weight:800;font-size:18px}
 .stage .bar .btn{color:var(--ink);border-color:var(--line)}
+.preview-note{margin:0;padding:12px 16px;font-size:16px;line-height:1.4;color:#1C1400;background:#FFE08A;text-align:center}
+.preview-note[hidden]{display:none}
+@media(min-width:1000px){.stage .preview-note{position:absolute;z-index:3;top:16px;left:50%;transform:translateX(-50%);width:min(340px,calc(100% - 32px));border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28)}}
 .phone{flex:1;min-height:0;position:relative}
 .phone iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 /* Phones give a flex child no usable height, so a sandboxed preview frame stays blank. */
@@ -1662,6 +1665,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
 
   <aside class="stage" id="stage" aria-label="Live preview">
     <div class="bar"><strong>Your site</strong><button type="button" class="btn outline" id="closeSheet" style="min-height:44px;font-size:18px">Back to editing</button></div>
+    <p class="preview-note" id="previewNote" role="status" hidden><b>Your work is saved.</b> The preview is catching up and will update by itself.</p>
     <div class="phone"><iframe id="frame" title="Preview of your website" sandbox="allow-scripts"></iframe></div>
     <p class="caption">Your website preview. Go live lets a parent publish it. Preview requests are not sent.</p>
   </aside>
@@ -2930,6 +2934,9 @@ function applySavedVenmo(name){
 }
 async function saveFamilyVenmo(raw){
   const msg=$("#venmoMsg");
+  // Until a parent agrees, the name stays in the draft on this device. It is
+  // saved to the family with everything else when the page is published.
+  if(!consentOn()){S.venmo=String(raw||"").trim().replace(/^@+/,"");const el=$("#venmo");if(el)el.value=S.venmo;save();queue();return;}
   try{
     const data=await pubApi("/api/venmo",{body:{venmo:raw}});
     if(!data.ok){if(msg)msg.textContent=data.message||"Use letters, numbers, - and _ only.";return;}
@@ -3053,9 +3060,73 @@ function assignPreview(html){
   suppressPreviewLoad++;
   frame.srcdoc=html;
 }
-let previewAbort=null,lastPreviewSig="",lastPreviewRaw="";
+/* preview-private:start
+   The privacy page promises that a draft stays in this browser until a parent
+   consents. The preview is drawn by the server, so nothing a person typed,
+   picked for their week, or uploaded is ever put in that request. Each value is
+   swapped for a one-character stand-in, and the real value goes back into the
+   returned page here, on the device. This runs for every preview, signed in or
+   not, so there is no consent state to get wrong. */
+const PREVIEW_STAND_WEEK=[0,1,2,3,4,5,6].map(()=>({on:true,from:"09:00",to:"17:00"}));
+function previewStandIns(cfg){
+  const cut=(v,n)=>String(v==null?"":v).replace(/\u0000/g,"").slice(0,n).trim();
+  const values=[],prices=[],photos=[];
+  const text=v=>{if(!v)return "";values.push(v);return String.fromCharCode(0xE000+values.length-1);};
+  // Numbers stay numbers so "From $10" and the add-ons still work out.
+  const price=v=>{const p=cleanPrice(cut(v,20));if(!p)return "";if(!(priceNum(p)>0))return text(p);prices.push(fmtPrice(p));return String(9000000+prices.length-1);};
+  const photo=v=>{const t=String(v||"").trim();if(!(/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=\s]+$/.test(t)&&t.length<=2200000)&&!(/^\/assets\/[a-zA-Z0-9._/-]+$/.test(t)&&!t.includes("..")))return "";photos.push(t);return "/assets/stand-in/"+(photos.length-1)+".png";};
+  // The page adds a yard cleanup note for some jobs. Say only that much.
+  const prepJob=n=>/yard cleanup|trim (?:hedges, hand clippers|small hedges)|clear dead plants/i.test(n);
+  const real={first:cut(cfg.first,40),biz:cut(cfg.biz,80),venmo:cut(cfg.venmo,40).replace(/^@/,"")};
+  const sched=Array.isArray(cfg.sched)&&cfg.sched.length===7?cfg.sched:PREVIEW_STAND_WEEK;
+  const services=(cfg.services||[]).slice(0,30).map(x=>{const row={n:cut(x&&x.n,80),p:fmtPrice(cleanPrice(cut(x&&x.p,20)))};const d=cut(x&&x.d,180);if(d)row.d=d;return row;}).filter(x=>x.n);
+  const inbox=inboxValid(cfg.inboxUrl)?{url:String(cfg.inboxUrl).trim().slice(0,300),key:cut(cfg.inboxKey,80)}:null;
+  let site=null;try{const t=String(cfg.publicUrl||"").trim().slice(0,200);if(t){const u=new URL(t);site={url:t,origin:u.origin,ours:/(^|\.)hustlebuilder\.org$/i.test(u.hostname)};}}catch(e){site=null;}
+  const send={type:cfg.type,look:cfg.look,theme:cfg.theme,sky:cfg.sky,art:cfg.art,font:cfg.font,pets:cfg.pets,palette:cfg.palette,snowTrigger:cfg.snowTrigger,seasonOn:cfg.seasonOn,
+    days:PREVIEW_STAND_WEEK.map(()=>true),sched:PREVIEW_STAND_WEEK,
+    first:text(real.first),biz:text(real.biz),town:text(cut(cfg.town,60)),tagline:text(cut(cfg.tagline,120)),about:text(cut(cfg.about,480)),promise:text(cut(cfg.promise,260)),hours:text(cut(cfg.hours,120)),parentName:text(cut(cfg.parentName,60)),venmo:text(real.venmo),
+    seasonPrice:price(cfg.seasonPrice),
+    services:services.map(x=>{const row={n:text(x.n)+(prepJob(x.n)?"\uF8F0yard cleanup\uF8F0":""),p:price(x.p)};if(x.d)row.d=text(x.d);return row;}),
+    proof:(cfg.proof||[]).slice(0,8).map(x=>({a:x&&x.a,b:x&&x.b,cap:x&&x.cap})).filter(x=>x.a&&x.b).map(x=>({a:photo(x.a),b:photo(x.b),cap:text(cut(x.cap,120))})),
+    reviews:(cfg.reviews||[]).slice(0,12).map(x=>({...(x&&x.stars?{stars:x.stars}:{}),n:cut(x&&x.n,40),q:cut(x&&x.q,240)})).filter(x=>x.n&&x.q).map(x=>({...x,n:text(x.n),q:text(x.q)})),
+    inboxUrl:inbox?"https://script.google.com/macros/s/stand-in/exec":"",inboxKey:"",
+    publicUrl:site?(site.ours?"https://hustlebuilder.org/stand-in":"https://stand-in.invalid/x"):""};
+  function fill(html){
+    // Page settings: rebuild the object rather than editing its text.
+    let out=String(html||"").replace(/<script>window\.__C=(\{.*?\});<\/script>/,(full,json)=>{
+      let c;try{c=JSON.parse(json);}catch(e){return full;}
+      Object.assign(c,{first:real.first,biz:real.biz,venmo:real.venmo,days:sched.map(x=>!!x.on),sched:sched.map(x=>({on:!!x.on,from:x.from,to:x.to})),inbox,publicUrl:site?site.url:"",services});
+      return "<script>window.__C="+JSON.stringify(c).replace(/</g,"\\u003c")+";<\/script>";
+    });
+    const week=schedSummary(sched),stood="I’m free: "+esc(schedSummary(PREVIEW_STAND_WEEK))+" ";
+    return out.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/).map(part=>{
+      if(/^<(?:script|style)\b/.test(part))return part;
+      part=part.replace(/\uF8F0[^\uF8F0]*\uF8F0/g,"").split(stood).join(week?"I’m free: "+esc(week)+" ":"");
+      part=part.replace(/(<div class="mono" aria-hidden="true">)[^<]*/,(_,open)=>open+"\uF8F1");
+      part=part.replace(/(<h1 style="font-size:min\()\d+px/,(_,open)=>open+heroFirstPx(real.biz)+"px");
+      part=part.replace(/href="https:\/\/venmo\.com\/[^"]*"/g,href=>href.replace(/%EE%8[0-3]%[89AB][0-9A-F]/g,code=>encodeURIComponent(values[decodeURIComponent(code).charCodeAt(0)-0xE000]||"")));
+      if(site)part=site.ours?part.split("https://hustlebuilder.org/stand-in").join(esc(site.url)):part.split("https://stand-in.invalid/x").join(esc(site.url)).split("https://stand-in.invalid").join(esc(site.origin));
+      return part.replace(/\/assets\/stand-in\/(\d+)\.png|\$9(\d{6})(?!\d)|[\uE000-\uE0FF\uF8F1]/g,(m,pic,cost)=>m==="\uF8F1"?esc((real.first||"A").charAt(0).toUpperCase()):pic!==undefined?esc(photos[+pic]||""):cost!==undefined?esc(prices[+cost]||""):esc(values[m.charCodeAt(0)-0xE000]||""));
+    }).join("");
+  }
+  return {send,fill};
+}
+// First-paint headline size, the same sum the server uses for a published page.
+function heroFirstPx(name){
+  const longest=String(name||"").toUpperCase().split(/[^A-Z0-9&'\u2019\u2018]+/).filter(Boolean).reduce((n,w)=>Math.max(n,w.length),1);
+  return Math.max(15,Math.min(84,Math.floor(346/(longest*0.82))));
+}
+/* preview-private:end */
+// A page shape is reused for every edit that only changes words, so typing
+// needs no request at all. Kept small: one entry is a whole page.
+const previewShapes=new Map();
+// A random label for this page load. It lets the server slow one runaway tab
+// without slowing the rest of a classroom. It is not stored or tied to anyone.
+const previewTab=(()=>{try{return Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,"0")).join("");}catch(e){return "";}})();
+let previewAbort=null,lastPreviewRaw="",previewRetry=0,previewTries=0;
 async function renderSiteViaServer(endpoint,cfg,extra){
   const headers={"content-type":"application/json"};
+  if(endpoint.endsWith("/api/preview")){if(previewTab)headers["x-hb-tab"]=previewTab;}
   if(endpoint==="/api/render-site"){
     if(typeof kidEditActive==="function"&&kidEditActive()){
       const kt=typeof kidEditToken==="function"?kidEditToken():"";
@@ -3068,30 +3139,44 @@ async function renderSiteViaServer(endpoint,cfg,extra){
   const data=await r.json().catch(()=>({}));
   return {status:r.status,ok:r.ok&&data&&data.ok===true,html:data&&data.html||"",message:data&&data.message||""};
 }
+function previewWaiting(on){
+  const note=$("#previewNote");if(note)note.hidden=!on;
+  clearTimeout(previewRetry);previewRetry=0;
+  if(!on){previewTries=0;return;}
+  // 3, 6, 12, 24, then every 30 seconds, with a little spread so a whole
+  // classroom does not come back at the same instant.
+  const wait=Math.min(30000,3000*Math.pow(2,previewTries++))*(0.85+Math.random()*0.3);
+  previewRetry=setTimeout(refresh,wait);
+}
+window.addEventListener("online",()=>{if(previewRetry){previewTries=0;refresh();}});
 async function refresh(){
   const revision=++previewRevision;
-  const cfg=resolve(true);
-  const sig=JSON.stringify(cfg);
-  let html=lastPreviewRaw;
-  if(sig!==lastPreviewSig||!html){
+  const page=previewStandIns(resolve(true));
+  const shape=JSON.stringify(page.send);
+  let html=previewShapes.get(shape);
+  if(!html){
     if(previewAbort){try{previewAbort.abort();}catch(_){}previewAbort=null;}
     previewAbort=typeof AbortController!=="undefined"?new AbortController():null;
+    let failed=false;
     try{
       const origin=(typeof publishOrigin==="function"?publishOrigin():"")||"";
-      const res=await renderSiteViaServer((origin&&origin!==location.origin?origin:"")+"/api/preview",cfg);
+      const res=await renderSiteViaServer((origin&&origin!==location.origin?origin:"")+"/api/preview",page.send);
       if(revision!==previewRevision)return;
-      if(!res.ok||!res.html){
-        if(!lastPreviewRaw)assignPreview('<!doctype html><html lang="en"><meta charset="utf-8"><body style="margin:0;padding:24px;font:15px/1.5 system-ui,sans-serif;background:#20262C;color:#F6F4EF"><p><b>Preview unavailable right now.</b></p><p>Your draft is saved safely on this device.</p></body></html>');
-        return;
-      }
-      html=res.html;lastPreviewRaw=html;lastPreviewSig=sig;
+      if(res.ok&&res.html)html=res.html;else failed=true;
     }catch(e){
-      if(e&&e.name==="AbortError")return;
-      if(revision!==previewRevision)return;
-      if(!lastPreviewRaw)assignPreview('<!doctype html><html lang="en"><meta charset="utf-8"><body style="margin:0;padding:24px;font:15px/1.5 system-ui,sans-serif;background:#20262C;color:#F6F4EF"><p><b>Preview is offline.</b></p><p>Reconnect to refresh the live preview. Your draft stays saved here.</p></body></html>');
+      if((e&&e.name==="AbortError")||revision!==previewRevision)return;
+      failed=true;
+    }
+    if(failed){
+      if(!lastPreviewRaw)assignPreview('<!doctype html><html lang="en"><meta charset="utf-8"><body style="margin:0;padding:24px;font:16px/1.5 system-ui,sans-serif;background:#20262C;color:#F6F4EF"><p><b>Your preview is on its way.</b></p><p>Your work is saved on this device. Keep going.</p></body></html>');
+      previewWaiting(true);
       return;
     }
+    previewShapes.set(shape,html);
+    if(previewShapes.size>12)previewShapes.delete(previewShapes.keys().next().value);
   }
+  previewWaiting(false);
+  html=page.fill(html);lastPreviewRaw=html;
   const sources=[...new Set([...html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]))];
   const embedded=await Promise.all(sources.map(async src=>[src,await previewArtData(src)]));
   if(revision!==previewRevision)return;
@@ -6519,11 +6604,21 @@ function applyPlanChrome(me){
 function pendingPublish(){try{return JSON.parse(localStorage.getItem("hb-publish-pending")||"null");}catch(e){return null;}}
 function savePending(slug){localStorage.setItem("hb-publish-pending",JSON.stringify({slug,at:Date.now()}));}
 function clearPending(){localStorage.removeItem("hb-publish-pending");}
-let slugTimer=0;
+let slugTimer=0,linkIdea="";
+function linkCheckAllowed(){const box=$("#pubConsent");return consentOn()||!!(box&&box.checked);}
+// The parent just agreed. Check the link now, and if it was only our own
+// suggestion and it is taken, move on to the next free idea.
+function checkLinkAfterConsent(){
+  const el=$("#pubSlug");if(!el||el.readOnly||!linkCheckAllowed())return;
+  if(!el.value.trim()||el.value===linkIdea){el.value="";linkIdea="";suggestSlug();}
+  else slugStatus(el.value);
+}
 async function slugStatus(name){
   const el=$("#slugStatus"); if(!el)return;
   const v=String(name||"").trim().toLowerCase();
   if(!v){el.textContent="";return;}
+  // A link name is usually the kid's name. It stays here until a parent agrees.
+  if(!linkCheckAllowed()){el.textContent="We’ll check that this link is free once a parent agrees below.";return;}
   el.textContent="Checking…";
   try{
     const data=await pubApi("/api/slug?name="+encodeURIComponent(v),{method:"GET"});
@@ -6551,6 +6646,7 @@ async function suggestSlug(){
   };
   const rawIdeas=first?[combo,first,first+"-yard",first+"-lawn",first+"-mow",first+"-snow"]:[combo];
   const ideas=rawIdeas.filter((s,i,a)=>s&&s.length>=3&&s.length<=24&&!s.startsWith("-")&&!s.endsWith("-")&&!takenHere(s)&&a.indexOf(s)===i);
+  if(!linkCheckAllowed()){if(ideas.length){el.value=ideas[0];linkIdea=ideas[0];slugStatus(ideas[0]);}return;}
   for(const s of ideas){
     try{
       const data=await pubApi("/api/slug?name="+encodeURIComponent(s),{method:"GET"});
@@ -9242,6 +9338,7 @@ if(customEl){
   });
 }
 const slugInput=$("#pubSlug");
+const consentBox=$("#pubConsent");if(consentBox)consentBox.addEventListener("change",checkLinkAfterConsent);
 if(slugInput)slugInput.addEventListener("input",()=>{clearTimeout(slugTimer);const v=slugInput.value;slugTimer=setTimeout(()=>slugStatus(v),300);});
 async function resumeHosting(kind){
   try{history.replaceState({},"",location.pathname);}catch(e){}
@@ -9296,7 +9393,7 @@ async function resumeHosting(kind){
   const pending=pendingPublish();
   if(!(pending&&pending.slug)||missing().length)return;
   if($("#pubSlug"))$("#pubSlug").value=pending.slug;
-  if($("#pubConsent")&&!$("#pubConsent").checked)$("#pubConsent").checked=true;
+  if($("#pubConsent")&&!$("#pubConsent").checked){$("#pubConsent").checked=true;checkLinkAfterConsent();}
   await pubPush();
   if(box)box.textContent="Payment received. Your site is good through "+through+".";
 }
@@ -9691,7 +9788,7 @@ async function resumeConsent(kind){
   }
   const pending=pendingPublish();
   if($("#pubSlug")&&pending&&pending.slug)$("#pubSlug").value=pending.slug;
-  if($("#pubConsent")&&!$("#pubConsent").checked)$("#pubConsent").checked=true;
+  if($("#pubConsent")&&!$("#pubConsent").checked){$("#pubConsent").checked=true;checkLinkAfterConsent();}
   await pubPush();
 }
 const consentQ=startQ.get("consent");
