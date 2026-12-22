@@ -1587,7 +1587,7 @@ function withCors(result, reqOrigin) {
   const headers = { ...result.headers };
   if (allow) {
     headers["access-control-allow-origin"] = allow;
-    headers["access-control-allow-headers"] = "content-type, authorization, x-admin-secret, x-hb-kid-edit";
+    headers["access-control-allow-headers"] = "content-type, authorization, x-admin-secret, x-hb-kid-edit, x-hb-tab";
     headers["access-control-allow-methods"] = "GET, POST, DELETE, OPTIONS";
     const prevVary = String(headers.vary || headers.Vary || "");
     delete headers.Vary;
@@ -2681,8 +2681,14 @@ async function bumpIp(ip) {
   await (await store()).put(key, String(n));
   return n;
 }
-const IP_LIMIT = 12;
-const CODE_MISS_LIMIT = 60;
+// A school, library or apartment building shares one address, so every limit
+// per address has to fit a full classroom: about 30 kids, or 30 parents at an
+// open house, in one hour. The tighter limits sit on the thing being protected:
+// one inbox, one page, one account, one sign-in code, or one browser tab.
+const EMAILS_PER_ADDRESS = 60;
+const IP_LIMIT = 60;
+const PAGE_IP_LIMIT = 12;
+const CODE_MISS_LIMIT = 300;
 // Family plan ceiling: far above any real family, low enough that one free
 // account cannot be used to park hundreds of 2 MB pages.
 export const MAX_PAGES_PER_ACCOUNT = 20;
@@ -2882,7 +2888,7 @@ async function appendPrivateMessage(account,row,body,origin,author,ip) {
   const thread=row.thread||[],previous=thread.find(message=>message.id===parsed.id);
   if(previous)return previous.author===author&&previous.text===parsed.text?{ok:true,message:'This message was already sent.'}:{status:409,error:'request-id',message:'This send request has already been used. Reload before sending a new message.'};
   if(thread.length>=40)return {status:409,error:'limit',message:'This conversation has reached its 40-message limit.'};
-  if(await countKey(counterKey('thread',row.id+'|'+author),10)||await countKey(counterKey('thread-ip',ip),40))return {status:429,error:'limit',message:'The daily message limit has been reached. Try again tomorrow.'};
+  if(await countKey(counterKey('thread',row.id+'|'+author),10)||await countKey(counterKey('thread-ip',ip),240))return {status:429,error:'limit',message:'The daily message limit has been reached. Try again tomorrow.'};
   const blocked=wordHits(parsed.text).block;if(blocked)return {status:400,error:'moderation',message:'Please remove the blocked word before sending your message.'};
   row.thread=[...thread,{...parsed,author,at:new Date().toISOString()}];
   const parent=author==='customer';
@@ -3135,11 +3141,11 @@ async function routeRequest(req) {
   // shapes under one name.
   const adminRoute = route.startsWith("admin") ? route : (path === "/admin" || path.startsWith("/admin/") ? path.slice(1) : "");
   if (method === "GET" && /^(?:cal\/|calendar\/subscribe\/|event\/|booking\/|cancel\/|ask\/|renew\/|receipt\/)/i.test(route)) {
-    if (!allowBurst("tokget", clientIp(req), 90)) return rateLimitedResp(req.headers && req.headers.origin);
+    if (!allowBurst("tokget", clientIp(req), 300)) return rateLimitedResp(req.headers && req.headers.origin);
   }
 
   if ((method === "GET" || method === "HEAD") && (route.startsWith("site/") || path.startsWith("/api/site/"))) {
-    if (!allowBurst("site", clientIp(req), 90)) return rateLimitedResp(req.headers && req.headers.origin);
+    if (!allowBurst("site", clientIp(req), 300)) return rateLimitedResp(req.headers && req.headers.origin);
     const slug = decodeURIComponent((route || path.replace(/^\/api\//, "")).slice(5));
     const page = await serveSlug(slug, { method, headers: req.headers || {} }, req.origin);
     if (method === "HEAD" && page) {
@@ -3200,7 +3206,7 @@ async function routeRequest(req) {
 
   const cardHit = route.match(/^card\/([a-z0-9][a-z0-9-]{1,40})\.png$/);
   if (method === "GET" && cardHit) {
-    if (!allowBurst("card", clientIp(req), 40)) return rateLimitedResp(req.headers && req.headers.origin);
+    if (!allowBurst("card", clientIp(req), 240)) return rateLimitedResp(req.headers && req.headers.origin);
     const meta = await readJson("pages/" + cardHit[1] + ".json");
     const card = (meta && meta.card) || { title: cardHit[1], line: "Book a day", accent: "#D94B3D" };
     return pngResponse(cardPng(card));
@@ -3208,13 +3214,13 @@ async function routeRequest(req) {
 
   const qrHit = route.match(/^qr\/([a-z0-9][a-z0-9-]{1,40})\.png$/);
   if (method === "GET" && qrHit) {
-    if (!allowBurst("qr", clientIp(req), 40)) return rateLimitedResp(req.headers && req.headers.origin);
+    if (!allowBurst("qr", clientIp(req), 240)) return rateLimitedResp(req.headers && req.headers.origin);
     const buf = await QRCode.toBuffer((origin || "") + "/" + qrHit[1], { type: "png", width: 320, margin: 1, errorCorrectionLevel: "M" });
     return pngResponse(buf);
   }
 
   if (method === "GET" && route === "slug") {
-    if (!allowBurst("slug", clientIp(req), 30)) return rateLimitedResp(req.headers && req.headers.origin);
+    if (!allowBurst("slug", clientIp(req), 240)) return rateLimitedResp(req.headers && req.headers.origin);
     const name = String((req.query && req.query.get && req.query.get("name")) || "").trim().toLowerCase();
     const why = checkSlug(name);
     if (why) return withCors(json(200, { ok: true, available: false, message: why }), req.headers && req.headers.origin);
@@ -3407,7 +3413,7 @@ async function routeRequest(req) {
     if (!email) return withCors(json(400, { ok: false, error: "email" }), req.headers && req.headers.origin);
     const day = new Date().toISOString().slice(0, 10);
     if (await countKey(counterKey("authem", email), 5)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
-    if (await countKey(counterKey("authip", clientIp(req)), 8)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
+    if (await countKey(counterKey("authip", clientIp(req)), EMAILS_PER_ADDRESS)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
     let account = await accountByEmail(email);
     const code = String(randomInt(100000, 1000000));
     if (!account) account = { id: rand(8), email, createdAt: new Date().toISOString(), consentAt: null, plan: null, paidUntil: null, slug: null, slugs: [] };
@@ -3471,7 +3477,7 @@ async function routeRequest(req) {
   }
 
   if (method === "POST" && route === "auth/verify") {
-    if (await countKey(counterKey("authverify", clientIp(req), new Date().toISOString().slice(0, 13)), 60)) return rateLimitedResp(req.headers && req.headers.origin);
+    if (await countKey(counterKey("authverify", clientIp(req), new Date().toISOString().slice(0, 13)), 240)) return rateLimitedResp(req.headers && req.headers.origin);
     const email = emailOk(body.email);
     const code = String(body.code || "").replace(/\s+/g, "");
     if (!email || !/^\d{6}$/.test(code)) return withCors(json(400, { ok: false, error: "code" }), req.headers && req.headers.origin);
@@ -3535,7 +3541,7 @@ async function routeRequest(req) {
   }
 
   if (method === "POST" && route === "funnel") {
-    if (!allowBurst("funnel", clientIp(req), 30)) return rateLimitedResp(req.headers && req.headers.origin);
+    if (!allowBurst("funnel", clientIp(req), 240)) return rateLimitedResp(req.headers && req.headers.origin);
     const event = String(body.event || "");
     if (event !== "ref_visit") return withCors(json(400, { ok: false, error: "event" }), req.headers && req.headers.origin);
     await noteFunnel(event);
@@ -3740,7 +3746,11 @@ async function routeRequest(req) {
   }
 
   if (method === "POST" && route === "preview") {
-    if (!allowBurst("preview", clientIp(req), 180)) return rateLimitedResp(req.headers && req.headers.origin, "Preview is refreshing too fast. Pause for a moment.");
+    // The builder labels each open tab at random. One tab is held to 60 a minute
+    // so it cannot use up the room's share. Callers without a label share 180.
+    const tab = String((req.headers && req.headers["x-hb-tab"]) || "");
+    const labelled = /^[0-9a-f]{16}$/.test(tab);
+    if (!(labelled ? allowBurst("previewtab", tab, 60) : allowBurst("previewbare", clientIp(req), 180)) || !allowBurst("preview", clientIp(req), 1200)) return rateLimitedResp(req.headers && req.headers.origin, "Preview is refreshing too fast. Pause for a moment.");
     if (!body || !body.cfg || typeof body.cfg !== "object" || Array.isArray(body.cfg)) {
       return withCors(json(400, { ok: false, error: "cfg" }), req.headers && req.headers.origin);
     }
@@ -3979,7 +3989,7 @@ async function routeRequest(req) {
     const names = askNames(body);
     const day = new Date().toISOString().slice(0, 10);
     if (await countKey(counterKey("askem", email), 5)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
-    if (await countKey(counterKey("askip", clientIp(req)), 8)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
+    if (await countKey(counterKey("askip", clientIp(req)), EMAILS_PER_ADDRESS)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
     const token = rand(24);
     const expires = new Date(Date.now() + ASK_MS).toISOString();
     await writeJson("asks/" + token + ".json", { email, first: names.first, biz: names.biz, createdAt: new Date().toISOString(), expires, status: "waiting", url: "" });
@@ -4042,7 +4052,7 @@ async function routeRequest(req) {
     // save still succeeds, under a new code, and the other family's row stays.
     const ownsExisting = !!(existing && draftOwnedBy(existing, account, code));
     const freshDraft = !existing || !ownsExisting;
-    if (freshDraft && await countKey(counterKey("draftnew", clientIp(req)), 40)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
+    if (freshDraft && (await countKey(counterKey("draftacct", account.id), 40) || await countKey(counterKey("draftnew", clientIp(req)), 240))) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
     // Two devices editing one kid's build (the kid's tablet and a parent's
     // phone): a save based on an older copy would silently erase the other
     // device's changes. A client that says which version it started from
@@ -4192,7 +4202,7 @@ async function routeRequest(req) {
       else {const draft=await readJson("drafts/"+code+".json");if(draft?.accountId)account=await readJson("accounts/"+draft.accountId+".json");}
     }
     if(!account){const limited=await countKey(counterKey("codemiss",clientIp(req)),CODE_MISS_LIMIT);return json(limited?429:401,{ok:false,error:limited?"limit":"auth"});}
-    if(await countKey(counterKey("kidcancel",clientIp(req)),30))return json(429,{ok:false,error:"limit"});
+    if(await countKey(counterKey("kidcancel",clientIp(req)),120))return json(429,{ok:false,error:"limit"});
     const rows=await loadRequests(account.id),row=rows.find(r=>r.id===body.id);
     if(!row)return json(404,{ok:false,error:"missing"});
     if(!["new","confirmed"].includes(row.status))return json(409,{ok:false,error:"status",message:"This job is already finished or cancelled."});
@@ -4382,7 +4392,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
   }
 
   if (method === "GET" && route === "book") {
-    if (!allowBurst("bookbusy", clientIp(req), 60)) return rateLimitedResp(req.headers && req.headers.origin);
+    if (!allowBurst("bookbusy", clientIp(req), 300)) return rateLimitedResp(req.headers && req.headers.origin);
     let slug = String((req.query && req.query.get && req.query.get("busy")) || "").trim().toLowerCase();
     if (!slug || checkSlug(slug)) return withCors(json(200, { ok: true, busy: [] }), req.headers && req.headers.origin);
     let meta = await readJson("pages/" + slug + ".json");
@@ -4437,7 +4447,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     if (String(body.hp || body.company || "").trim()) return withCors(json(200, { ok: true }), req.headers && req.headers.origin);
     const waited = Number(body.t);
     if (!Number.isFinite(waited) || waited < MIN_FORM_MS) return withCors(json(400, { ok: false, error: "fast", message: "Wait a few seconds, then send it again." }), req.headers && req.headers.origin);
-    if (hits > IP_LIMIT) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
+    if (hits > IP_LIMIT || await countKey(counterKey("bookpage", slug + "|" + ip), PAGE_IP_LIMIT)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
     const day = new Date().toISOString().slice(0, 10);
     if (meta.bookDay !== day) { meta.bookDay = day; meta.bookCount = 0; }
     if ((meta.bookCount || 0) >= 30) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
@@ -5153,7 +5163,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     if (!ses) return withCors(json(401, { ok: false, error: "auth", message: "This edit link is no longer active. Ask your parent to send you a new link." }), req.headers && req.headers.origin);
     const { account, slug } = ses;
     if (method === "POST" && body.action === "ask-cancel") {
-      if (await countKey(counterKey("kidcancel", clientIp(req)), 30)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
+      if (await countKey(counterKey("kidcancel", clientIp(req)), 120)) return withCors(json(429, { ok: false, error: "limit" }), req.headers && req.headers.origin);
       const onlyOne = slugsOf(account).length === 1;
       const rows = await loadRequests(account.id);
       const row = rows.find((r) => r.id === body.id && (r.slug ? r.slug === slug : onlyOne));
