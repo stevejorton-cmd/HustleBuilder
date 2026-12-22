@@ -257,7 +257,7 @@ test("Bug #5: ensureStudio prevents Poster Studio crash after reset and clears u
   const undoBtn = { disabled: false };
   const studioCtx = vm.createContext({
     S: { palette: "ember", type: "lawn" },
-    RIGS: { ember: { c: "#D94B3D" }, grass: { c: "#166534" } },
+    RIGS: { ember: { c: "#CF4335" }, grass: { c: "#166534" } },
     $: id => (id === "#stUndo" ? undoBtn : null)
   });
   vm.runInContext(part("const PW=850", "const foldOpen={};"), studioCtx);

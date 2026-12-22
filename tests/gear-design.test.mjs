@@ -71,7 +71,7 @@ test('cap art is a separate single-ink design with bold plain lettering and no f
 });
 
 test('selected garment colors produce readable artwork and shirt placement changes the mockup', () => {
-  for (const cloth of GEAR_COLORS) for (const accent of ['#000000','#FFFFFF','#245B45','#D94B3D','#BEAA87']) {
+  for (const cloth of GEAR_COLORS) for (const accent of ['#000000','#FFFFFF','#245B45','#CF4335','#BEAA87']) {
     const inks = gearInkColors(accent, cloth.hex);
     assert.notEqual(inks.ink, cloth.hex);
     assert.notEqual(inks.accent, cloth.hex);
