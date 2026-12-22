@@ -4956,7 +4956,8 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
           service: row.service || "A job",
           when: row.when || "",
           firstName: row.firstName || "Neighbor",
-          status: row.status || "new"
+          status: row.status || "new",
+          cancelRequested: !!row.cancelRequestedAt
         }))
       });
     }
