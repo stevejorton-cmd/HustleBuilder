@@ -63,7 +63,7 @@ try {
   // The link from the "trial ended" email.
   await page.goto(renewUrl, { waitUntil: "domcontentloaded" });
   check("the emailed pay link opens the account with the plan picked", page.url() === base + "/?account=1&plan=year", page.url());
-  await page.waitForSelector('#accountSites [data-pay="year"]', { timeout: 15000 });
+  await page.waitForSelector('#acctPlanBox [data-pay="year"]', { timeout: 15000 });
   const before = await page.evaluate(() => ({
     year: document.querySelector('[data-pay="year"]').textContent,
     season: document.querySelector('[data-pay="season"]').textContent,
@@ -80,10 +80,10 @@ try {
   const overflow = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
   check("no sideways scroll on a phone", overflow.sw <= overflow.cw + 2, JSON.stringify(overflow));
 
-  await page.$eval('#accountSites [data-pay="year"]', (b) => b.scrollIntoView({ block: "center" })); // clear of the fixed bottom bar
-  await page.click('#accountSites [data-pay="year"]');
+  await page.$eval('#acctPlanBox [data-pay="year"]', (b) => b.scrollIntoView({ block: "center" })); // clear of the fixed bottom bar
+  await page.click('#acctPlanBox [data-pay="year"]');
   await page.waitForFunction(() => /^Paid\./.test((document.getElementById("accountMsg") || {}).textContent || ""), { timeout: 15000 });
-  const after = await page.evaluate(() => ({ msg: document.getElementById("accountMsg").textContent, buttons: document.querySelectorAll("#accountSites [data-pay]").length, status: document.querySelector("#accountSites .acct p").textContent, receipts: document.querySelectorAll("#accountSites .acct a.link").length }));
+  const after = await page.evaluate(() => ({ msg: document.getElementById("accountMsg").textContent, buttons: document.querySelectorAll("#acctPlanBox [data-pay]").length, status: document.querySelector("#accountSites .acct p").textContent, receipts: document.querySelectorAll("#accountSites .acct a.link").length }));
   check("paying confirms the plan and its end date", /Paid\. Full year runs through .+\d{4}\. The page is on\./.test(after.msg), after.msg);
   check("nothing more to buy right after paying", after.buttons === 0, String(after.buttons));
   check("account status shows the paid plan", /Full year through/.test(after.status), after.status);
@@ -106,10 +106,12 @@ try {
   paidAcct.paidUntil = soon;
   await writeFile(acctPath, JSON.stringify(paidAcct));
   await page.goto(base + "/?account=1", { waitUntil: "domcontentloaded" });
-  await page.waitForSelector('#accountSites [data-pay="season"]', { timeout: 15000 });
+  await page.waitForSelector('#acctPlanBox [data-pay="season"]', { timeout: 15000 });
   check("a plan near its end offers Renew", (await page.$eval('[data-pay="year"]', (b) => b.textContent)) === "Renew, $19.99 year");
-  await page.$eval('#accountSites [data-pay="year"]', (b) => b.scrollIntoView({ block: "center" })); // clear of the fixed bottom bar
-  await page.click('#accountSites [data-pay="year"]');
+  check("paying waits behind settings until it is due", await page.$eval("#acctSettings", (d) => !d.open));
+  await page.$eval("#acctSettings", (d) => { d.open = true; });
+  await page.$eval('#acctPlanBox [data-pay="year"]', (b) => b.scrollIntoView({ block: "center" })); // clear of the fixed bottom bar
+  await page.click('#acctPlanBox [data-pay="year"]');
   await page.waitForFunction(() => /^Paid\./.test((document.getElementById("accountMsg") || {}).textContent || ""), { timeout: 15000 });
   const renewed = JSON.parse(await readFile(acctPath, "utf8"));
   check("early renewal adds a full year to the existing end date", Date.parse(renewed.paidUntil) === Date.parse(soon) + 365 * 864e5, renewed.paidUntil);
