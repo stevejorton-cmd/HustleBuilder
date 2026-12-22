@@ -1987,7 +1987,12 @@ test("marking a job done emails the neighbor once, with the pay link or a cash f
   assert.equal(msg.text.includes("Secret"), false);
   assert.equal(msg.html.includes("Secret"), false);
   assert.equal(msg.text.includes("402-555-0199"), false);
-  assert.equal(msg.html.includes("402"), false);
+  // Links carry long random codes that can hold these digits by chance. Leave
+  // the codes out, and look for the phone number in everything else.
+  const outsideCodes = (value) => value.replace(/[A-Za-z0-9_-]{16,}/g, "");
+  assert.equal(outsideCodes(msg.html).includes("402"), false);
+  assert.equal(msg.html.includes("555-0199"), false);
+  assert.equal(outsideCodes("call 402-555-0199 now").includes("402"), true, "the phone number itself is never skipped");
   assert.equal(msg.text.includes("Ranger"), false);
   assert.equal(msg.text.includes("Jones"), false);
   assert.equal(msg.text.includes("4481"), false);
@@ -1996,7 +2001,7 @@ test("marking a job done emails the neighbor once, with the pay link or a cash f
   assert.equal(copy.length, 1);
   assert.match(copy[0].text, /We let Dana know the job's done and sent the pay link\./);
   assert.equal(copy[0].text.includes("Secret"), false);
-  assert.equal(copy[0].text.includes("402"), false);
+  assert.equal(outsideCodes(copy[0].text).includes("402"), false);
   await call("POST", "/api/job/" + action, { body: { status: "done", json: true } });
   const again = await json(await call("GET", "/api/test/outbox?email=" + encodeURIComponent("dana.done@example.com")));
   assert.equal(again.body.messages.filter((m) => m.subject === "Will finished Mow a small yard").length, 1);

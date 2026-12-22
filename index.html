@@ -572,6 +572,10 @@ body.look-on .top .header-signin{border-color:var(--line);background:none}
 :root[data-business-style="neighbor"] .look .approve-steps li::before{content:"";display:block;height:8px;margin-bottom:8px;border-radius:99px;background:var(--line)}
 :root[data-business-style="neighbor"] .look .approve-steps .is-now::before{background:var(--act)}
 :root[data-business-style="neighbor"] .look .approve-steps .is-done::before{background:var(--pick)}
+/* A parent who came from the email has no page to look at yet, so show no sample. */
+body.invited :is(.stage,.peek-strip,#missing,#launchTrack,.step-tools,.seg,.nav,[data-step="7"]>h2,[data-step="7"]>.lead,#launchPitch,#extrasBox){display:none!important}
+.mbody-gap{display:grid;gap:10px;margin:18px 0 6px}.mbody-gap .btn{margin:0}
+#mockQr{display:block;width:100%;max-width:340px;height:auto;margin:0 auto 14px;border-radius:6px}
 /* Everything else follows the same few rules. */
 .look{--ring:var(--pick);--warn2:#F2B84B;--field:6px;--wi-m:#F6F4EF;--wi-a:#F2B84B;--wi-k:var(--surface);--wi-d:#20262C}
 :root[data-business-style="neighbor"] .look{--ring:var(--act);--warn2:#7A5200;--field:14px;--wi-m:#245B45;--wi-a:#F3CE74;--wi-d:#203B30}
@@ -582,9 +586,9 @@ body.look-on .top .header-signin{border-color:var(--line);background:none}
 .look :is(h1,h2,h3){text-wrap:balance}
 /* Headings speak in the theme's voice, in two sizes. */
 .look :is(#flyers>h2,#accountTitle){font-family:var(--head);font-style:italic;font-weight:900;font-size:clamp(44px,12.5vw,60px);line-height:.92;letter-spacing:-.005em;text-transform:uppercase}
-.look :is(.h3:not(#accountTitle),.next-up h2,.acct-waiting h3,#acctReviews h3,.bcard h2,.bcard h3){font-family:var(--head);font-style:italic;font-weight:900;font-size:30px;line-height:.98;letter-spacing:0;text-transform:uppercase}
+.look :is(.h3:not(#accountTitle),.next-up h2,#mbody h3,.acct-waiting h3,#acctReviews h3,.bcard h2,.bcard h3){font-family:var(--head);font-style:italic;font-weight:900;font-size:30px;line-height:.98;letter-spacing:0;text-transform:uppercase}
 :root[data-business-style="neighbor"] .look :is(#flyers>h2,#accountTitle){font-style:normal;font-weight:700;font-size:clamp(33px,9vw,44px);line-height:1.06;letter-spacing:-.01em;text-transform:none}
-:root[data-business-style="neighbor"] .look :is(.h3:not(#accountTitle),.next-up h2,.acct-waiting h3,#acctReviews h3,.bcard h2,.bcard h3){font-style:normal;font-weight:700;font-size:23px;line-height:1.15;text-transform:none}
+:root[data-business-style="neighbor"] .look :is(.h3:not(#accountTitle),.next-up h2,#mbody h3,.acct-waiting h3,#acctReviews h3,.bcard h2,.bcard h3){font-style:normal;font-weight:700;font-size:23px;line-height:1.15;text-transform:none}
 /* A choice turns bone or butter. It never borrows the main button's color. */
 .look :is(.days button,.chips button,.st-tabs button,.acct-filter-btn,.kidbar-pill,.kidbar button,.story-chips button)[aria-pressed="true"]{background:var(--pick);border-color:var(--pick);color:var(--on-pick);box-shadow:none}
 :root[data-business-style="neighbor"] .look :is(.days button,.chips button,.st-tabs button,.acct-filter-btn,.kidbar-pill,.kidbar button,.story-chips button)[aria-pressed="true"]{border-color:color-mix(in srgb,var(--act) 55%,var(--pick))}
@@ -1784,8 +1788,8 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         <details class="approve" id="parentHere" data-stage="look"><summary>I’m the parent — continue here</summary>
         <ol class="approve-steps" id="approveSteps"><li data-at="look">Look</li><li data-at="agree">Agree</li><li data-at="confirm">Confirm</li><li data-at="done">Live</li></ol>
         <div data-for="look">
-          <h3 class="approve-h" tabindex="-1">Look over the page.</h3>
-          <p class="lead">This is what neighbors will see. Nothing is public yet.</p>
+          <h3 class="approve-h" tabindex="-1" id="approveLookH">Look over the page.</h3>
+          <p class="lead" id="approveLookP">This is what neighbors will see. Nothing is public yet.</p>
           <dl class="approve-sum" id="approveSummary"></dl>
           <button type="button" class="btn ghost block" id="approveSee">See the whole page</button>
           <button type="button" class="btn block" id="approveLooks">Looks good</button>
@@ -1877,11 +1881,15 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         <p class="status" id="pubOk" role="status"></p>
         <div id="askCopy">
         <p class="or">or, if your parent isn’t with you</p>
+        <button type="button" class="btn ghost block" id="sendMock">Send my page to my parent</button>
+        <p class="small2">They see it on their own phone and can put it online from there. The page travels inside the link, from you to them. We don’t get a copy.</p>
+        <p class="status" id="mockStatus" role="status"></p>
+        <p class="or">or invite them by email</p>
         <div id="pubEmailHome">
         <label class="field" for="pubEmail"><span>Parent’s email</span><input type="email" id="pubEmail" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="parent@email.com"></label>
         </div>
         <button type="button" class="btn ghost block" id="askParent">Email my parent an invitation</button>
-        <p class="small2">The invitation shares only your first name and business name. Your parent will need this device to review your draft. <a class="link" href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
+        <p class="small2">The invitation shares only your first name and business name. To see the page itself, they need your link or this device. <a class="link" href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
         </div>
         <p class="status" id="askStatus" role="status"></p>
         <div id="askWait" hidden>
@@ -7240,7 +7248,7 @@ function publishExtras(slug){
   };
 }
 function deviceDraftKeys(){
-  const keys=[LS,"hb-draft-owner","hb-anonymous-draft","hb-draft","hb-draft-code","hb-draft-base","hb-site-drafts","hb-site-draft","hb-ask","hb-ask-link","hb-job-code","hb-local-drafts","hb-builds","hb-publish-pending",BK];
+  const keys=[LS,"hb-draft-owner","hb-anonymous-draft","hb-draft","hb-draft-code","hb-draft-base","hb-site-drafts","hb-site-draft","hb-ask","hb-ask-link","hb-mock","hb-mock-at","hb-mock-review","hb-job-code","hb-local-drafts","hb-builds","hb-publish-pending",BK];
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("hb-boss-")===0)keys.push(k);}
   return keys;
 }
@@ -7625,6 +7633,9 @@ async function pubPush(){
     if(data.jobCode)try{localStorage.setItem("hb-job-code", data.jobCode);}catch(_){}
     let askTok="";try{askTok=localStorage.getItem("hb-ask")||"";}catch(_){}
     if(askTok)pubApi("/api/ask/"+askTok+"/done",{body:{url:data.url}}).catch(function(){});
+    // Tells the kid's own device that the page is online.
+    let mockTok="";try{mockTok=localStorage.getItem("hb-mock-review")||"";localStorage.removeItem("hb-mock-review");}catch(_){}
+    if(mockTok)pubApi("/api/ask/"+mockTok+"/done",{body:{url:data.url,sent:true}}).catch(function(){});
     $("#pubSlug").value=data.slug; $("#pubSlug").readOnly=true; $("#pubGo").hidden=true;
     const slugNote=$("#slugStatus"); if(slugNote)slugNote.textContent="";
     showPublished(data.url);
@@ -9087,7 +9098,7 @@ function clearBuildLeftovers(){
   const keepFamily=familyBuilds;
   clearPrivateViews();
   familyBuilds=keepFamily;
-  try{localStorage.removeItem("hb-draft");localStorage.removeItem("hb-job-code");localStorage.removeItem("hb-draft-code");localStorage.removeItem("hb-ask");localStorage.removeItem("hb-ask-link");}catch(e){}
+  try{localStorage.removeItem("hb-draft");localStorage.removeItem("hb-job-code");localStorage.removeItem("hb-draft-code");localStorage.removeItem("hb-ask");localStorage.removeItem("hb-ask-link");localStorage.removeItem("hb-mock");localStorage.removeItem("hb-mock-at");localStorage.removeItem("hb-mock-review");}catch(e){}
   clearPending();
 }
 function paintCurrentBuild(){
@@ -9792,6 +9803,109 @@ if(askBtn)askBtn.onclick=async()=>{
     startAskPoll();
   }catch(e){if(st)st.textContent="Could not send. Try again.";}
 };
+/* A parent on their own phone. The kid's page is packed into the part of the
+   link after "#", which browsers never send to a server. It goes from the kid's
+   device to the parent's, so the parent sees the real page before agreeing to
+   anything, and nothing personal reaches us first. */
+const MOCK_KEYS={type:20,first:40,town:60,bizName:80,bizNameAuto:80,tagline:120,aboutCustom:600,customJob:60,palette:20,look:10,theme:20,sky:20,art:30,siteFont:30,snowTrigger:4,seasonPrice:12,promise:200,hours:160};
+const mockText=(v,n)=>typeof v==="string"?v.replace(/[\u0000-\u001f<>]+/g," ").slice(0,n):"";
+const mockTime=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||"")?v:"";
+function mockPack(d,token){
+  const base=defaults(),o={v:1,t:token,s:{}};
+  Object.keys(MOCK_KEYS).forEach(k=>{if(typeof d[k]==="string"&&(k==="type"||d[k]!==base[k]))o.s[k]=d[k];});
+  o.s.services=(d.services||[]).filter(r=>r&&cleanLine(r.n)).slice(0,12).map(r=>r.d?[r.n,String(r.p==null?"":r.p),r.d]:[r.n,String(r.p==null?"":r.p)]);
+  o.s.sched=(d.sched||[]).map(r=>r&&r.on?[r.from,r.to]:0);
+  if(Array.isArray(d.pets)&&d.pets.length)o.s.pets=d.pets;
+  if(d.seasonOn)o.s.seasonOn=1;
+  const pics=(d.proof||[]).length;if(pics)o.pics=pics;
+  const bytes=new TextEncoder().encode(JSON.stringify(o));let bin="";bytes.forEach(b=>{bin+=String.fromCharCode(b);});
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+// The link can be edited by anyone who holds it, so everything in it is checked.
+function mockUnpack(text){
+  try{
+    if(!/^[A-Za-z0-9_-]{20,12000}$/.test(text))return null;
+    const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+    if(!o||o.v!==1||!/^[a-f0-9]{32}$/.test(o.t||"")||!o.s||typeof o.s!=="object"||!Object.prototype.hasOwnProperty.call(PRESETS,o.s.type))return null;
+    const d=defaults();
+    Object.keys(MOCK_KEYS).forEach(k=>{if(typeof o.s[k]==="string")d[k]=mockText(o.s[k],MOCK_KEYS[k]);});
+    if(!RIGS[d.palette])d.palette="mower";else d.paletteTouched=true;
+    if(Array.isArray(o.s.services))d.services=o.s.services.slice(0,12).filter(Array.isArray).map(r=>({n:mockText(r[0],60),p:mockText(r[1],10).replace(/[^\d.]/g,""),...(r[2]?{d:mockText(r[2],200)}:{})})).filter(r=>r.n);
+    d.svcEdited=true;
+    if(Array.isArray(o.s.sched)&&o.s.sched.length===7){d.sched=o.s.sched.map((r,i)=>{const a=Array.isArray(r)&&mockTime(r[0]),b=Array.isArray(r)&&mockTime(r[1]);return a&&b?{on:true,from:a,to:b}:Object.assign({on:false},defHours(i));});d.days=d.sched.map(r=>r.on);}
+    if(Array.isArray(o.s.pets)){d.pets=o.s.pets.map(x=>mockText(x,20)).filter(x=>/^[a-z]+$/.test(x)).slice(0,6);d.petsTouched=true;}
+    d.seasonOn=o.s.seasonOn===1;
+    return {token:o.t,draft:d,pics:Math.max(0,Math.min(50,o.pics|0))};
+  }catch(e){return null;}
+}
+function mockLink(){
+  let token="";try{token=localStorage.getItem("hb-mock")||"";}catch(e){}
+  if(!/^[a-f0-9]{32}$/.test(token))token=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  try{localStorage.setItem("hb-mock",token);localStorage.setItem("hb-mock-at",String(Date.now()));}catch(e){}
+  return publishOrigin()+"/?build=1#page="+mockPack(S,token);
+}
+function sendMock(){
+  const st=$("#mockStatus");
+  if(!publishOrigin()){st.textContent="Sending works on the family website.";return;}
+  const gaps=missing();if(gaps.length){st.textContent="Add "+gaps.map(g=>g.t).join(" and ")+" first.";return;}
+  const link=mockLink(),first=cleanLine(S.first),say="I made a page for my "+(S.bizName||S.bizNameAuto?"business, "+(S.bizName||S.bizNameAuto):"neighborhood business")+". Will you look at it?";
+  openModal('<h3>Send it to your parent</h3><p class="small2">They tap the link and see your page on their own phone. Nothing goes online until they say yes.</p>'
+    +'<div class="mbody-gap">'+(navigator.share?'<button type="button" class="btn block" id="mockShare">Send the link</button>':'<button type="button" class="btn block" id="mockSms">Text the link</button>')
+    +'<button type="button" class="btn ghost block" id="mockCopy">Copy the link</button></div><p class="status" id="mockSaid" role="status"></p>'
+    +'<div id="mockQrBox"><p class="small2">Same room? Your parent can point their phone camera here.</p><canvas id="mockQr" width="900" height="900" role="img" aria-label="Code that opens your page on your parent’s phone"></canvas></div>'
+    +'<p class="small2">Only send it to your parent. Anyone with the link can see your first name and town.</p><button type="button" class="link" id="mockClose">Close</button>');
+  const said=t=>{const e=$("#mockSaid");if(e)e.textContent=t;};
+  const sh=$("#mockShare");if(sh)sh.onclick=()=>navigator.share({title:first+"’s page",text:say,url:link}).then(()=>said("Sent. This screen changes when your page is online.")).catch(()=>{});
+  const sms=$("#mockSms");if(sms)sms.onclick=()=>{location.href="sms:?&body="+encodeURIComponent(say+" "+link);};
+  $("#mockCopy").onclick=async()=>{try{await navigator.clipboard.writeText(link);said("Copied. Paste it in a message to your parent.");}catch(e){copyText(link,"Link copied.");}};
+  $("#mockClose").onclick=closeModal;
+  try{const q=qrcode(0,"L");q.addData(link);q.make();const n=q.getModuleCount(),cv=$("#mockQr"),cell=Math.floor(900/(n+8)),off=Math.floor((900-cell*n)/2),x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,900,900);x.fillStyle="#000";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(off+c*cell,off+r*cell,cell,cell);if(n>125)$("#mockQrBox").hidden=true;}catch(e){$("#mockQrBox").hidden=true;}
+  st.textContent="When your parent says yes, your link shows up here.";
+  startMockPoll();
+}
+// The kid's device only asks one thing: is the page online yet?
+let mockPoll=0;
+function startMockPoll(){
+  clearInterval(mockPoll);
+  let token="",at=0;try{token=localStorage.getItem("hb-mock")||"";at=+localStorage.getItem("hb-mock-at")||0;}catch(e){}
+  const stop=()=>{clearInterval(mockPoll);try{localStorage.removeItem("hb-mock");localStorage.removeItem("hb-mock-at");}catch(e){}};
+  if(!token||!publishOrigin())return;
+  if(Date.now()-at>7*864e5){stop();return;}
+  const look=async()=>{
+    if(document.hidden)return;
+    try{const data=await pubApi("/api/ask/"+token,{method:"GET"});if(data&&data.status==="live"&&data.url){stop();if(mbody.querySelector("#mockQr"))closeModal();go(7);showPublished(data.url);if(typeof setApproveStage==="function")setApproveStage("done");const st=$("#mockStatus");if(st)st.textContent="";toast("Your parent said yes. Your page is online!");}}catch(e){}
+  };
+  mockPoll=setInterval(look,8000);look();
+}
+// The parent's phone: show the page first, ask for nothing.
+function showMock(who,pics){
+  go(7);$("#parentHere").open=true;setApproveStage("look",true);
+  $("#approveLookH").textContent=who+" made this.";
+  $("#approveLookP").textContent="This is what neighbors will see. Right now only you can see it."+(pics?" "+who+" also picked "+pics+(pics===1?" photo":" photos")+". Photos don’t fit in a link, so add them from "+who+"’s device after the page is online.":"");
+}
+// Reloading the tab brings a parent back to the page they were looking at.
+async function resumeMock(){await pubInitPromise;if(cleanLine(S.first))showMock(cleanLine(S.first),0);}
+async function openMock(text){
+  try{history.replaceState({},"",location.pathname+"?build=1");}catch(e){}
+  const got=mockUnpack(text);
+  if(!got){go(7);pubErr("That link looks incomplete. Ask your kid to send it again.");return;}
+  await pubInitPromise;
+  const who=cleanLine(got.draft.first)||"Your kid";
+  try{const seen=await pubApi("/api/ask/"+got.token,{method:"GET"});if(seen&&seen.status==="live"&&seen.url){go(7);const note=$("#askInviteNotice");note.hidden=false;note.innerHTML="<b>"+esc(who)+"’s page is already online.</b><p><a class=\"link\" href=\""+esc(seen.url)+"\">"+esc(seen.url.replace(/^https?:\/\//,""))+"</a></p>";$("#pubBox").hidden=true;$("#missing").hidden=true;return;}}catch(e){}
+  let mine="";try{mine=localStorage.getItem("hb-mock-review")||"";}catch(e){}
+  // Another kid's page may already be open on this phone. Keep it.
+  if(mine!==got.token&&(cleanLine(S.first)||cleanLine(S.bizName))){
+    if(!await stashCurrentBuild()){go(7);pubErr("This phone has a page that could not be saved first. Check your connection, then open the link again.");return;}
+    clearBuildLeftovers();
+  }
+  const slugEl=$("#pubSlug");if(slugEl&&mine!==got.token){slugEl.value="";slugEl.readOnly=false;}
+  try{localStorage.setItem("hb-mock-review",got.token);}catch(e){}
+  applyDraft(got.draft);B=freshBoss();saveB();renderBoss();
+  await initPublish();
+  if(document.body.classList.contains("account-view"))leaveAccountView();
+  showMock(who,got.pics);
+}
+if($("#sendMock"))$("#sendMock").onclick=sendMock;
 async function openAsk(token){
   $("#parentHere").open=true;
   try{localStorage.setItem("hb-ask",token);}catch(_){}
@@ -9805,8 +9919,9 @@ async function openAsk(token){
     if(!sameDraft){
       go(7);
       const note=$("#askInviteNotice");note.hidden=false;
-      note.textContent=(data.first||"Your child")+" invited you to review "+(data.biz||"their business page")+". The draft stays on the device where they built it. Open Hustle Builder on that device, choose Go live, and select “I’m the parent — continue here.” Verify this email, review the page, and complete parent verification with a $0.50 card charge, followed by a refund to the same card. Your bank may take time to show the credit. This link has not published anything.";
+      note.textContent=(data.first||"Your child")+" invited you to review "+(data.biz||"their business page")+". The page stays on the device where they built it. To see it on this phone, ask "+(data.first||"them")+" to open Go live there and tap “Send my page to my parent.” Putting it online takes a $0.50 card charge, followed by a refund to the same card. Your bank may take time to show the credit. This link has not published anything.";
       $("#pubBox").hidden=true;
+      document.body.classList.add("invited");
       return;
     }
     if(data.requiresVerification){
@@ -10257,6 +10372,8 @@ async function promptOwnerPauseAction(action, slug){
 }
 const pubInitPromise=(!askQ&&!cleanKidQ?initPublish():Promise.resolve());
 if(gearQ)pendingGearRequest={businessId:startQ.get("business")||""};
+let savedMockReview="";try{savedMockReview=localStorage.getItem("hb-mock-review")||"";}catch(e){}
+const mockHash=(location.hash.match(/^#page=(.+)$/)||[])[1]||"";
 let savedAskToken=""; try{savedAskToken=localStorage.getItem("hb-ask")||"";}catch(e){}
 if(cleanKidQ&&publishOrigin())bootKidEditMode(cleanKidQ);
 else if(rawKidQ&&!cleanKidQ)showKidEditInvalid("That edit link looks incomplete. Ask your parent to copy and send the full link again.");
@@ -10267,7 +10384,10 @@ else if(draftQ&&String(draftQ).trim()&&!cleanDraftQ){
   if(st){st.hidden=false;st.textContent="That draft link looks incomplete. Ask your kid to copy the full link again, or sign in to your parent account to open saved pages.";}
   try{history.replaceState({},"",location.pathname);}catch(_){}
 }
+else if(mockHash&&publishOrigin())openMock(mockHash);
 else if(savedAskToken)startAskPoll();
+else if(savedMockReview&&startQ.has("build")&&!hostQ)resumeMock();
+if(!mockHash)startMockPoll();
 async function resumeConsent(kind){
   try{history.replaceState({},"",location.pathname);}catch(e){}
   go(7);
