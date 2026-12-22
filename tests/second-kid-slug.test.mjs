@@ -88,6 +88,7 @@ test("suggestSlug offers this kid's free address and will not copy a sibling", a
     pubSession: () => ({slug: "nathanael-animal-care"}),
     siteOwnerOf: (map, slug) => map[String(slug || "").trim().toLowerCase()] || "",
     slugStatus() {},
+    linkCheckAllowed: () => true,
     pubApi: async (path) => {
       const name = new URL("http://sites.test" + path).searchParams.get("name");
       seen.push(name);

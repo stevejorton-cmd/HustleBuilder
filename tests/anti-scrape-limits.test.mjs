@@ -29,16 +29,16 @@ test("robots.txt blocks expanded AI/scraper bots and keeps /api and /admin disal
   assert.match(res.body, /Disallow: \/admin/);
 });
 
-test("GET /api/slug enforces per-IP burst rate limit (30/min) with Retry-After", async () => {
+test("GET /api/slug enforces per-IP burst rate limit (240/min) with Retry-After", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "hb-rl-"));
   const old = process.env.PUBLISH_TEST_MODE;
   process.env.PUBLISH_TEST_MODE = "1";
   setStore(fileStore(dir));
   try {
     let last;
-    for (let i = 0; i < 31; i++) {
+    for (let i = 0; i < 241; i++) {
       last = await hit("GET", "/api/slug?name=ratecheck-" + i, "198.51.100.77");
-      if (i < 30) assert.equal(last.status, 200, "call " + i);
+      if (i < 240) assert.equal(last.status, 200, "call " + i);
     }
     assert.equal(last.status, 429);
     assert.equal(last.headers["retry-after"], "60");

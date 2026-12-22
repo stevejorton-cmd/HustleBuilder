@@ -379,7 +379,7 @@ test("the admin dashboard can take a page down and put it back without the comma
 test("draft and job codes cannot be guessed without limit", async () => {
   const headers = { "x-forwarded-for": "198.51.100.77" };
   let last;
-  for (let i = 0; i < 61; i++) last = await json(await call("GET", "/api/draft/" + ("aaaaaaa" + "abcdefghjk"[i % 10]), { headers }));
+  for (let i = 0; i < 301; i++) last = await json(await call("GET", "/api/draft/" + ("aaaaaaa" + "abcdefghjk"[i % 10]), { headers }));
   assert.equal(last.status, 429);
   assert.equal((await json(await call("GET", "/api/my-jobs?code=zzzzzzzz", { headers }))).status, 429);
   assert.equal((await json(await call("GET", "/api/draft/aaaaaaaa", { headers: { "x-forwarded-for": "198.51.100.78" } }))).status, 404, "other visitors are unaffected");
