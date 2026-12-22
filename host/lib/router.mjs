@@ -1697,9 +1697,11 @@ async function sendMail({ to, subject, text, html: htmlBody, ics, replyTo, forPa
 }
 
 export const LEGAL_UPDATED = "November 22, 2026";
+// The privacy page changed later than the others: it now covers neighbor reviews.
+export const PRIVACY_UPDATED = "December 22, 2026";
 function privacyPage() {
   return shell(200, "Privacy", `<h1>Privacy</h1>
-<p>Last updated ${LEGAL_UPDATED}.</p>
+<p>Last updated ${PRIVACY_UPDATED}.</p>
 <p>Hustle Builder helps a kid build a page for a small neighborhood business, and lets a parent or guardian put that page online. This page says what we keep, why, and for how long. It is the written retention notice for information collected from a child.</p>
 
 <h2>Who runs this</h2>
@@ -1727,6 +1729,9 @@ function privacyPage() {
 <p>The kid’s “My jobs” list shows the job, the day and time, the neighbor’s first name, and a status. It does not show the neighbor’s email, phone, or street unless the parent turns street sharing on, and even then it shows the street name without the house number.</p>
 <p>A parent can send an itemized quote with the work, equipment arrangements, and final price. We keep the current quote, its acceptance, and any previous accepted quote with that booking until the booking is deleted. Private questions and replies use a link that opens only that request. Keep these links private. Messages and quote details are not included in the kid’s My jobs list.</p>
 <p>A neighbor can also ask the parent a question before booking. We keep their first name, email, question, and replies for about 30 days after the question arrives. This does not create a job or calendar appointment. The parent’s personal email and phone are not shown to the neighbor, and pre-booking conversations are not shown in the kid’s My jobs list.</p>
+
+<h2>Reviews from neighbors</h2>
+<p>If a neighbor leaves a review, we keep their first name, stars, and words until the parent deletes the review or the account. Only the parent decides whether it appears on the page.</p>
 
 <h2>My Business Gear and earned progress</h2>
 <p>We keep each published business’s name and design settings, the count of jobs a parent marked complete, and scrambled identifiers that prevent the same job counting twice. This progress stays with the parent account when old booking details are deleted. It does not contain customer names, contact details, addresses, or notes. Deleting the account deletes this progress and design record. A parent can choose to receive a one-time email when a business earns its three-job Operator milestone; this is off until the parent turns it on.</p>
