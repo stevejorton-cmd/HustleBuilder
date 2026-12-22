@@ -48,6 +48,15 @@ a.link{color:#245B45;font-weight:700;text-decoration:underline;text-underline-of
 #parentsStart:hover{background:#1D4A38}
 .parents-trust{margin:10px 0 4px;font-size:13.5px;font-weight:600;color:#2E5947;line-height:1.45}
 #forParents h2{font-family:"HB Rounded",Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:700;font-size:24px;letter-spacing:0;margin:32px 0 12px;color:#203B30}
+.parents-get{margin-top:24px}
+#forParents .parents-get h2{margin:0 0 6px;font-size:24px}
+#forParents .parents-get ul{list-style:none;margin:0;padding:0}
+#forParents .parents-get li{margin:0;padding:11px 0;border-top:1px solid #DDD8CC;color:#3E4F45}
+#forParents .parents-get li:first-child{border-top:0}
+.parents-get b{color:#16201C}
+#forParents .parents-demo .parents-flyer-title{margin-top:30px}
+.parents-flyer{display:block;margin-top:10px;padding:26px 0;border-radius:22px;background:#DDE4D8}
+.parents-flyer img{display:block;width:min(74%,330px);height:auto;margin:0 auto;box-shadow:0 18px 36px -12px rgba(15,23,20,.5)}
 .parents-steps{margin-top:24px;background:#FFFFFF;border:1px solid #E5E0D6;border-radius:20px;padding:20px 22px;box-shadow:0 10px 28px -12px rgba(22,32,28,.09)}
 #forParents .parents-steps h2{margin:0 0 10px;font-size:20px}
 .parents-steps ol{margin:0;padding-left:20px}
@@ -114,7 +123,18 @@ a.link{color:#245B45;font-weight:700;text-decoration:underline;text-underline-of
         <p class="parents-trust">First name &amp; town only · Your phone &amp; email stay private · You approve every booking</p>
         <p class="parents-note"><a class="link" href="/?account=1">Already started? Sign in to your parent account</a></p>
         <p class="parents-note">Free for 14 days once you publish. After that, choose a one-time plan only if you want to keep it live — no automatic charges, ever.</p>
-        <div class="parents-steps" role="group" aria-labelledby="parentsStepsTitle">
+        <div class="parents-get" role="group" aria-labelledby="parentsGetTitle">
+    <h2 id="parentsGetTitle">What $9.99 gets your family</h2>
+    <ul>
+      <li><b>A live website.</b> Jobs, prices, open days and a request form, at your kid’s own link.</li>
+      <li><b>Flyers that bring in jobs.</b> Posters, door hangers, yard signs, cards and social posts. Neighbors scan the code to book.</li>
+      <li><b>You approve every job.</b> Requests come to you. Confirm, send a quote, or say no.</li>
+      <li><b>Private messages.</b> Neighbors ask you, not your kid. Your phone and email stay off the page.</li>
+      <li><b>Calendar and job tracker.</b> Jobs land on the family calendar. Your kid tracks what they earn and save.</li>
+      <li><b>Every kid at home.</b> One payment covers them all, each with their own page.</li>
+    </ul>
+    </div>
+    <div class="parents-steps" role="group" aria-labelledby="parentsStepsTitle">
           <h2 id="parentsStepsTitle">Three steps</h2>
           <ol>
             <li><b>Your kid can help build.</b> They pick the work, the prices, and the look of the page.</li>
@@ -174,14 +194,10 @@ a.link{color:#245B45;font-weight:700;text-decoration:underline;text-underline-of
           <a class="parents-preview-link" href="/?build=1">Make a website like this</a>
           <a class="parents-demo-live" href="/taylor-demo">Try the live demo →</a>
         </div>
+      <h2 class="parents-flyer-title">A flyer that brings neighbors to it</h2>
+      <a class="parents-flyer" href="/taylor-demo"><img src="/assets/v5/flyer-snow.jpg" id="parentsFlyer" alt="Sample flyer: a photo of the work, the words Hi, I’m Taylor, two prices, and a code to scan to book" width="850" height="1100" loading="lazy" decoding="async"></a>
       </div>
     </div>
-    <h2>Kept small on purpose</h2>
-    <ul>
-      <li>The public page shows a first name and a town.</li>
-      <li>Your email and phone stay off the page. Neighbors use the booking form.</li>
-      <li>Every booking request comes to you.</li>
-    </ul>
     <h2>Questions</h2>
     <details>
       <summary>Is it safe?</summary>
