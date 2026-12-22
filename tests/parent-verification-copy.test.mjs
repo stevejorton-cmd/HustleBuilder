@@ -32,6 +32,7 @@ test('parent notices and both invitation email formats explain the same card ref
    assert.equal(page.status,200);
    assert.match(page.body,path.endsWith('privacy')?/Last updated December 22, 2026/:/Last updated November 22, 2026/);
    // The wording Steve approved for neighbor reviews.
+   if(path.endsWith('privacy'))assert.match(page.body,/your draft stays only in this browser\. A kid can send a parent a link that holds the draft\. The draft is inside the link itself and does not reach our server\./);
    if(path.endsWith('privacy'))assert.match(page.body,/If a neighbor leaves a review, we keep their first name, stars, and words until the parent deletes the review or the account\. Only the parent decides whether it appears on the page\./);
    assert.match(page.body,/\$0\.50 card payment/);
    assert.match(page.body,/full refund through Stripe right away, back to the same card/);
