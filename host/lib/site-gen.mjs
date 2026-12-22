@@ -197,6 +197,24 @@ function siteMain(){
     s.src=C.inbox.url+"?"+q+"&prefix="+name;document.head.appendChild(s);setTimeout(function(){fin(null);},ms||8000);
   }
   function conflict(start,m){var end=new Date(start.getTime()+m*60000);for(var i=0;i<busy.length;i++){if(start<busy[i][1]&&end>busy[i][0])return true;}return false;}
+  function setBusy(list){busy=[];for(var i=0;i<list.length;i++){var a=parseLocal(list[i][0]),b=parseLocal(list[i][1]);if(a&&b)busy.push([a,b]);}}
+  // Someone else was confirmed for this time while the page was open. Keep every
+  // answer, line up the closest open time, and let the neighbor decide. They stay
+  // beside Send unless the whole day filled up.
+  function timeTaken(r){
+    var timed=!$("timeWrap").hidden&&!!$("tm").value,was=timed?mins($("tm").value):0,day=longDate(picked),msg=r.message||"That time was just taken. Please pick another.",go=null;
+    if(Array.isArray(r.busy))setBusy(r.busy);
+    var open=slotsFor(picked);
+    if(timed&&open.length&&open.indexOf(was)<0){
+      var best=open.reduce(function(a,x){return Math.abs(x-was)<Math.abs(a-was)?x:a;},open[0]);
+      render();showPicked();$("tm").value=hhmm(best);updateSummary();
+      msg=day+" at "+t12(hhmm(was))+" was just booked. The closest open time is "+t12(hhmm(best))+". Tap Send again to ask for it, or pick another.";fieldErr("errDay",msg,$("tm"));
+    }else if(timed&&!open.length){
+      picked=null;render();showPicked();msg=day+" just filled up. Please pick another day.";go=document.querySelector(".nday");
+    }
+    $("sentBox").hidden=true;$("err").textContent=msg;fieldErr("errDay",msg);
+    if(go){go.focus({preventScroll:true});if(go.scrollIntoView)go.scrollIntoView({block:"center",behavior:"smooth"});}
+  }
   function slotsFor(d){var sc=C.sched&&C.sched[d.getDay()];if(!sc||!sc.on||!sc.from||!sc.to)return [9*60];var a=mins(sc.from),b=mins(sc.to),last=(b-a>=60)?b-60:a,out=[];for(var x=a;x<=last;x+=30){var st=new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(x/60),x%60);if(!conflict(st,60))out.push(x);}return out;}
   function ymd(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
   function pickedStart(){if(!picked)return null;var v=(!$("timeWrap").hidden&&$("tm").value)?$("tm").value:null;if(!v){var sc=C.sched&&C.sched[picked.getDay()];v=(sc&&sc.from)||"09:00";}var p=v.split(":");return new Date(picked.getFullYear(),picked.getMonth(),picked.getDate(),+p[0],+p[1]);}
@@ -215,7 +233,7 @@ function siteMain(){
       b.type="button";b.className="nday";sm.textContent=FULL[d.getDay()].slice(0,3);b.appendChild(sm);
       b.appendChild(document.createTextNode(MONTHS[d.getMonth()].slice(0,3)+" "+d.getDate()));
       b.setAttribute("aria-label",longDate(d));b.setAttribute("aria-pressed",(picked&&d.getTime()===picked.getTime())?"true":"false");
-      (function(dd,at){b.onclick=function(){picked=dd;fieldErr("errDay","");render();showPicked();var again=$("nextDays").children[at];if(again)again.focus({preventScroll:true});};})(d,shown);
+      (function(dd,at){b.onclick=function(){picked=dd;fieldErr("errDay","",$("tm"));$("err").textContent="";render();showPicked();var again=$("nextDays").children[at];if(again)again.focus({preventScroll:true});};})(d,shown);
       box.appendChild(b);shown++;
     }
     if(!shown){var more=$("moreDays");if(more)more.open=true;}
@@ -241,7 +259,7 @@ function siteMain(){
       b.disabled=!open; if(isFull){b.className+=" full";}
       b.setAttribute("aria-pressed",(picked && d.getTime()===picked.getTime())?"true":"false");
       b.setAttribute("aria-label",longDate(d)+(isFull?" (full, join the waitlist)":""));
-      (function(dd){b.onclick=function(){picked=dd;fieldErr("errDay","");render();showPicked();};})(d);
+      (function(dd){b.onclick=function(){picked=dd;fieldErr("errDay","",$("tm"));$("err").textContent="";render();showPicked();};})(d);
       g.appendChild(b);
     }
     $("prev").disabled=(view.getFullYear()===today.getFullYear() && view.getMonth()===today.getMonth());
@@ -448,6 +466,7 @@ function siteMain(){
     shost.disabled=true; shost.textContent="Sending..."; showCopy(false);
     fetch(C.publish.book,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}).then(function(r){return r.json();}).then(function(r){
       shost.disabled=false; shost.textContent="Send my request";
+      if(r&&r.error==="taken"){timeTaken(r);return;}
       var box=$("sentBox"); box.hidden=false;
       if(r&&r.ok){
         box.innerHTML="";
@@ -485,7 +504,7 @@ function siteMain(){
   };}
   if($("awayFrom")){$("awayFrom").addEventListener("input",function(){$("awayFrom").dataset.auto="0";if($("awayTo")&&$("awayFrom").value)$("awayTo").min=$("awayFrom").value;});}
   if($("freq")){$("freq").addEventListener("change",function(){if($("awayWrap"))$("awayWrap").hidden=$("freq").value!=="While I'm away";syncAwayDates();updateSummary();});}
-  if($("tm")){$("tm").addEventListener("change",updateSummary);}
+  if($("tm")){$("tm").addEventListener("change",function(){fieldErr("errDay","",$("tm"));$("err").textContent="";updateSummary();});}
   function venmoHref(){
     var user=String(C.venmo||"").replace(/^@+/,"");
     if(!/^[A-Za-z0-9_-]{1,30}$/.test(user)||!/[A-Za-z]/.test(user))return "";
