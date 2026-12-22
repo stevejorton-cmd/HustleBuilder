@@ -67,7 +67,7 @@ try{
  await offline.waitForFunction(()=>Array.from(document.querySelectorAll('#tiles img, #moreTiles img')).every(img=>img.complete&&img.naturalWidth>0));
  await offline.click('button.tile[data-type="prep"]');
  // Pages are rendered by the server, so offline the preview says so instead of going blank.
- await offline.waitForFunction(()=>/Preview is offline/.test(document.querySelector('#frame').srcdoc));
+ await offline.waitForFunction(()=>/preview is on its way/.test(document.querySelector('#frame').srcdoc)&&!document.querySelector('#previewNote').hidden);
  results.push({name:'offline reopening keeps service photos visible and explains the paused preview',pass:true});
  await offline.select('#stepJump','1');
  assert.match(await offline.$eval('input[data-k="first"]',el=>el.value),/OfflineSam/);results.push({name:'v4 builder reopens saved progress offline',pass:true});

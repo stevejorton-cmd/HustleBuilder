@@ -1159,12 +1159,12 @@ test("auth start is limited to five code emails per address per day", async () =
   assert.equal(limited.body.error, "limit");
 });
 
-test("auth start is limited to eight code emails per IP per day", async () => {
-  for (let i = 0; i < 8; i++) {
+test("auth start is limited to 60 code emails per IP per day", async () => {
+  for (let i = 0; i < 60; i++) {
     const ok = await json(await call("POST", "/api/auth/start", { body: { email: "person" + i + "@example.com" } }));
     assert.equal(ok.body.ok, true);
   }
-  const limited = await json(await call("POST", "/api/auth/start", { body: { email: "person8@example.com" } }));
+  const limited = await json(await call("POST", "/api/auth/start", { body: { email: "person60@example.com" } }));
   assert.equal(limited.status, 429);
   assert.equal(limited.body.error, "limit");
 });

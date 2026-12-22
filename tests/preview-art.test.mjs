@@ -8,8 +8,10 @@ const code=source.slice(source.indexOf('const previewArtCache='),source.indexOf(
 function setup(fetch){
   const frame={srcdoc:''};
   class Reader { readAsDataURL(){this.result='data:image/webp;base64,TEST';this.onload();} }
-  const context=vm.createContext({URL,location:{href:'https://preview.test/',origin:'https://preview.test'},fetch,FileReader:Reader,frame,resolve:()=>({k:String(context.genSite())}),genSite:()=>'<img src="/assets/hustle/snow.webp"><a href="/assets/hustle/snow.webp">image</a>'});
+  const context=vm.createContext({URL,window:{addEventListener(){}},$:()=>null,clearTimeout(){},setTimeout(){},location:{href:'https://preview.test/',origin:'https://preview.test'},fetch,FileReader:Reader,frame,resolve:()=>({k:String(context.genSite())}),genSite:()=>'<img src="/assets/hustle/snow.webp"><a href="/assets/hustle/snow.webp">image</a>'});
   vm.runInContext(code,context);
+  // Stand-ins are covered by preview-privacy.test.mjs; these tests watch the frame.
+  context.previewStandIns = (cfg) => ({send: cfg, fill: (page) => page});
   context.renderSiteViaServer=async()=>({ok:true,html:context.genSite()});
   return {context,frame};
 }

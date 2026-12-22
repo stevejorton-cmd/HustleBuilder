@@ -30,6 +30,9 @@ function setup(genSite){
   };
   const context = vm.createContext({
     URL,
+    window: {addEventListener(){}},
+    $: () => null,
+    clearTimeout(){}, setTimeout(){},
     location: {href: 'https://hustlebuilder.org/', origin: 'https://hustlebuilder.org'},
     fetch: async () => { throw new Error('preview navigation test must not fetch'); },
     FileReader: class {},
@@ -38,6 +41,8 @@ function setup(genSite){
     genSite
   });
   vm.runInContext(code, context);
+  // Stand-ins are covered by preview-privacy.test.mjs; these tests watch the frame.
+  context.previewStandIns = (cfg) => ({send: cfg, fill: (page) => page});
   context.renderSiteViaServer = async () => ({ ok: true, html: genSite() });
   return {context, frame, loads};
 }
