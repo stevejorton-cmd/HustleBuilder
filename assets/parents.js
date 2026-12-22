@@ -17,6 +17,8 @@
       else if(v.sampleType==="lawn"){p.src="/assets/v5/lawn.jpg";p.alt="Push lawn mower parked beside a freshly mowed neighborhood yard";}
       else{p.src="/assets/v5/prep.jpg";p.alt="Brown paper lawn bags, a metal leaf rake, and work gloves in a neighborhood yard";}
     }
+    var fl=$("parentsFlyer");
+    if(fl)fl.src="/assets/v5/flyer-"+(v.sampleType==="snow"||v.sampleType==="lawn"?v.sampleType:"prep")+".jpg";
     var rows=document.querySelectorAll("[data-example-pair]");
     for(var i=0;i<rows.length;i++){
       var r=v.rates&&v.rates[i];if(!r)continue;
