@@ -289,9 +289,10 @@ test("a job tile selects only itself and the seasonal chip row is gone", () => {
   vm.createContext(prices);
   vm.runInContext(html.slice(presetStart, presetEnd) + "\nthis.starterServices=starterServices;", prices);
   const snowJobs = prices.starterServices("snow", 1);
-  const shovel = snowJobs.find((job) => job.n === "Snow shoveling, about 45 minutes");
-  assert.equal(shovel.p, "12");
-  assert.equal(snowJobs.filter((job) => job.n === "Snow shoveling, about 45 minutes").length, 1);
+  // Changed on purpose (Dec 2026): a new snow page starts with four jobs that do
+  // not overlap. Every other snow job stays under "Add more jobs".
+  assert.deepEqual(Array.from(snowJobs, (job) => job.n + " $" + job.p), ["Shovel the driveway $10", "Clear the walk and steps $5", "Salt the walk $3", "Brush snow off the car $4"]);
+  assert.match(html, /Snow shoveling, about 45 minutes/);
   assert.equal(prices.starterServices("lawn", 1).some((job) => job.n === "Snow shoveling, about 45 minutes"), false);
   assert.equal(prices.starterServices("both", 1).some((job) => job.n === "Snow shoveling, about 45 minutes"), false);
 });

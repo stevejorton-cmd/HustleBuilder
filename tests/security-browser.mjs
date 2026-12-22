@@ -41,7 +41,7 @@ try{
    await p.goto(base);await dismissIntro(p);await p.select('#stepJump','0');
    assert.deepEqual(await p.$$eval('#tiles button.tile',tiles=>tiles.map(el=>el.dataset.type)),seasonal,season+' main picker');
    const selector='button.tile[data-type="'+type+'"]';assert.ok(await p.$(selector),'missing '+season+' type: '+type);
-   await p.click(selector);for(let step=0;step<7;step++){await p.click('#next');}
+   await p.evaluate(()=>{document.getElementById('moreWork').open=true;});await p.click(selector);for(let step=0;step<4;step++){await p.click('#next');}
    await p.waitForSelector('#pubEmail');assert.equal(errors.length,0,errors.join('\n'));const width=await p.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));assert.ok(width.scroll<=width.client+2,type+' overflow');results.push({name:'phone builder step sweep: '+season+'/'+type,pass:true});await p.close();
   }
  }
