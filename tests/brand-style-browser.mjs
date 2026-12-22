@@ -87,7 +87,8 @@ try{
   pass('Neighbor selection and colors survive reload');
   await p.select('#stepJump','5');await click(p,'[data-step="5"] details.help > summary');
   await click(p,'#rigs button:nth-child(9)');
-  assert.equal(await p.$eval('#next',el=>getComputedStyle(el).backgroundColor),'rgb(207, 67, 53)');
+  // A custom page color never recolors the app: the main button stays Neighbor's forest green.
+  assert.equal(await p.$eval('#next',el=>getComputedStyle(el).backgroundColor),schemes.neighbor.accent);
   await p.waitForFunction(()=>document.getElementById('frame').srcdoc.includes('--accent:#14B8A6'));
   await click(p,'#themes [data-brand-style="hustle"]');
   await p.select('#stepJump','0');await click(p,'.tile[data-type="pet"]');await preview(p,'hustle');
