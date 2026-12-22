@@ -221,7 +221,7 @@ function html(status, markup) {
 const SHELL_CSS = "body{margin:0;background:#F7F4EE;color:#16201C;font:16px/1.6 'Barlow',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}"
   + ".hb-top{background:#FFFFFF;border-bottom:1px solid #E5E0D6;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}"
   + ".hb-top a{color:#16201C;text-decoration:none;font-weight:800;font-size:18px;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:8px}"
-  + ".hb-top a::before{content:'';width:10px;height:18px;border-radius:4px;background:#D94B3D;display:inline-block}"
+  + ".hb-top a::before{content:'';width:10px;height:18px;border-radius:4px;background:#CF4335;display:inline-block}"
   + "main{max-width:40rem;margin:2rem auto;padding:2rem 1.75rem 2.25rem;background:#FFFFFF;border:1px solid #E5E0D6;border-radius:20px;box-shadow:0 12px 32px -12px rgba(22,32,28,.1)}"
   + "main.wide{max-width:48rem}"
   + "h1{font-size:clamp(1.55rem,3vw,1.95rem);line-height:1.15;letter-spacing:-.02em;font-weight:800;margin:0 0 .85rem;color:#16201C}"
@@ -2229,7 +2229,7 @@ const BELT_MARKER = 'id="hb-belt"';
 function beltHtml(slug) {
   const ref = /^[a-z0-9][a-z0-9-]{1,40}$/.test(String(slug || "")) ? encodeURIComponent(slug) : "";
   const href = "https://hustlebuilder.org/?for=parents" + (ref ? "&ref=" + ref : "");
-  return `<div id="hb-belt" style="margin:28px 0 0;padding:16px 14px;background:var(--card,#181f26);border-top:1px solid var(--line,rgba(255,255,255,.12));text-align:center;font:14px/1.4 system-ui,sans-serif;color:var(--mute,#aeb8c2)"><a href="${href}" target="_top" style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:var(--bg2,rgba(255,255,255,.06));border:1px solid var(--line,rgba(255,255,255,.14));color:var(--bone,#f4f1eb);text-decoration:none;font-weight:700"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><polygon points="9,1 3,9 7,9 6,15 13,7 9,7" fill="var(--accent,#D94B3D)"/></svg>Make one for your kid, free for 14 days</a></div>`;
+  return `<div id="hb-belt" style="margin:28px 0 0;padding:16px 14px;background:var(--card,#181f26);border-top:1px solid var(--line,rgba(255,255,255,.12));text-align:center;font:14px/1.4 system-ui,sans-serif;color:var(--mute,#aeb8c2)"><a href="${href}" target="_top" style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:var(--bg2,rgba(255,255,255,.06));border:1px solid var(--line,rgba(255,255,255,.14));color:var(--bone,#f4f1eb);text-decoration:none;font-weight:700"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><polygon points="9,1 3,9 7,9 6,15 13,7 9,7" fill="var(--accent,#CF4335)"/></svg>Make one for your kid, free for 14 days</a></div>`;
 }
 function withBelt(pageHtml, slug) {
   if (typeof pageHtml !== "string" || pageHtml.includes(BELT_MARKER)) return pageHtml;
@@ -2265,10 +2265,10 @@ function ownerBarHtml(slug, status, reqOrigin) {
   const pauseHref = base + "/?account=1&action=" + (paused ? "resume" : "pause") + "&slug=" + enc;
   const pauseText = paused ? "Unpause page" : "Pause page";
   const pill = "display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border-radius:999px;font:700 13px/1.1 system-ui,-apple-system,sans-serif;text-decoration:none;white-space:nowrap;";
-  return `<div id="hb-owner-bar" role="region" aria-label="Owner controls" style="position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:8px 14px;background:#16201C;color:#F7F4EE;border-bottom:2px solid #D94B3D;box-shadow:0 4px 16px rgba(0,0,0,.28);font:600 13px/1.2 system-ui,-apple-system,sans-serif;box-sizing:border-box">`
+  return `<div id="hb-owner-bar" role="region" aria-label="Owner controls" style="position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:8px 14px;background:#16201C;color:#F7F4EE;border-bottom:2px solid #CF4335;box-shadow:0 4px 16px rgba(0,0,0,.28);font:600 13px/1.2 system-ui,-apple-system,sans-serif;box-sizing:border-box">`
     + `<span style="display:inline-flex;align-items:center;gap:7px;white-space:nowrap"><span aria-hidden="true" style="width:8px;height:8px;border-radius:999px;background:${dot};display:inline-block;flex:none"></span><span>${label}</span></span>`
     + `<nav aria-label="Manage this page" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">`
-    + `<a href="${base}/?edit=${enc}" target="_top" style="${pill}background:#D94B3D;color:#FFFFFF;border:1px solid #D94B3D">Edit this page</a>`
+    + `<a href="${base}/?edit=${enc}" target="_top" style="${pill}background:#CF4335;color:#FFFFFF;border:1px solid #CF4335">Edit this page</a>`
     + `<a href="${base}/?jobs=${enc}" target="_top" style="${pill}background:#24332C;color:#F7F4EE;border:1px solid #3C5046">Manage jobs</a>`
     + `<a href="${pauseHref}" target="_top" style="${pill}background:#24332C;color:#F7F4EE;border:1px solid #3C5046">${pauseText}</a>`
     + `<a href="${base}/?account=1" target="_top" style="${pill}background:transparent;color:#F7F4EE;border:1px solid #4A5F55">Back to account</a>`
@@ -3241,7 +3241,7 @@ async function routeRequest(req) {
   if (method === "GET" && cardHit) {
     if (!allowBurst("card", clientIp(req), 240)) return rateLimitedResp(req.headers && req.headers.origin);
     const meta = await readJson("pages/" + cardHit[1] + ".json");
-    const card = (meta && meta.card) || { title: cardHit[1], line: "Book a day", accent: "#D94B3D" };
+    const card = (meta && meta.card) || { title: cardHit[1], line: "Book a day", accent: "#CF4335" };
     return pngResponse(cardPng(card));
   }
 
@@ -3471,7 +3471,7 @@ async function routeRequest(req) {
       text: "Open your kids’ pages on this phone or computer:\n" + signInUrl + "\n\nYour code is " + code + ".\n\nThe button and code expire in 20 minutes and work once. Signing in on a new phone keeps your other devices signed in.\n\nBookmark hustlebuilder.org/account to come back anytime — no password needed.\n\nIf you did not ask for this, ignore this email.\n\nPublishing a page shows a child’s first name and a town. A booked job’s name, address, and time are saved until about 30 days after the scheduled job for the family calendar." + unread,
       html: "<div style=\"font:16px/1.55 system-ui,-apple-system,sans-serif;color:#16201C;max-width:480px\">"
         + "<h2 style=\"margin:0 0 12px;font-size:22px;line-height:1.2\">Your Hustle Builder sign-in</h2>"
-        + "<p style=\"margin:0 0 16px\"><a href=\"" + mailEscape(signInUrl) + "\" style=\"display:inline-block;background:#D94B3D;color:#FFFFFF;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:700;font-size:17px\">Open my kids’ pages</a></p>"
+        + "<p style=\"margin:0 0 16px\"><a href=\"" + mailEscape(signInUrl) + "\" style=\"display:inline-block;background:#CF4335;color:#FFFFFF;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:700;font-size:17px\">Open my kids’ pages</a></p>"
         + "<p style=\"margin:0 0 8px;color:#4F6358\">Or type this 6-digit code on the other screen:</p>"
         + "<p style=\"margin:0 0 18px\"><b style=\"display:inline-block;padding:10px 16px;border-radius:10px;background:#F4F1EA;border:1px solid #E5E0D6;font-size:24px;letter-spacing:3px;color:#16201C\">" + code + "</b></p>"
         + "<p style=\"margin:0 0 10px;font-size:14.5px;color:#4F6358\"><b>Coming back later?</b> Bookmark <b>hustlebuilder.org/account</b> — no password needed. Signing in on a new phone keeps your other devices signed in.</p>"
@@ -3860,7 +3860,7 @@ async function routeRequest(req) {
     const titleMatch = htmlIn.match(/<title>([^<]*)<\/title>/i);
     const cardTitle = clipField(body.cardTitle || (titleMatch && titleMatch[1]) || slug, 60);
     const cardLine = clipField(body.cardLine || "Book a day", 80);
-    const accent = /^#[0-9a-fA-F]{6}$/.test(String(body.accent || "")) ? String(body.accent) : "#D94B3D";
+    const accent = /^#[0-9a-fA-F]{6}$/.test(String(body.accent || "")) ? String(body.accent) : "#CF4335";
     const petIds = new Set(["dog", "cat", "fish", "bird", "small"]);
     const pets = Array.isArray(body.pets) ? [...new Set(body.pets.map((v) => String(v)))].filter((v) => petIds.has(v)).slice(0, 5) : [];
     const indexable = body.indexable === true;
@@ -5162,7 +5162,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
       const titleMatch = htmlIn.match(/<title>([^<]*)<\/title>/i);
       const cardTitle = clipField(body.cardTitle || (titleMatch && titleMatch[1]) || slug, 60);
       const cardLine = clipField(body.cardLine || "Book a day", 80);
-      const accent = /^#[0-9a-fA-F]{6}$/.test(String(body.accent || "")) ? String(body.accent) : ((meta.card && meta.card.accent) || "#D94B3D");
+      const accent = /^#[0-9a-fA-F]{6}$/.test(String(body.accent || "")) ? String(body.accent) : ((meta.card && meta.card.accent) || "#CF4335");
       const petIds = new Set(["dog", "cat", "fish", "bird", "small"]);
       const pets = Array.isArray(body.pets) ? [...new Set(body.pets.map((v) => String(v)))].filter((v) => petIds.has(v)).slice(0, 5) : [];
       const pageUrl = (origin || "") + "/" + slug;
