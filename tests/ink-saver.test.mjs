@@ -42,6 +42,7 @@ test("ink saver is the default flyer and poster look for every job", () => {
   assert.match(src, /bg:"ink"/);
   assert.match(src, /\["ink","Ink saver"\]/);
   assert.match(src, /if\(!S\.flyerStyle\)S\.flyerStyle="ink"/);
-  assert.match(src, /style:"ink"/);
+  // The welcome sample is the exception: it shows the color flyer with a photo.
+  assert.match(src, /const example=\{fmt:"full",style:"bold"/);
   assert.match(src, /--accent:#CF4335/);
 });

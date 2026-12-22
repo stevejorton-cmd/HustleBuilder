@@ -66,9 +66,9 @@ try {
   await phone.goto(base + "/", { waitUntil: "networkidle2" });
   await settle();
   s = await state(phone);
-  const introLink = await phone.$(".intro-parent a");
-  check("a new visitor's kid intro offers 'Parent? Sign in'", s.intro && !!introLink);
-  await Promise.all([phone.waitForNavigation({ waitUntil: "networkidle2" }), phone.evaluate(() => document.querySelector(".intro-parent a").click())]);
+  const introLink = await phone.$('.intro-parent a[href="/?account=1"]');
+  check("a new visitor's kid intro offers a parent sign-in", s.intro && !!introLink);
+  await Promise.all([phone.waitForNavigation({ waitUntil: "networkidle2" }), phone.evaluate(() => document.querySelector('.intro-parent a[href="/?account=1"]').click())]);
   await phone.waitForSelector("#acctEmail", { visible: true });
   check("it leads straight to the account sign-in", (await state(phone)).signIn !== null);
   // The parent asks for a code here, then taps the button in the email instead.

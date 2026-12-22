@@ -14,10 +14,13 @@ const patch=()=>{const P=CanvasRenderingContext2D.prototype,ft=P.fillText,fr=P.f
 const audit=(sel,minPx)=>{const cv=document.querySelector(sel),W=cv.width,H=cv.height,k=W/850,T=cv.__t||[],Q=cv.__qr||[],bad=[];const bb=q=>{const X=q.map(p=>p[0]),Y=q.map(p=>p[1]);return [Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)];};
  const axes=q=>[[q[1][0]-q[0][0],q[1][1]-q[0][1]],[q[3][0]-q[0][0],q[3][1]-q[0][1]]].map(v=>{const l=Math.hypot(...v)||1;return [v[0]/l,v[1]/l];});const pen=(a,b)=>{let min=1e9;for(const ax of [...axes(a),...axes(b)]){const p=q=>q.map(v=>v[0]*ax[0]+v[1]*ax[1]),A=p(a),B=p(b);const o=Math.min(Math.max(...A),Math.max(...B))-Math.max(Math.min(...A),Math.min(...B));min=Math.min(min,o);}return min;};
  T.forEach((a,i)=>{const r=bb(a.q);if(r[0]<6*k||r[1]<4*k||r[2]>W-6*k||r[3]>H-4*k)bad.push('CLIP "'+a.t.slice(0,30)+'" '+r.map(Math.round));if(minPx&&a.s<minPx)bad.push('SMALL '+a.s.toFixed(1)+' "'+a.t.slice(0,30)+'"');for(let j=i+1;j<T.length;j++){const o=pen(a.q,T[j].q);if(o>1.5*k)bad.push('OVER '+Math.round(o)+' "'+a.t.slice(0,24)+'" x "'+T[j].t.slice(0,24)+'"');}for(const q of Q){const o=pen(a.q,q);if(o>1.5*k)bad.push('ONQR '+Math.round(o)+' "'+a.t.slice(0,30)+'"');}});
+ // Words must stand out from the paper right beside them.
+ const g=cv.getContext('2d'),lum=a=>{const f=a.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});return .2126*f[0]+.7152*f[1]+.0722*f[2];};
+ for(const a of T){const m=/^#([0-9a-f]{6})$/i.exec(a.col);if(!m||a.q[0][1]!==a.q[1][1])continue;const n=parseInt(m[1],16),x=Math.round(a.q[0][0]-4*k),y=Math.round((a.q[0][1]+a.q[3][1])/2);if(x<0||y<0||x>=W||y>=H)continue;const d=[...g.getImageData(x,y,1,1).data].slice(0,3),l1=lum([n>>16,(n>>8)&255,n&255]),l2=lum(d),c=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);if(c<2)bad.push('FAINT '+c.toFixed(1)+' "'+a.t.slice(0,30)+'"');}
  return {bad:[...new Set(bad)],texts:T.length,qrs:Q.length};};
 const cases=[
   {type:'snow',theme:'hustle',biz:'Montgomery’s Snow Removal Crew',n:8,url:LONG,phone:'(262) 555-0142'},
-  {type:'lawn',theme:'neighbor',biz:'Montgomery’s Snow Removal Crew',n:8,url:LONG},
+  {type:'lawn',theme:'neighbor',biz:'Montgomery’s Snow Removal Crew',n:8,url:LONG,phone:'(262) 555-0142'},
   {type:'pet',theme:'hustle',biz:'Zip!',n:1,url:'hustlebuilder.org/zip'},
   {type:'snow',theme:'neighbor',biz:'Maya’s Snow Removal',n:4,url:'hustlebuilder.org/maya'}];
 try{
