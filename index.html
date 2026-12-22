@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#D94B3D">
+<meta name="theme-color" content="#CF4335">
 <script>
 window.hbCloseParents=function(){
   if(location.pathname==="/parents"){location.href="/?build=1";return;}
@@ -25,6 +25,7 @@ window.hbCloseParents=function(){
 </script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/assets/barlow.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/barlow.css"></noscript>
+<link rel="stylesheet" href="/assets/heads.css" media="print" onload="this.media='all'">
 <link rel="icon" href="/favicon.svg?v=hustle-pill-1" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <link rel="canonical" href="https://hustlebuilder.org/">
@@ -147,7 +148,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <style>
 :root{
   --bg:#20262C; --surface:#273038; --raised:#303B45; --ink:#F6F4EF; --muted:#B8C2CC; --line:rgba(255,255,255,.20);
-  --accent:#D94B3D; --on-accent:#FFFFFF; --focus:#6FB0FF; --danger:#FF948A; --stage:#1B2127;
+  --accent:#CF4335; --on-accent:#FFFFFF; --focus:#6FB0FF; --danger:#FF948A; --stage:#1B2127;
   --shadow:0 14px 36px -14px rgba(0,0,0,.52); --shadow-sm:0 4px 14px -4px rgba(0,0,0,.32);
   --display:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
   box-sizing:border-box;
@@ -502,6 +503,85 @@ body.account-view :is(#pubBox,#launchPitch,#extrasBox,#missing,#afterPublish,#pa
 #openAccount{margin:16px 0}
 #pubBox .merr:empty,#pubBox>.status:empty{margin:0;min-height:0}
 #askCopy .or{margin-top:18px}
+
+/* hb-tokens:energy  action #CF4335/#FFFFFF  pick #F6F4EF/#20262C  warn #F2B84B  ok #7FD1A0  radius 4px/6px  head Barlow Condensed 900 italic */
+/* hb-tokens:neighbor  action #245B45/#FFFFFF  pick #FBE3A2/#203B30  warn #7A5200  ok #1F6B43  radius 20px/999px  head Fredoka 700 */
+/* Direction, first three screens. One action color, used once. A choice looks
+   chosen without borrowing it. Space and type do the work the boxes did. */
+.look{--act:#CF4335;--on-act:#FFFFFF;--pick:#F6F4EF;--on-pick:#20262C;--ok2:#7FD1A0;--r:4px;--rb:6px;--head:"Barlow Condensed","Arial Narrow",sans-serif}
+:root[data-business-style="neighbor"] .look{--act:#245B45;--pick:#FBE3A2;--on-pick:#203B30;--ok2:#1F6B43;--r:20px;--rb:999px;--head:"HB Rounded",Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif}
+.look{--accent:var(--act);--on-accent:var(--on-act)}
+.look .btn{border-radius:var(--rb);box-shadow:none}
+.look .btn.outline,.look .btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.look .step.on>h2,.look .approve-h{font-family:var(--head);font-style:italic;font-weight:900;font-size:clamp(44px,12.5vw,60px);line-height:.92;letter-spacing:-.005em;text-transform:uppercase;margin-bottom:10px}
+:root[data-business-style="neighbor"] .look :is(.step.on>h2,.approve-h){font-style:normal;font-weight:700;font-size:clamp(33px,9vw,44px);line-height:1.06;letter-spacing:-.01em;text-transform:none}
+/* Where you are is a quiet fact, not an alarm. */
+.look .seg span{height:4px;border-radius:0;background:var(--line)}
+.look .seg span.on{background:var(--ink)}
+:root[data-business-style="neighbor"] .look .seg span{height:8px;border-radius:99px}
+:root[data-business-style="neighbor"] .look .seg span.on{background:var(--act)}
+.look .step-tools select{border:0;background:none;padding-left:0;text-align:right}
+body.look-on .top .modes{background:none;border:0;padding:0;gap:0;border-bottom:1px solid var(--line);border-radius:0}
+body.look-on .top .modes button{border-radius:0;background:none;color:var(--muted);box-shadow:none;border-bottom:4px solid transparent}
+body.look-on .top .modes button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink);background:none}
+body.look-on .top .header-signin{border-color:var(--line);background:none}
+/* 1. Pick your work */
+.look .tiles,.look .moretiles{gap:10px}
+.look .tile{border:0;border-radius:var(--r);height:158px;box-shadow:none}
+.look .tile::after{background:linear-gradient(180deg,rgba(13,17,21,0) 34%,rgba(13,17,21,.82) 100%)}
+.look .tile .cap{left:14px;right:10px;bottom:12px}
+.look .tile .cap .wicon{width:32px;height:32px;margin:0 0 4px -2px}
+.look .tile .cap strong,.look #moreTiles .tile .cap strong{font-family:var(--head);font-style:italic;font-weight:900;font-size:25px;line-height:.95;letter-spacing:0;text-transform:uppercase;text-shadow:none}
+.look .tile .cap span{font-size:14px;text-shadow:none;margin-top:2px}
+.look .tile .tick{background:var(--pick);color:var(--on-pick);width:34px;height:34px;border-radius:0 var(--r) 0 var(--r);right:0;top:0}
+.look .tile .tick svg{stroke:currentColor}
+.look .tile .tick svg path{stroke:var(--on-pick)}
+.look .tile[aria-pressed="true"]{border:0;box-shadow:0 0 0 4px var(--pick);z-index:1}
+.look #tiles>.tile:last-child:nth-child(odd){min-height:0;height:104px}
+:root[data-business-style="neighbor"] .look .tile{height:200px;background:#fff!important;box-shadow:0 1px 0 rgba(32,59,48,.1),0 10px 24px -18px rgba(32,59,48,.5)}
+:root[data-business-style="neighbor"] .look .tile::after{display:none}
+:root[data-business-style="neighbor"] .look .tile :is(.scene,.pthero-set){height:110px;inset:0 0 auto 0}
+:root[data-business-style="neighbor"] .look .tile .cap{color:var(--ink);left:0;right:0;bottom:0;height:90px;padding:20px 10px 0 14px}
+:root[data-business-style="neighbor"] .look .tile .cap .wicon{position:absolute;left:12px;top:-24px;width:40px;height:40px;margin:0;padding:8px;border-radius:99px;background:#fff;color:var(--act)}
+:root[data-business-style="neighbor"] .look .tile[aria-pressed="true"] .cap .wicon{background:var(--pick)}
+.look .tile{filter:none!important}
+:root[data-business-style="neighbor"] .look .tile .cap strong,:root[data-business-style="neighbor"] .look #moreTiles .tile .cap strong{font-style:normal;font-weight:700;font-size:18.5px;line-height:1.08;text-transform:none;letter-spacing:-.005em}
+:root[data-business-style="neighbor"] .look .tile .cap span{color:var(--muted);font-size:13.5px}
+:root[data-business-style="neighbor"] .look .tile .tick{right:10px;top:10px;border-radius:99px}
+:root[data-business-style="neighbor"] .look .tile[aria-pressed="true"]{box-shadow:0 0 0 3px var(--act)}
+:root[data-business-style="neighbor"] .look .tile[aria-pressed="true"] .cap{background:var(--pick)}
+:root[data-business-style="neighbor"] .look .tile[aria-pressed="true"] .cap span{color:var(--ink)}
+:root[data-business-style="neighbor"] .look #tiles>.tile:last-child:nth-child(odd){height:200px}
+.look #themes .themecard{border:0;border-radius:var(--r);background:var(--surface);box-shadow:none}
+.look #themes .themecard[aria-pressed="true"]{background:var(--pick);color:var(--on-pick);box-shadow:none}
+.look #themes .themecard[aria-pressed="true"] :is(.tn,.tb){color:inherit}
+.look #themes .themecard[aria-pressed="true"] .tn::after{color:inherit}
+.look details.fold>summary,.look details.help>summary{border:0;border-radius:0;background:none;box-shadow:none;padding-inline:0;min-height:56px}
+.look details.fold>.fold-body{padding-inline:0;border:0}
+.look details.fold,.look details.help{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:none}
+/* 2. Confirm */
+.look #trialBox{margin:0;padding:0;border:0;background:none;box-shadow:none}
+.wicon{display:none}.look .wicon{display:block}
+.look #trialPitch{display:none}
+.look .offer{display:grid;gap:2px;margin:18px 0 22px;padding:0;list-style:none}
+.look .offer li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:center;min-height:44px;font-size:18px;font-weight:600;line-height:1.3}
+.look .offer svg{width:26px;height:26px;color:var(--ok2)}
+.look #pubGo{min-height:64px;font-size:19px;line-height:1.2}
+.look #planFirst{margin-top:26px;padding-top:4px;border-top:1px solid var(--line)}
+.look #planFirst .or{text-align:left;margin:18px 0 4px;color:var(--ink);font-size:18px;font-weight:700}
+.look .approve-steps li{border-top-width:4px}
+.look .approve-steps .is-now{border-color:var(--ink)}
+:root[data-business-style="neighbor"] .look .approve-steps li{border-top:0;padding-top:0}
+:root[data-business-style="neighbor"] .look .approve-steps li::before{content:"";display:block;height:8px;margin-bottom:8px;border-radius:99px;background:var(--line)}
+:root[data-business-style="neighbor"] .look .approve-steps .is-now::before{background:var(--act)}
+:root[data-business-style="neighbor"] .look .approve-steps .is-done::before{background:var(--pick)}
+@media(max-width:359px){:root[data-business-style="neighbor"] .look .tile .cap span{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  .look .tile[aria-pressed="true"] .tick{animation:look-snap .16s cubic-bezier(.2,.9,.3,1)}
+  :root[data-business-style="neighbor"] .look .tile[aria-pressed="true"] .tick{animation:look-pop .26s cubic-bezier(.3,1.5,.5,1)}
+}
+@keyframes look-snap{from{transform:translateX(100%)}to{transform:none}}
+@keyframes look-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 
 /* Dedicated Parent Account Hub mode — clean command center, zero builder chrome */
 body.account-view #headerSignIn,
@@ -1071,7 +1151,7 @@ body.intro-open{overflow:hidden}
 .example-kicker{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#C8E3C0}
 .example-site h3{font-family:Barlow,system-ui;font-weight:800;font-style:normal;text-transform:none;font-size:22px;line-height:1.08;margin:5px 0;letter-spacing:-.02em}
 .example-site p{font-size:11.5px;margin:5px 0 8px;color:#C6CFD7}
-.example-cta{display:inline-block;background:#D94B3D;color:#FFFFFF;padding:6px 12px;border-radius:8px;font-weight:700;font-size:11.5px;margin-bottom:7px}
+.example-cta{display:inline-block;background:#CF4335;color:#FFFFFF;padding:6px 12px;border-radius:8px;font-weight:700;font-size:11.5px;margin-bottom:7px}
 .example-rate{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.16);padding:5px 0;font-size:10.5px}
 .example-paper{position:relative;background:radial-gradient(ellipse at top,#E8ECE3,#D3DBCE);display:flex;justify-content:center;align-items:center;padding:12px}
 .example-paper canvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.15);background:white}
@@ -1140,13 +1220,13 @@ html.hb-skip-parents #forParents,#forParents[hidden]{display:none}
 .parents-example-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(32,38,44,.04) 0%,rgba(32,38,44,.12) 48%,rgba(32,38,44,.86) 84%,#20262C 100%);pointer-events:none}
 .parents-example-body{position:relative;margin-top:-44px;padding:0 22px 20px}
 .parents-example b#parentsExampleName{display:block;font-size:clamp(28px,3.2vw,36px);font-weight:800;line-height:1.05;letter-spacing:-.028em;margin:0 0 10px;color:#FFFFFF;text-shadow:0 4px 18px rgba(0,0,0,.45)}
-.parents-example .parents-example-tag{margin:0 0 16px;padding-left:12px;border-left:3.5px solid #D94B3D;font-size:15px;font-weight:500;line-height:1.35;color:#E2E6EA}
-.parents-example-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:#D94B3D;color:#FFFFFF;font-family:Barlow,system-ui,sans-serif;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:0 10px 24px -8px rgba(217,75,61,.6);transition:filter .15s,transform .12s}
+.parents-example .parents-example-tag{margin:0 0 16px;padding-left:12px;border-left:3.5px solid #CF4335;font-size:15px;font-weight:500;line-height:1.35;color:#E2E6EA}
+.parents-example-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:#CF4335;color:#FFFFFF;font-family:Barlow,system-ui,sans-serif;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:0 10px 24px -8px rgba(207,67,53,.6);transition:filter .15s,transform .12s}
 .parents-trust{margin:10px 0 4px;font-size:13.5px;font-weight:600;color:#2E5947;line-height:1.45}
 .parents-example-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .parents-example-pills{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px}
 .parents-example-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#2C3640;border:1px solid rgba(255,255,255,.11);font-size:12.5px;font-weight:600;color:#E8ECEF}
-.parents-example-pill::before{content:"";width:6px;height:6px;border-radius:999px;background:#D94B3D;flex:none}
+.parents-example-pill::before{content:"";width:6px;height:6px;border-radius:999px;background:#CF4335;flex:none}
 .parents-example-rates-head{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9BA7B4;margin:0 0 8px}
 .parents-example-rates{display:grid;gap:8px;margin:0}
 .parents-example-rate{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:12px;background:#2C3640;border:1px solid rgba(255,255,255,.1)}
@@ -1687,11 +1767,12 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
             <p class="status" id="trialCount" hidden></p>
           </div>
           <p class="small2" id="familyNote" hidden></p>
+          <ul class="offer" id="offerList"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Website, booking requests, and flyers for 14 days</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>After that, you choose a plan to continue</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>One trial covers every kid in the family</li></ul>
           <button type="button" class="btn block" id="pubGo" disabled>Start free trial — $0.50 card charge, then refund</button>
           <p class="card-note" id="cardCheckNote">We make a $0.50 card charge and request a full refund through Stripe right away, back to the same card, though your bank may take time to show the credit, or the original charge may disappear. The trial stays free. You are never charged automatically.</p>
           <details class="plainfold" id="parentVerificationWhy"><summary>Why do we ask?</summary><p>This helps us confirm that an adult is approving and managing the child’s page. A parent or guardian agrees to own the account and handle booking requests. Stripe emails a receipt. We do not keep your card number.</p></details>
           <div id="planFirst">
-            <p class="or">or pay now and skip the trial</p>
+            <p class="or">Or pay now and skip the trial</p>
             <p class="lead">Buy the winter season, $9.99. That payment also completes parent verification, and it never auto-renews.</p>
             <div class="mbtns"><button type="button" class="btn ghost" id="buySeason">Buy the winter season, $9.99</button>
             <button type="button" class="btn ghost" id="buyYear">Or a full year, $19.99</button></div>
@@ -2130,7 +2211,7 @@ function priceTooHigh(v){return v!==null&&v>999;}
 function priceNeedsConfirm(v){return v!==null&&v>200&&v<=999;}
 const RIGS={
   ember:{name:"Ember",c:"#FF5B14"},
-  mower:{name:"Mower red",c:"#D94B3D"},
+  mower:{name:"Mower red",c:"#CF4335"},
   forest:{name:"Forest",c:"#245B45"},
   gold:{name:"Gold",c:"#F5B800"},
   cobalt:{name:"Cobalt",c:"#3E8BFF"},
@@ -2794,6 +2875,9 @@ function pickType(id){
   }
   shell.dataset.type=S.type; syncPlaceholders(); renderTiles(); syncOther(); syncTypeCopy(); queue();
 }
+// Original line icons, one for each kind of work. They take the text color.
+const WORK_ICONS={"snow": "<path d=\"M14.5 3.5 9 14\"/><path d=\"M12.6 2.5l3.8 2\"/><path d=\"M5.2 12.4l7 3.7-1.6 3c-.5 1-1.7 1.4-2.7.9l-3.4-1.8c-1-.5-1.4-1.7-.9-2.7z\"/><path d=\"M15 20.5h5.5M17 17.8h2\"/>", "lawn": "<path d=\"M3 4.5h3l3.4 9\"/><path d=\"M7.5 13.5h9.2c2 0 3.3 1.3 3.3 3.2v.8H7.5z\"/><path d=\"M11 13.5v-2.6h4v2.6\"/><circle cx=\"8.6\" cy=\"18.6\" r=\"2\"/><circle cx=\"17.4\" cy=\"18.6\" r=\"2\"/>", "both": "<path d=\"M3.5 20.5h7M5 20.5c0-3-.6-5-1.8-6.5M7 20.5c0-4 .2-6.4 1-8.5M9 20.5c0-2.5.700-4.5 2-6\"/><path d=\"M17 4v9M13.1 6.2l7.8 4.6M20.9 6.2l-7.8 4.6\"/><path d=\"M14.5 20.5h6\"/>", "prep": "<path d=\"M6 9h9l1 11.5H5z\"/><path d=\"M6 9l-1-2.5h11L15 9\"/><path d=\"M8.5 6.5C8 4.3 9 3 11 2.8c.4 1.7-.2 3-1.4 3.7\"/><path d=\"M19.2 4.5v12M16.9 20.5l2.3-4 2.3 4M19.2 16.5v4\"/>", "pet": "<circle cx=\"6.3\" cy=\"10.2\" r=\"1.9\"/><circle cx=\"10\" cy=\"6.4\" r=\"1.9\"/><circle cx=\"14.5\" cy=\"6.4\" r=\"1.9\"/><circle cx=\"18\" cy=\"10.2\" r=\"1.9\"/><path d=\"M12.2 11.5c-2.8 0-5.2 2.7-5.2 5.2 0 1.7 1.2 2.8 2.7 2.8 1 0 1.6-.5 2.5-.5s1.5.5 2.5.5c1.5 0 2.7-1.1 2.7-2.8 0-2.5-2.4-5.2-5.2-5.2z\"/>", "odd": "<path d=\"M3.5 9.5h17v10h-17z\"/><path d=\"M8.5 9.5V7c0-1 .7-1.7 1.7-1.7h3.6c1 0 1.7.7 1.7 1.7v2.5\"/><path d=\"M3.5 13.5h6M14.5 13.5h6M9.5 12h5v3h-5z\"/>", "wash": "<path d=\"M3.5 17.5v-3.2c0-1 .6-1.8 1.6-2l1.7-.4 1.9-3.3c.3-.6.9-.9 1.5-.9h4.4c.6 0 1.1.3 1.5.8l2.3 3.2 1 .3c.9.3 1.5 1.1 1.5 2v3.5z\"/><circle cx=\"7.7\" cy=\"17.8\" r=\"1.9\"/><circle cx=\"16.5\" cy=\"17.8\" r=\"1.9\"/><path d=\"M7 3.5v1.8M12 2.5v2M17 3.5v1.8\"/>", "help": "<path d=\"M5 8.5h14l-1.2 12H6.2z\"/><path d=\"M9 8.5V6.3C9 4.5 10.2 3.3 12 3.3s3 1.2 3 3v2.2\"/><path d=\"M12 17c-1.9-1.2-2.9-2.2-2.9-3.3 0-.9.7-1.5 1.5-1.5.6 0 1.1.3 1.4.8.3-.5.8-.8 1.4-.8.8 0 1.5.6 1.5 1.5 0 1.1-1 2.1-2.9 3.3z\"/>", "tutor": "<path d=\"M12 6.5C10.2 5 7.5 4.5 3.5 4.5v13c4 0 6.7.5 8.5 2 1.8-1.5 4.5-2 8.5-2v-13c-4 0-6.7.5-8.5 2z\"/><path d=\"M12 6.5v13M6.5 8.5c1 .1 1.9.3 2.7.6M6.5 12c1 .1 1.9.3 2.7.6\"/>", "sit": "<path d=\"M3.5 13.5h7v7h-7zM13.5 13.5h7v7h-7zM8.5 5.5h7v7h-7z\"/><path d=\"M12 7.6l1.5 2.6h-3z\"/><path d=\"M6 16.2h2v2H6z\"/><circle cx=\"17\" cy=\"17\" r=\"1.4\"/>", "other": "<path d=\"M4 7.5c0-1.7 1.3-3 3-3h10c1.7 0 3 1.3 3 3v6c0 1.7-1.3 3-3 3h-5.5L7 20.5v-4c-1.7 0-3-1.3-3-3z\"/><path d=\"M12 7.5v6M9 10.5h6\"/>"};
+function workIcon(id){return WORK_ICONS[id]?'<svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+WORK_ICONS[id]+"</svg>":"";}
 function tileHtml(t){
   const tick='<span class="tick" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0B0C0D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>';
   const scene=t.id==="prep"&&!t.img?sceneArt("both",artStyle()).replace(/<circle class="flake"[^>]*\/>/g,"").replace("xMidYMax","xMidYMid"):t.img?`<img class="scene" src="${t.id==="prep"?"assets/refresh/prep.webp":t.img}" alt="" width="1280" height="720">`:t.emoji?`<span class="emo" style="background:${t.color}">${t.emoji}</span>`:sceneArt(t.id,artStyle()).replace(/<circle class="flake"[^>]*\/>/g,"").replace("xMidYMax","xMidYMid");
@@ -2801,7 +2885,7 @@ function tileHtml(t){
   const lazyAttr=(["snow","lawn","both","pet","prep"].indexOf(t.id)<0)?' loading="lazy"':'';
   const art=t.id==="pet"?petArtHtml:`<img class="scene" src="assets/v5/${t.id}.jpg" alt="" width="1280" height="720"${lazyAttr} decoding="async">`;
   const fit=String(t.name||"").length>10?" fit":"";
-  return (brandArt(t.id,S.theme,"")||art)+`<span class="cap"><strong class="${fit.trim()}">${t.name}</strong><span>${t.blurb}</span></span>`+tick;
+  return (brandArt(t.id,S.theme,"")||art)+`<span class="cap">${workIcon(t.id)}<strong class="${fit.trim()}">${t.name}</strong><span>${t.blurb}</span></span>`+tick;
 }
 function markSelectedTile(buttons, selectedId){
   let count=0;
@@ -3034,6 +3118,7 @@ function go(n){
   if(typeof shell!=="undefined"&&shell&&shell.dataset)shell.dataset.screen=String(step);
   if(typeof sizePhonePreview==="function")sizePhonePreview();
   if(typeof syncParentHere==="function")syncParentHere();
+  if(typeof syncLook==="function")syncLook();
   S.builderStep=step;
   // Moving through an empty shell is navigation, not a replacement draft.
   // In particular, opening Go live after sign-out must allow owner recovery.
@@ -3297,7 +3382,7 @@ function previewStandIns(cfg){
       part=part.replace(/(<div class="mono" aria-hidden="true">)[^<]*/,(_,open)=>open+"\uF8F1");
       // Which price is lowest is worked out here, so not even the order is sent.
       const costs=[...new Set(services.map(x=>priceNum(x.p)).filter(n=>n>0))].sort((a,b)=>a-b);
-      part=part.replace(/<span>(?:From )?\$9\d{6}<\/span>/g,costs.length?"<span>"+(costs.length>1?"From ":"")+fmtPrice(costs[0])+"</span>":"");
+      part=part.replace(/(<\/svg>)(?:From )?\$9\d{6}<\/span>/g,(_,svg)=>svg+(costs.length>1?"From ":"")+fmtPrice(costs[0])+"</span>");
       part=part.replace(/(<h1 style="font-size:min\()\d+px/,(_,open)=>open+heroFirstPx(real.biz)+"px");
       part=part.replace(/href="https:\/\/venmo\.com\/[^"]*"/g,href=>href.replace(/%EE%8[0-3]%[89AB][0-9A-F]/g,code=>encodeURIComponent(values[decodeURIComponent(code).charCodeAt(0)-0xE000]||"")));
       if(site)part=site.ours?part.split("https://hustlebuilder.org/stand-in").join(esc(site.url)):part.split("https://stand-in.invalid/x").join(esc(site.url)).split("https://stand-in.invalid").join(esc(site.origin));
@@ -3768,7 +3853,7 @@ function paintThemeCards(w,help){
     b.dataset.brandStyle=k;
     b.setAttribute("aria-pressed",String(siteTheme(S.theme)===k));
     b.setAttribute("aria-label",t.name+" — "+(k==="neighbor"?"cream and forest green":"red and charcoal"));
-    b.innerHTML=`<span class="tp" aria-hidden="true" style="background:${p.bg}"><span class="tp-h" style="background:${p.bar};border-radius:${p.rad}"></span><span class="tp-l" style="background:${p.line}"></span><span class="tp-l short" style="background:${p.line}"></span><span class="tp-b" style="background:${k==="neighbor"?"#245B45":"#D94B3D"};border-radius:${p.btnRad}"></span></span><span class="tn">${t.name}</span><span class="tb">${compact?(k==="neighbor"?"Cream + forest green":"Red + charcoal"):t.blurb}</span>`;
+    b.innerHTML=`<span class="tp" aria-hidden="true" style="background:${p.bg}"><span class="tp-h" style="background:${p.bar};border-radius:${p.rad}"></span><span class="tp-l" style="background:${p.line}"></span><span class="tp-l short" style="background:${p.line}"></span><span class="tp-b" style="background:${k==="neighbor"?"#245B45":"#CF4335"};border-radius:${p.btnRad}"></span></span><span class="tn">${t.name}</span><span class="tb">${compact?(k==="neighbor"?"Cream + forest green":"Red + charcoal"):t.blurb}</span>`;
     b.onclick=()=>{chooseBrandStyle(k);renderRigs();renderTiles();queue();if(!compact)paintThemeCards(w,help);w.querySelector('[data-brand-style="'+k+'"]').focus({preventScroll:true});};
     w.appendChild(b);
   });
@@ -5052,7 +5137,7 @@ function paintPetRow(ctx,x,y,w,h,pets){
     }
   });
 }
-function flyerTheme(c){const bold=c.style==="bold";if(bold&&c.theme==="neighbor"){const nAcc=(!c.accent||/^#d94b3d$/i.test(c.accent))?"#245B45":c.accent;return {bold:true,bg:"#FBF8F2",ink:"#203B30",mute:"#53665B",acc:nAcc,pcol:"#203B30",line:"#D7DED3",hz2:"#EDF1E8",paw:""};}if(!bold)return {bold:false,bg:"#FFFFFF",ink:"#111111",mute:"#333333",acc:"#111111",pcol:"#111111",line:"#111111",hz2:"#FFFFFF",paw:""};return {bold:true,bg:"#20262C",ink:"#F4F1EB",mute:"#BFC6CB",acc:c.accent,pcol:c.accent,line:"#4B5863",hz2:"#29323A",paw:""};}
+function flyerTheme(c){const bold=c.style==="bold";if(bold&&c.theme==="neighbor"){const nAcc=(!c.accent||/^#(?:d94b3d|cf4335)$/i.test(c.accent))?"#245B45":c.accent;return {bold:true,bg:"#FBF8F2",ink:"#203B30",mute:"#53665B",acc:nAcc,pcol:"#203B30",line:"#D7DED3",hz2:"#EDF1E8",paw:""};}if(!bold)return {bold:false,bg:"#FFFFFF",ink:"#111111",mute:"#333333",acc:"#111111",pcol:"#111111",line:"#111111",hz2:"#FFFFFF",paw:""};return {bold:true,bg:"#20262C",ink:"#F4F1EB",mute:"#BFC6CB",acc:c.accent,pcol:c.accent,line:"#4B5863",hz2:"#29323A",paw:""};}
 function drawHeadline(ctx,hl,x,y,col){ctx.fillStyle=col;fnt(ctx,DF.w,hl.size,FFD,DF.italic);ctx.textAlign="left";let yy=y+hl.size*.82;hl.lines.forEach(l=>{ctx.fillText(l,x,yy);yy+=hl.size*.9;});return yy-hl.size*.9+hl.size*.12;}
 
 function flyerFull(ctx,c,t){
@@ -6340,7 +6425,7 @@ function accentInkFor(hex){
 function applyBrandShell(){
   const root=document.documentElement,neighbor=siteTheme(S.theme)==="neighbor";
   root.dataset.businessStyle=neighbor?"neighbor":"hustle";
-  root.style.setProperty("--accent","#D94B3D");
+  root.style.setProperty("--accent","#CF4335");
   root.style.setProperty("--on-accent","#FFFFFF");
 }
 function applyLook(){const root=document.documentElement;if(LOOK.mode==="light"||LOOK.mode==="dark")root.setAttribute("data-theme",LOOK.mode);else root.removeAttribute("data-theme");document.body.classList.toggle("soft",LOOK.shape==="soft");applyBrandShell();
@@ -6770,6 +6855,13 @@ function niceDate(iso){
 let approveMe=null;
 // While a parent is deciding, the kid's controls step aside. Only on Go live,
 // and only until the page is live.
+// The new look is on the first builder screen and the parent's Confirm screen
+// until the direction is approved. Then this goes and the look is everywhere.
+function syncLook(){
+  const sh=$("#shell");if(!sh||!sh.classList||!document.body)return;
+  const on=step===0||(step===7&&document.body.classList.contains("parent-here")&&approveStage()==="confirm");
+  sh.classList.toggle("look",on);document.body.classList.toggle("look-on",on);
+}
 function syncParentHere(){
   const d=$("#parentHere");if(!d||!document.body||!document.body.classList)return;
   document.body.classList.toggle("parent-here",step===7&&!!d.open&&approveStage()!=="done");
@@ -6782,7 +6874,7 @@ function setApproveStage(stage,focus){
   if(steps&&steps.children)[...steps.children].forEach((li,i)=>{li.className=i<at||stage==="done"?"is-done":i===at?"is-now":"";if(i===at)li.setAttribute("aria-current","step");else li.removeAttribute("aria-current");});
   if(stage==="look")paintApproveSummary();
   if(stage==="confirm")paintLinkShown();
-  syncParentHere();
+  syncParentHere();if(typeof syncLook==="function")syncLook();
   // A problem shows right under the button that hit it.
   const err=$("#pubErr"),near=d.open?{look:"#approveLooks",agree:$("#pubReady")&&$("#pubReady").hidden?"#pubCodeBox":"#agreeNext",confirm:"#pubGo"}[stage]:"";
   const spot=near?$(near):d;if(err&&spot&&spot.after&&err.previousElementSibling!==spot)spot.after(err);
@@ -6937,6 +7029,7 @@ function applyPlanChrome(me){
   const due=!!(me&&me.ok&&(me.trialOver||me.grace||me.paid));
   if(wrap) wrap.hidden=!due||(active&&me.renewable===false);
   const pick=$("#planPick");if(pick)pick.hidden=!due;
+  const offer=$("#offerList");if(offer)offer.hidden=!!(me&&me.consent);
   const h=$("#confirmH");
   if(h)h.textContent=me&&me.consent?"Put this page online.":"Start free for "+((me&&me.trialDays)||14)+" days.";
 }
