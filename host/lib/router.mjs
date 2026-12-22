@@ -6,7 +6,7 @@ import { petHeroPick } from "./hero.mjs";
 import { cleanVenmo, venmoNote, venmoPayUrl } from "./venmo.mjs";
 import { cardPng, iconPng } from "./card.mjs";
 import { checkPage, checkSlug, pageOk, wordHits } from "./moderate.mjs";
-import { decoratePage, familyVenmo, hidePhone, stripParentContact, withSiteFavicon, withParentInquiry } from "./preview.mjs";
+import { decoratePage, familyVenmo, hidePhone, decodeContactObfuscation, stripParentContact, withShownReviews, withSiteFavicon, withParentInquiry } from "./preview.mjs";
 import { store, transaction } from "./store.mjs";
 import {queueMail,flushMail,withMailBatch} from "./mail.mjs";
 import {mailRetriesOpen} from "./mail-schedule.mjs";
@@ -2297,6 +2297,39 @@ function withOwnerBar(pageHtml, slug, status, reqOrigin) {
   return bar + "\n" + pageHtml;
 }
 
+/* A neighbor's review goes to the parent and stays hidden. Only the parent can
+   put it on the page. It comes in through the booking address so the public
+   page's sandbox does not have to open to anything new. */
+const MAX_REVIEWS_KEPT = 40;
+async function takeReview(body, { slug, meta, account, req, origin }) {
+  const fail = (status, error, message) => json(status, { ok: false, error, message });
+  if (String(body.hp || body.company || "").trim()) return json(200, { ok: true });
+  const waited = Number(body.t);
+  if (!Number.isFinite(waited) || waited < MIN_FORM_MS) return fail(400, "fast", "Wait a few seconds, then send it again.");
+  const clean = (v, n) => decodeContactObfuscation(String(v || "")).replace(/[\u0000-\u001f<>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+  const name = firstName(clean(body.name, 40)), text = clean(body.text, 300), stars = Math.round(Number(body.stars));
+  if (!name || text.length < 3 || !(stars >= 1 && stars <= 5)) return fail(400, "fields", "Add your first name and a line or two about the job.");
+  if (/https?:|www\.|\S@\S+\.\S|(?:\d[\s().-]*){7,}/i.test(name + " " + text)) return fail(400, "contact", "Please leave out links, email addresses, and phone numbers.");
+  if (wordHits(name + " " + text).block) return fail(400, "moderation", "Please remove the blocked word before sending your review.");
+  const list = Array.isArray(meta.reviewsIn) ? meta.reviewsIn : [];
+  if (list.some((r) => r.name === name && r.text === text)) return json(200, { ok: true, duplicate: true });
+  if (await countKey(counterKey("review-ip", clientIp(req)), 5) || await countKey(counterKey("review-page", slug), 10)) return fail(429, "limit", "That’s enough reviews for today. Please try again tomorrow.");
+  const kept = [...list, { id: "v" + rand(8), name, stars, text, status: "waiting", at: new Date().toISOString() }];
+  // Make room by dropping the oldest ones nobody chose to show.
+  while (kept.length > MAX_REVIEWS_KEPT) { const at = kept.findIndex((r) => r.status !== "shown"); kept.splice(at < 0 ? 0 : at, 1); }
+  meta.reviewsIn = kept;
+  await writeJson("pages/" + slug + ".json", meta);
+  const names = await siteNames(slug, meta), biz = names.biz || "your page";
+  const lead = name + " left a " + stars + "-star review for " + biz + ". It is not on the page. Open your account to show it or delete it.";
+  await sendMail({
+    to: account.email, replyTo: supportReply(), forParent: true, origin,
+    subject: "A neighbor left a review for " + biz,
+    text: lead + "\n\n\"" + text + "\"\n\nOnly show a review from someone you know hired your kid.\n\n" + accountUrl(origin),
+    html: "<div style=\"font:18px/1.45 system-ui,sans-serif\"><p>" + mailEscape(lead) + "</p><p>&ldquo;" + mailEscape(text) + "&rdquo;</p><p>Only show a review from someone you know hired your kid.</p>" + mailButton(accountUrl(origin), "Open my account") + "</div>"
+  });
+  return json(200, { ok: true });
+}
+
 async function serveSlug(slug, view, reqOrigin) {
   const origin = await publicOrigin(reqOrigin);
   const res = await serveSlugInner(slug, view, origin);
@@ -2347,7 +2380,7 @@ async function serveSlugInner(slug, view, origin) {
   // family published it. A signed-in owner of this exact page also sees
   // a server-rendered owner bar (never sent to neighbors or non-owners,
   // and keeping the sandbox CSP unchanged without allow-same-origin).
-  let bodyHtml = withBelt(withSiteFavicon(withParentInquiry(withMultiJobSelector(page),slug)), slug);
+  let bodyHtml = withBelt(withSiteFavicon(withParentInquiry(withMultiJobSelector(withShownReviews(page,meta.reviewsIn)),slug)), slug);
   if (await viewerOwnsPage(meta, view)) bodyHtml = withOwnerBar(bodyHtml, slug, "live", origin);
   const res = html(200, bodyHtml);
   // The response is settled; only now does the view count. noteView swallows
@@ -4435,6 +4468,7 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     if(!meta||meta.status!=='live')return json(404,{ok:false,error:'missing'});
     const account = await readJson("accounts/" + meta.accountId + ".json");
     if (!account) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    if (body.kind === "review") return withCors(await takeReview(body, { slug, meta, account, req, origin }), req.headers && req.headers.origin);
     if (onBreak(account)) return withCors(json(403, { ok: false, error: "break", message: "This page is taking a break. Bookings are paused." }), req.headers && req.headers.origin);
     const ip = clientIp(req);
     const idempotency=String(body.requestId||'');
@@ -4958,7 +4992,8 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
           firstName: row.firstName || "Neighbor",
           status: row.status || "new",
           cancelRequested: !!row.cancelRequestedAt
-        }))
+        })),
+        reviews: (Array.isArray(meta && meta.reviewsIn) ? meta.reviewsIn : []).slice().reverse().map((r) => ({ id: r.id, name: r.name, stars: r.stars, text: r.text, status: r.status, at: r.at }))
       });
     }
     return withCors(json(200, { ok: true, email: account.email, accountUrl: accountUrl(origin), sites, builds: builds.list }), req.headers && req.headers.origin);
@@ -4976,6 +5011,21 @@ ${!terminal?`<p>Confirm, finish, or cancel here. Email notices are queued for em
     if (!slug) return withCors(json(200, { ok: true, slug: "", total: 0, last7: 0, bySlug }), req.headers && req.headers.origin);
     const counts = bySlug[slug] || await viewCounts(slug);
     return withCors(json(200, { ok: true, slug, total: counts.total, last7: counts.last7, bySlug }), req.headers && req.headers.origin);
+  }
+
+  if (method === "POST" && route === "account/review") {
+    const account = await me();
+    if (!account) return withCors(json(401, { ok: false, error: "auth" }), req.headers && req.headers.origin);
+    const slug = String(body.slug || "").trim().toLowerCase(), action = String(body.action || "");
+    if (!slug || !slugsOf(account).includes(slug)) return withCors(json(404, { ok: false, error: "missing" }), req.headers && req.headers.origin);
+    const meta = await readJson("pages/" + slug + ".json");
+    const list = meta && meta.accountId === account.id && Array.isArray(meta.reviewsIn) ? meta.reviewsIn : [];
+    const row = list.find((r) => r.id === String(body.id || ""));
+    if (!row || !["show", "hide", "delete"].includes(action)) return withCors(json(404, { ok: false, error: "missing", message: "That review is no longer here." }), req.headers && req.headers.origin);
+    if (action === "delete") meta.reviewsIn = list.filter((r) => r !== row);
+    else row.status = action === "show" ? "shown" : "waiting";
+    await writeJson("pages/" + slug + ".json", meta);
+    return withCors(json(200, { ok: true, status: action === "delete" ? "deleted" : row.status }), req.headers && req.headers.origin);
   }
 
   if (method === "POST" && route === "account/kid-edit-link") {
