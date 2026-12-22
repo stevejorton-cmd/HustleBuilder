@@ -1708,7 +1708,7 @@ function privacyPage() {
 <p>Hustle Builder operates this site. Email <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> to ask what we hold, to correct it, or to delete it. We do not publish a home address or a personal cell phone.</p>
 
 <h2>The builder, before anything is published</h2>
-<p>Until a parent completes verification and consent, your draft stays only in this browser. “Ask my parent” sends only the contact information and names needed to request consent, not the business draft. If consent is not completed within seven days, we delete that request information. Cloud drafts become available only after parental consent.</p>
+<p>Until a parent completes verification and consent, your draft stays only in this browser. A kid can send a parent a link that holds the draft. The draft is inside the link itself and does not reach our server. “Ask my parent” sends only the contact information and names needed to request consent, not the business draft. If consent is not completed within seven days, we delete that request information. Cloud drafts become available only after parental consent.</p>
 
 <h2>What we keep for a parent account</h2>
 <p>The account belongs to the parent or guardian, not the child. The parent owns it and runs the page. The child can help build the draft. We keep the parent’s email address, the parent verification described below, the page they approved, and the plan and payment status. We use the email to send sign-in codes, booking requests, receipts, and plan reminders. We do not sell it, share it for advertising, or send marketing email.</p>
