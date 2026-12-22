@@ -29,9 +29,8 @@ try{
   const strip=await p.$eval('.phone',e=>{const r=e.getBoundingClientRect();return {h:r.height,top:r.top,inert:e.inert};});
   assert.ok(strip.h>90&&strip.h<200&&strip.top<200&&strip.inert,JSON.stringify(strip));pass('the page shows in a strip and stays out of the keyboard path');
   await p.click('#next');
-  // The long name is shortened to fit the flyer once fonts have loaded.
-  const short=x=>x.replace('Clear the walk and steps','Clear the walk');
-  assert.deepEqual((await p.$$eval('.svc-name b',e=>e.map(x=>x.textContent))).map(short),['Shovel the driveway','Clear the walk','Salt the walk','Brush snow off the car']);
+  const FOUR=['Shovel the driveway','Clear the walk and steps','Salt the walk','Brush snow off the car'];
+  assert.deepEqual(await p.$$eval('.svc-name b',e=>e.map(x=>x.textContent)),FOUR);
   assert.ok(await p.$$eval('.svcrow',r=>r.every(x=>x.getBoundingClientRect().height<100)));pass('a new snow page has four jobs, one line each');
   await p.click('.svcrow:nth-child(1) .bump:last-of-type');assert.equal(await p.$eval('.svcrow:nth-child(1) .price input',e=>e.value),'11');
   await p.click('.svcrow:nth-child(2) .svc-name');assert.equal(await p.$eval('.svcrow:nth-child(2) .svc-name',e=>e.getAttribute('aria-expanded')),'true');
@@ -64,5 +63,11 @@ try{
   const d=await draft(q);assert.equal(d.services[0].d,'Two loops');assert.equal(d.proof[0].cap,'Front yard');assert.equal(d.svcSets.lawn.services[0].p,'33');pass('custom jobs, photos and another job’s list survive opening');
   for(const w of [320,390,768,1366]){await q.setViewport({width:w,height:844});for(const s of ['0','1','2','3','5','6','4','7']){await q.select('#stepJump',s);const o=await q.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(o<=1,'overflow '+w+' step '+s);}}
   pass('no sideways scrolling at 320, 390, 768 or 1366');
+  // A job name must not depend on whether the fonts have arrived yet.
+  {const c=await browser.createBrowserContext(),q=await c.newPage();await q.setViewport({width:390,height:844});await q.setRequestInterception(true);
+    q.on('request',r=>r.resourceType()==='font'||/fonts?[./]/.test(new URL(r.url()).pathname+'.')||/\.css/.test(r.url())?r.abort():r.continue());
+    await q.goto(base+'/',{waitUntil:'networkidle0'});await q.evaluate(()=>{const i=document.getElementById('intro');if(i&&!i.hidden)document.getElementById('introStart').click();});
+    await q.click('.tile[data-type="snow"]');await q.click('#next');await q.type('input[data-k="first"]','Maya');await q.click('#next');
+    assert.deepEqual(await q.$$eval('.svc-name b',e=>e.map(x=>x.textContent)),FOUR);await c.close();pass('job names stay whole when the fonts are slow or missing');}
   console.log('Kid builder checks passed: '+checks);
 }finally{if(browser)await browser.close();child.kill('SIGTERM');await rm(dir,{recursive:true,force:true});}
