@@ -452,6 +452,53 @@ body.boss-on #boss.is-fresh{display:flex;flex-direction:column}
   .caption{display:inline-flex;align-items:center;margin:0;padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--muted)}
 }
 
+/* The parent's yes */
+.approve{margin:4px 0 0}
+.approve>summary{display:flex;align-items:center;justify-content:center;min-height:56px;padding:12px 20px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:18px;text-align:center;cursor:pointer;list-style:none}
+.approve>summary::-webkit-details-marker{display:none}
+.approve[open]>summary{display:none}
+.approve:not([data-stage="look"]) [data-for="look"],.approve:not([data-stage="agree"]) [data-for="agree"],.approve:not([data-stage="confirm"]) [data-for="confirm"],.approve:not([data-stage="done"]) [data-for="done"],.approve:is([data-stage="look"],[data-stage="agree"]) [data-for="confirm done"]{display:none!important}
+.approve-steps{display:flex;gap:6px;margin:0 0 22px;padding:0;list-style:none}
+.approve-steps li{flex:1;padding-top:10px;border-top:5px solid var(--line);font-size:14px;font-weight:700;color:var(--muted)}
+.approve-steps .is-now{border-color:var(--accent);color:var(--ink)}
+.approve-steps .is-done{border-color:#2f8f5b;color:var(--ink)}
+.approve-h{margin:0 0 8px;font-size:clamp(26px,7.4vw,34px);line-height:1.1;font-weight:800;letter-spacing:-.025em}
+.approve-h:focus{outline:none}
+.approve-sum{margin:0 0 18px;border-top:1px solid var(--line)}
+.approve-sum div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.approve-sum dt{color:var(--muted);font-weight:600}
+.approve-sum dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.approve .btn.block+.btn.block{margin-top:10px}
+.approve-exit{margin-top:26px}
+.card-note{margin:12px 0 4px;font-size:15.5px;line-height:1.5;color:var(--ink)}
+.or{margin:26px 0 12px;text-align:center;color:var(--muted);font-size:15px;font-weight:600}
+#planFirst .lead{font-size:15.5px;margin-bottom:10px}
+.plainfold{margin:10px 0;border-top:1px solid var(--line)}
+.plainfold>summary{min-height:48px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;font-weight:700;font-size:16px;cursor:pointer;list-style:none;overflow-wrap:anywhere}
+.plainfold>summary::-webkit-details-marker{display:none}
+.plainfold>summary::after{content:"+";margin-left:auto;font-size:22px;font-weight:600;color:var(--muted)}
+.plainfold[open]>summary::after{content:"\2212"}
+#linkFold>summary span{text-decoration:underline;text-underline-offset:3px;font-weight:600}
+#linkFold>summary::after{content:none}
+#pubUrlWrap a{font-size:20px;font-weight:800;overflow-wrap:anywhere}
+body.parent-here :is(#editingBar,#kidBar,#launchTrack,#askCopy,#askWait,#askStatus,#launchPitch,#extrasBox,#openAccount,#afterPublish,#parentChecklist,#backupBox,.nav,.step-tools,#seg){display:none!important}
+body.parent-here [data-step="7"]>h2,body.parent-here [data-step="7"]>.lead,[data-step="7"]:has(#parentHere[data-stage="done"][open]) :is(#launchTrack,#launchPitch,.approve-exit){display:none!important}
+[data-step="7"]:has(#parentHere[data-stage="done"][open])>:is(h2,.lead){display:none}
+/* Requests first, then each kid, then settings */
+.acct-waiting{grid-column:1/-1;padding:18px;border-radius:18px;background:var(--surface);border:2px solid var(--accent)}
+.acct-waiting h3{margin:0 0 6px;font-size:21px;font-weight:800}
+.acct-waiting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.acct-waiting-row p{margin:0;min-width:0}
+.acct-waiting-row b,.acct-waiting-row span{display:block}
+.acct-waiting-row span{color:var(--muted);font-size:15px}
+.acct-waiting-row .btn{flex:none;min-height:48px}
+#accountLead .link{font-size:inherit}
+body.account-view :is(#pubBox,#launchPitch,#extrasBox,#missing,#afterPublish,#parentChecklist,#backupBox){display:none!important}
+.acct .kid-actions .btn{flex:1 1 0;min-width:0;padding-inline:8px}
+#openAccount{margin:16px 0}
+#pubBox .merr:empty,#pubBox>.status:empty{margin:0;min-height:0}
+#askCopy .or{margin-top:18px}
+
 /* Dedicated Parent Account Hub mode — clean command center, zero builder chrome */
 body.account-view #headerSignIn,
 body.account-view .style-picker,
@@ -1348,7 +1395,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
     <details id="parentsHowToEdit">
       <summary>How do I get back into my account and let my kids edit?</summary>
       <p><b>1. Get back in anytime:</b> Go to <b>hustlebuilder.org/account</b>, enter your parent email, and tap the link or enter the 6-digit code. You can stay signed in on more than one phone or computer at once.</p>
-      <p><b>2. Add more than one kid:</b> Inside your account, tap <b>+ Add another kid's page</b>. One family plan covers every kid, and each kid gets their own card with <b>Edit website</b>, <b>Flyers</b>, and <b>Jobs</b>.</p>
+      <p><b>2. Add more than one kid:</b> Inside your account, tap <b>+ Add another kid's page</b>. One family plan covers every kid, and each kid gets their own card with <b>Edit</b>, <b>Flyers</b>, and <b>Share</b>.</p>
       <p><b>3. Let kids edit safely:</b> On each kid’s card, tap <b>Send edit link to [Name]</b> so they can update services, prices, schedule, flyers, and their own jobs from their own phone or Chromebook — without access to billing, Venmo, or siblings’ pages. You can revoke the link anytime.</p>
       <p><b>4. Start a brand-new draft:</b> A kid can also visit <b>hustlebuilder.org/?build=1</b> without signing in, build their draft, and tap <b>Email my parent an invitation</b> on the last step for you to approve.</p>
     </details>
@@ -1533,9 +1580,8 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
         <span class="launch-sep" aria-hidden="true">→</span>
         <span class="launch-step" id="ltShare" role="listitem"><b>3</b><span>Share link</span></span>
       </div>
-      <button type="button" class="btn ghost" id="openAccount">Parent account &amp; saved pages</button>
       <section id="accountScreen" hidden>
-        <div class="acct-head-row"><button type="button" class="btn acct-back-btn" id="acctBackBuilder">← Build a kid's page</button><button type="button" class="btn ghost acct-add-btn" id="acctAddKid" hidden>+ Add another kid's page</button></div>
+        <div class="acct-head-row"><button type="button" class="btn ghost acct-back-btn" id="acctBackBuilder">← Build a kid's page</button><button type="button" class="btn ghost acct-add-btn" id="acctAddKid" hidden>+ Add another kid's page</button></div>
         <h3 class="h3" id="accountTitle">Your account</h3>
         <p class="lead" id="accountLead">Sign in with your parent email to manage your kids’ pages, booking requests, and plan.</p>
         <div id="acctSignIn" class="acct-signin" hidden>
@@ -1553,105 +1599,12 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
             <p class="small2" style="margin-top:6px">Search your inbox (or a co-parent’s inbox) for <b>Hustle Builder</b> to see which email received your page-live link, then enter that address above.</p>
           </details>
         </div>
-        <label class="field" id="accountVenmoField" for="acctVenmo" hidden><span>Family Venmo</span><input type="text" id="acctVenmo" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="parent-business"><small>Neighbors will see this Venmo name. Enter it once. Pay links use it on every job.</small></label>
-        <p class="status" id="venmoMsg" role="status"></p>
         <div id="accountSites"></div>
         <div id="buildsBox"></div>
-        <p class="status" id="accountMsg" role="status"></p>
-        <p><button type="button" class="btn ghost" id="acctSignOut" hidden>Sign out on this device</button></p>
-        <p class="small2" id="acctSignOutAllRow" hidden><button type="button" class="link" id="acctSignOutAll">Sign out on all devices</button></p>
-        <details class="help" id="acctHowToGuide" style="margin-top:16px">
-          <summary>How to access your account &amp; let your kids edit</summary>
-          <p class="small2" style="margin-top:8px"><b>Bookmark your link:</b> <b>hustlebuilder.org/account</b> always brings you back here. Multiple phones and computers can stay signed in at the same time.</p>
-          <p class="small2"><b>Multiple kids:</b> Tap <b>+ Add another kid's page</b> above. Each kid gets their own card with <b>Edit website</b>, <b>Flyers</b>, and <b>Jobs</b>, and one family plan covers everyone.</p>
-          <p class="small2"><b>Editing safely:</b> Tap <b>Send edit link to [Name]</b> on a kid’s card to text them a private, revocable link scoped strictly to their own page — billing, Venmo, and siblings stay locked to you.</p>
-          <p class="small2"><b>Kid-only booking view:</b> Share the 8-character <b>Family jobs code</b> from the <b>My jobs</b> tab so a kid can check requests on their own phone (they can view requests and ask you to cancel, not confirm/cancel or change billing).</p>
-        </details>
-      </section>
-      <div class="missing" id="missing" hidden></div>
-      <details class="help" id="extrasBox"><summary>Add more to your page (optional)</summary>
-        <div class="extras">
-          <button type="button" class="extra" data-extra="5"><b>Slogan, story &amp; look</b><span>Your own words, fonts, and colors</span></button>
-          <button type="button" class="extra" data-extra="6"><b>Photos &amp; reviews</b><span>Best after your first job</span></button>
-          <button type="button" class="extra" data-extra="4"><b>Parent &amp; payment</b><span>Venmo, phone, and your promise</span></button>
-        </div>
-      </details>
-      <div class="launch-price" id="launchPitch"><b>Publish free for 14 days.</b><p>The trial starts when your first page goes live and covers your family’s websites, bookings, and flyer downloads. Then choose $9.99 per season or $19.99 per year to continue. Your saved work stays available. Plans never renew automatically.</p></div>      <div id="askInviteNotice" class="launch-price" role="status" hidden></div>
-      <div id="pubBox">
-        <label class="field" for="pubEmail"><span>Parent’s email</span><input type="email" id="pubEmail" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="parent@email.com"></label>
-        <div id="askCopy">
-        <button type="button" class="btn block" id="askParent">Email my parent an invitation</button>
-        <p class="small2">The invitation shares only your first name and business name. Your parent will need this device to review your draft.</p>
-        <p class="small2">Parent here now? Open “I’m the parent — continue here” below. <a class="link" href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
-        </div>
-        <p class="status" id="askStatus" role="status"></p>
-        <div id="askWait" hidden>
-          <p class="lead" style="margin:8px 0">Your parent is invited.</p>
-          <p class="small2" id="askWaitText">Ask them to review your page with you on this device, then continue below as the parent.</p>
-          <div class="mbtns">
-            <button type="button" class="btn ghost" id="askText">Text the link</button>
-            <button type="button" class="btn ghost" id="askShare">Share the link</button>
-          </div>
-        </div>
-        <details class="help" id="parentHere"><summary>I’m the parent — continue here</summary>
-        <div id="pubCodeBox">
-        <label class="check"><input type="checkbox" id="parentOwner"><span>I’m the parent or guardian and I run this page with my kid.</span></label>
-        <button type="button" class="btn ghost" id="pubSend">Email me a code</button>
-        <p class="status" id="pubCodeMsg" role="status"></p>
-        <label class="field" for="pubCode"><span>Code from the email</span><input type="text" id="pubCode" inputmode="numeric" autocomplete="one-time-code" spellcheck="false"></label>
-        <button type="button" class="btn ghost" id="pubVerify">Verify email</button>
-        </div>
-        <p class="status" id="pubVerified" role="status" hidden></p>
-        <div id="pubReady" hidden>
-          <label class="check"><input type="checkbox" id="pubConsent"><span>I am the parent or guardian and I run this page with my kid. I read the notice and I agree to publish this page and to get booking emails. The page shows a first name and a town. My email and phone stay off the page.</span></label>
-          <p class="small" id="planStatus" hidden></p>
-          <div id="planFirst">
-            <p class="lead">Buy the winter season, $9.99. That payment also completes parent verification, and it never auto-renews.</p>
-            <button type="button" class="btn block" id="buySeason">Buy the winter season, $9.99</button>
-            <button type="button" class="btn ghost block" id="buyYear">Or a full year, $19.99</button>
-          </div>
-          <p class="small2" id="cardCheckNote">Or start the free 14-day trial with a $0.50 card charge. We request a full refund through Stripe right away, back to the same card. Your bank may take time to show the credit, or the original charge may disappear. Stripe emails a receipt. The trial stays free. You are never charged automatically. We do not keep your card number.</p>
-          <details class="help" id="parentVerificationWhy"><summary>Why do we ask?</summary><p>This helps us confirm that an adult is approving and managing the child’s page. A parent or guardian agrees to own the account and handle booking requests.</p></details>
-          <p class="small2">Publishing means you agree to the <a class="link" id="pubTerms" href="/terms" target="_blank" rel="noopener">Terms</a> and the <a class="link" id="pubPrivacy" href="/privacy" target="_blank" rel="noopener">Privacy</a> notice.</p>
-          <div id="trialBox">
-            <p class="lead" id="trialPitch">Your 14-day free trial starts when you publish your first page. After that, pick a one-time plan only if you want to keep it live — no auto-renew.</p>
-            <p class="status" id="trialCount" hidden></p>
-          </div>
-          <p class="status" id="graceBanner" hidden></p>
-          <div class="mf"><label>Hosting plan</label><div class="chips" id="pubPlans"></div><small class="help2" id="pubPlanHelp">Plans are one-time payments and never renew on their own.</small></div>
-          <button type="button" class="btn block" id="pubPay" hidden>Pay for this plan</button>
-          <div id="playtestBox">
-            <label class="field" for="playtestCode"><span>Have a playtester code?</span><input type="text" id="playtestCode" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Code"></label>
-            <button type="button" class="btn ghost block" id="playtestGo">Apply code</button>
-            <p class="status" id="playtestMsg" role="status"></p>
-          </div>
-          <label class="check"><input type="checkbox" id="shareStreet"><span>On My jobs, show the street name. House numbers, email, and phone stay hidden.</span></label>
-          <label class="field" for="pubSlug"><span>Link name</span><input type="text" id="pubSlug" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="josie-josies-pet-care"><small>Choose a short address such as josies-pet-care. Do not include a last name, school, or home address.</small><p class="small2" id="slugStatus" role="status"></p></label>
-          <label class="check"><input type="checkbox" id="pubIndex"><span>Let Google show this page</span></label>
-          <p class="small2">Off means the link still works. Search engines are asked not to list it.</p>
-          <button type="button" class="btn ghost block" id="pubGo" disabled>Start free trial — $0.50 card charge, then refund</button>
-          <p class="small2" id="familyNote" hidden></p>
-        </div>
-        </details>
-        <p class="merr" id="pubErr" role="alert"></p>
-        <p class="status" id="pubOk" role="status"></p>
-        <p class="small2" id="pubUrlWrap" hidden><a class="link" id="pubUrl" target="_blank" rel="noopener"></a></p>
-        <div id="webAddress" hidden>
-          <details class="help" id="webAddressDetails"><summary>Want to change this web address later? (optional)</summary>
-          <p class="small2">Your current link is already live and working — you don’t need to change it. If you ever want a different one, the old link keeps working for 90 days and sends people to the new one (up to 3 changes in 90 days).</p>
-          <label class="field" for="newSlug"><span>New link name</span><input type="text" id="newSlug" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="sam-mow"></label>
-          <p class="small2" id="newSlugStatus" role="status"></p>
-          <div class="mbtns">
-            <button type="button" class="btn ghost" id="checkNewSlug">Check this address</button>
-            <button type="button" class="btn" id="saveNewSlug">Save the new address</button>
-          </div>
-          </details>
-        </div>
-        <div class="mbtns" id="pubManage" hidden>
-          <button type="button" class="btn" id="pubUpdate">Update my website</button>
-          <button type="button" class="btn outline" id="pubDown">Take the page offline</button>
-          <button type="button" class="btn outline" id="pubDelete">Delete the parent account</button>
-        </div>
+        <details class="help" id="acctSettings" hidden><summary>Plan, calendar, and settings</summary>
+        <div id="acctPlanBox"></div>
+        <label class="field" id="accountVenmoField" for="acctVenmo" hidden><span>Family Venmo</span><input type="text" id="acctVenmo" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="parent-business"><small>Neighbors will see this Venmo name. Enter it once. Pay links use it on every job.</small></label>
+        <p class="status" id="venmoMsg" role="status"></p>
         <div id="calBox" hidden>
           <h3 class="h3" id="calHeading">Family calendar</h3>
           <p class="lead" id="calLead" style="margin-bottom:8px">Subscribe once and every booking drops straight onto your family calendar.</p>
@@ -1677,7 +1630,143 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
           </div>
           <label class="check"><input type="checkbox" id="calSync" checked><span>Sync jobs I schedule here to the family calendar</span></label>
         </div>
+          <label class="check"><input type="checkbox" id="shareStreet"><span>On My jobs, show the street name. House numbers, email, and phone stay hidden.</span></label>
+        <details class="help" id="acctHowToGuide" style="margin-top:16px">
+          <summary>How to access your account &amp; let your kids edit</summary>
+          <p class="small2" style="margin-top:8px"><b>Bookmark your link:</b> <b>hustlebuilder.org/account</b> always brings you back here. Multiple phones and computers can stay signed in at the same time.</p>
+          <p class="small2"><b>Multiple kids:</b> Tap <b>+ Add another kid's page</b> above. Each kid gets their own card with <b>Edit</b>, <b>Flyers</b>, and <b>Share</b>, and one family plan covers everyone.</p>
+          <p class="small2"><b>Editing safely:</b> Tap <b>Send edit link to [Name]</b> on a kid’s card to text them a private, revocable link scoped strictly to their own page — billing, Venmo, and siblings stay locked to you.</p>
+          <p class="small2"><b>Kid-only booking view:</b> Share the 8-character <b>Family jobs code</b> from the <b>My jobs</b> tab so a kid can check requests on their own phone (they can view requests and ask you to cancel, not confirm/cancel or change billing).</p>
+        </details>
+        <p style="margin-top:18px"><button type="button" class="btn outline" id="pubDelete">Delete the parent account</button></p>
+        </details>
+        <p class="status" id="accountMsg" role="status"></p>
+        <p><button type="button" class="btn ghost" id="acctSignOut" hidden>Sign out on this device</button></p>
+        <p class="small2" id="acctSignOutAllRow" hidden><button type="button" class="link" id="acctSignOutAll">Sign out on all devices</button></p>
+      </section>
+      <div class="missing" id="missing" hidden></div>
+      <div id="askInviteNotice" class="launch-price" role="status" hidden></div>
+      <div id="pubBox">
+        <details class="approve" id="parentHere" data-stage="look"><summary>I’m the parent — continue here</summary>
+        <ol class="approve-steps" id="approveSteps"><li data-at="look">Look</li><li data-at="agree">Agree</li><li data-at="confirm">Confirm</li><li data-at="done">Live</li></ol>
+        <div data-for="look">
+          <h3 class="approve-h" tabindex="-1">Look over the page.</h3>
+          <p class="lead">This is what neighbors will see. Nothing is public yet.</p>
+          <dl class="approve-sum" id="approveSummary"></dl>
+          <button type="button" class="btn ghost block" id="approveSee">See the whole page</button>
+          <button type="button" class="btn block" id="approveLooks">Looks good</button>
+          <p class="small2"><button type="button" class="link" id="approveChange">Change something first</button></p>
+        </div>
+        <div data-for="agree">
+          <h3 class="approve-h" tabindex="-1" id="approveAgreeH">First, your email.</h3>
+        </div>
+        <div id="pubCodeBox" data-for="agree">
+        <div id="pubEmailParent"></div>
+        <label class="check"><input type="checkbox" id="parentOwner"><span>I’m the parent or guardian and I run this page with my kid.</span></label>
+        <button type="button" class="btn block" id="pubSend">Email me a code</button>
+        <p class="status" id="pubCodeMsg" role="status"></p>
+        <div id="pubCodeEntry" hidden><label class="field" for="pubCode"><span>Code from the email</span><input type="text" id="pubCode" inputmode="numeric" autocomplete="one-time-code" spellcheck="false"></label>
+        <button type="button" class="btn block" id="pubVerify">Verify email</button></div>
+        </div>
+        <p class="status" id="pubVerified" role="status" data-for="agree" hidden></p>
+        <div id="pubReady" hidden>
+          <div data-for="agree">
+          <label class="check"><input type="checkbox" id="pubConsent"><span>I am the parent or guardian and I run this page with my kid. I read the notice and I agree to publish this page and to get booking emails. The page shows a first name and a town. My email and phone stay off the page.</span></label>
+          <p class="small2">Publishing means you agree to the <a class="link" id="pubTerms" href="/terms" target="_blank" rel="noopener">Terms</a> and the <a class="link" id="pubPrivacy" href="/privacy" target="_blank" rel="noopener">Privacy</a> notice.</p>
+          <button type="button" class="btn block" id="agreeNext">Continue</button>
+          </div>
+          <div data-for="confirm">
+          <h3 class="approve-h" tabindex="-1" id="confirmH">Start free for 14 days.</h3>
+          <p class="small" id="planStatus" hidden></p>
+          <div id="trialBox">
+            <p class="lead" id="trialPitch">Your 14-day free trial starts when you publish your first page. After that, pick a one-time plan only if you want to keep it live — no auto-renew.</p>
+            <p class="status" id="trialCount" hidden></p>
+          </div>
+          <p class="small2" id="familyNote" hidden></p>
+          <button type="button" class="btn block" id="pubGo" disabled>Start free trial — $0.50 card charge, then refund</button>
+          <p class="card-note" id="cardCheckNote">We make a $0.50 card charge and request a full refund through Stripe right away, back to the same card, though your bank may take time to show the credit, or the original charge may disappear. The trial stays free. You are never charged automatically.</p>
+          <details class="plainfold" id="parentVerificationWhy"><summary>Why do we ask?</summary><p>This helps us confirm that an adult is approving and managing the child’s page. A parent or guardian agrees to own the account and handle booking requests. Stripe emails a receipt. We do not keep your card number.</p></details>
+          <div id="planFirst">
+            <p class="or">or pay now and skip the trial</p>
+            <p class="lead">Buy the winter season, $9.99. That payment also completes parent verification, and it never auto-renews.</p>
+            <div class="mbtns"><button type="button" class="btn ghost" id="buySeason">Buy the winter season, $9.99</button>
+            <button type="button" class="btn ghost" id="buyYear">Or a full year, $19.99</button></div>
+          </div>
+          <details class="plainfold" id="linkFold"><summary>Page address: <b id="linkShown"></b> <span>Change</span></summary>
+          <label class="field" for="pubSlug"><span>Link name</span><input type="text" id="pubSlug" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="josie-josies-pet-care"><small>Choose a short address such as josies-pet-care. Do not include a last name, school, or home address.</small><p class="small2" id="slugStatus" role="status"></p></label>
+          </details>
+          </div>
+          <div data-for="confirm done" id="planPick">
+          <p class="status" id="graceBanner" hidden></p>
+          <div class="mf"><label>Hosting plan</label><div class="chips" id="pubPlans"></div><small class="help2" id="pubPlanHelp">Plans are one-time payments and never renew on their own.</small></div>
+          <button type="button" class="btn block" id="pubPay" hidden>Pay for this plan</button>
+          </div>
+          <div data-for="confirm">
+          <details class="plainfold" id="playtestBox"><summary>Have a playtester code?</summary>
+            <label class="field" for="playtestCode"><span>Playtester code</span><input type="text" id="playtestCode" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Code"></label>
+            <button type="button" class="btn ghost block" id="playtestGo">Apply code</button>
+            <p class="status" id="playtestMsg" role="status"></p>
+          </details>
+          </div>
+        </div>
+        <div data-for="done">
+          <h3 class="approve-h" tabindex="-1" id="doneH">The page is live.</h3>
+          <p id="pubUrlWrap" hidden><a class="link" id="pubUrl" target="_blank" rel="noopener"></a></p>
+          <div class="mbtns"><button type="button" class="btn" id="doneFlyers">Print flyers</button><button type="button" class="btn ghost" id="doneShare">Share the link</button></div>
+          <p class="small2">Booking requests come to the parent’s email. Nothing is booked until a parent confirms.</p>
+          <details class="plainfold" id="pageSettings"><summary>Page settings</summary>
+          <label class="check"><input type="checkbox" id="pubIndex"><span>Let Google show this page</span></label>
+          <p class="small2">Off means the link still works. Search engines are asked not to list it.</p>
+          <p class="small2">Tap Update my website to save a change here.</p>
+        <div class="mbtns" id="pubManage" hidden>
+          <button type="button" class="btn ghost" id="pubUpdate">Update my website</button>
+          <button type="button" class="btn outline" id="pubDown">Take the page offline</button>
+        </div>
+        <div id="webAddress" hidden>
+          <details class="help" id="webAddressDetails"><summary>Want to change this web address later? (optional)</summary>
+          <p class="small2">Your current link is already live and working — you don’t need to change it. If you ever want a different one, the old link keeps working for 90 days and sends people to the new one (up to 3 changes in 90 days).</p>
+          <label class="field" for="newSlug"><span>New link name</span><input type="text" id="newSlug" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="sam-mow"></label>
+          <p class="small2" id="newSlugStatus" role="status"></p>
+          <div class="mbtns">
+            <button type="button" class="btn ghost" id="checkNewSlug">Check this address</button>
+            <button type="button" class="btn" id="saveNewSlug">Save the new address</button>
+          </div>
+          </details>
+        </div>
+          <p class="small2"><button type="button" class="link" id="doneSettings">Plan, calendar, and account settings</button></p>
+          </details>
+        </div>
+        <p class="small2 approve-exit"><button type="button" class="link" id="approveExit">Back to the kid’s builder</button></p>
+        </details>
+        <p class="merr" id="pubErr" role="alert"></p>
+        <p class="status" id="pubOk" role="status"></p>
+        <div id="askCopy">
+        <p class="or">or, if your parent isn’t with you</p>
+        <div id="pubEmailHome">
+        <label class="field" for="pubEmail"><span>Parent’s email</span><input type="email" id="pubEmail" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="parent@email.com"></label>
+        </div>
+        <button type="button" class="btn ghost block" id="askParent">Email my parent an invitation</button>
+        <p class="small2">The invitation shares only your first name and business name. Your parent will need this device to review your draft. <a class="link" href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
+        </div>
+        <p class="status" id="askStatus" role="status"></p>
+        <div id="askWait" hidden>
+          <p class="lead" style="margin:8px 0">Your parent is invited.</p>
+          <p class="small2" id="askWaitText">Ask them to review your page with you on this device, then continue below as the parent.</p>
+          <div class="mbtns">
+            <button type="button" class="btn ghost" id="askText">Text the link</button>
+            <button type="button" class="btn ghost" id="askShare">Share the link</button>
+          </div>
+        </div>
       </div>
+      <div class="launch-price" id="launchPitch"><b>Publish free for 14 days.</b><p>The trial starts when your first page goes live and covers your family’s websites, bookings, and flyer downloads. Then choose $9.99 per season or $19.99 per year to continue. Your saved work stays available. Plans never renew automatically.</p></div>
+      <details class="help" id="extrasBox"><summary>Add more to your page (optional)</summary>
+        <div class="extras">
+          <button type="button" class="extra" data-extra="5"><b>Slogan, story &amp; look</b><span>Your own words, fonts, and colors</span></button>
+          <button type="button" class="extra" data-extra="6"><b>Photos &amp; reviews</b><span>Best after your first job</span></button>
+          <button type="button" class="extra" data-extra="4"><b>Parent &amp; payment</b><span>Venmo, phone, and your promise</span></button>
+        </div>
+      </details>
+      <button type="button" class="btn ghost" id="openAccount">Parent account &amp; saved pages</button>
 
       <details class="help" id="afterPublish"><summary>Share your page &amp; find customers</summary>
       <div class="callout" style="margin-top:18px">
@@ -1714,7 +1803,7 @@ details.help[open]>summary::before,.lg[open]>summary::before{transform:rotate(45
 
       <label class="check"><input type="checkbox" data-pcheck="5"><span>A parent checked the rules for my age and approved the tools and equipment I will use.</span></label>
       </details>
-      <details class="help"><summary>Backups &amp; downloads</summary>
+      <details class="help" id="backupBox"><summary>Backups &amp; downloads</summary>
       <p class="small2" style="margin-top:22px"><button type="button" class="link" data-about>About and legal</button> &nbsp;&nbsp; <button type="button" class="link" data-backup>Back up or load my business</button></p>
       <p class="small2" id="sizeWarn" hidden></p>
       <p class="small2" style="margin-top:28px">Backup, if Publish is not available.</p>
@@ -2943,6 +3032,7 @@ function go(n){
   if(home&&picker&&picker.parentElement!==home)home.appendChild(picker);
   if(typeof shell!=="undefined"&&shell&&shell.dataset)shell.dataset.screen=String(step);
   if(typeof sizePhonePreview==="function")sizePhonePreview();
+  if(typeof syncParentHere==="function")syncParentHere();
   S.builderStep=step;
   // Moving through an empty shell is navigation, not a replacement draft.
   // In particular, opening Go live after sign-out must allow owner recovery.
@@ -6420,6 +6510,7 @@ function clearPrivateViews(){
   const refresh=$("#refreshJobs");if(refresh)refresh.disabled=false;
   if(modalEl.classList.contains("open"))closeModal();
   ["#jobList","#accountSites","#buildsBox"].forEach(id=>{const el=$(id);if(el)el.innerHTML="";});
+  {const plan=$("#acctPlanBox"),settings=$("#acctSettings");if(plan)plan.innerHTML="";if(settings)settings.hidden=true;}
   ["#jobBadge","#navJobBadge","#jobCal","#calBox","#calAll","#pubManage","#pubUrlWrap","#webAddress","#accountVenmoField","#familyJobsCode","#myBusinessGear"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
   ["#jobCalGoogle","#jobCalApple","#calGoogle","#calApple","#calAllGoogle","#calAllApple"].forEach(id=>{const el=$(id);if(el)el.removeAttribute("href");});
   ["#calLink","#calAllLink","#jobStatus","#venmoMsg","#familyJobsCodeValue","#navJobBadge"].forEach(id=>{const el=$(id);if(el)el.textContent="";});
@@ -6647,17 +6738,20 @@ function showParentVerified(me){
   const note=$("#pubVerified");
   if(note){
     note.hidden=false;
-    note.textContent=(me&&me.consent)?"Email verified.":"Email verified. Review the parent notice below to continue.";
+    note.textContent="Email verified.";
   }
   const ready=$("#pubReady"); if(ready)ready.hidden=false;
   const details=$("#parentHere"); if(details)details.open=true;
-  const ok=$("#pubOk");
-  if(ok&&!(me&&me.consent))ok.textContent="Email verified. Review the parent notice below to continue.";
+  approveMe=me||approveMe;
+  // Signing in partway through keeps the parent on the step they were on.
+  if(typeof setApproveStage==="function")setApproveStage(approveStage()==="agree"&&me&&me.consent?"confirm":approveStage());
 }
 function clearParentVerified(){
   const box=$("#pubCodeBox"); if(box)box.hidden=false;
   const note=$("#pubVerified"); if(note){note.hidden=true; note.textContent="";}
   const ready=$("#pubReady"); if(ready)ready.hidden=true;
+  approveMe=null;if(typeof setApproveStage==="function")setApproveStage("look");
+  if(typeof showCodeEntry==="function")showCodeEntry(false);
 }
 function niceDate(iso){
   const t=Date.parse(iso||"");
@@ -6667,6 +6761,88 @@ function niceDate(iso){
      earlier here than on the card right under it. */
   return new Date(t).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
 }
+/* A parent's yes is a short walk: look, agree, confirm, live. The old panel
+   showed all of it at once. Each piece keeps its id and its handler. */
+let approveMe=null;
+// While a parent is deciding, the kid's controls step aside. Only on Go live,
+// and only until the page is live.
+function syncParentHere(){
+  const d=$("#parentHere");if(!d||!document.body||!document.body.classList)return;
+  document.body.classList.toggle("parent-here",step===7&&!!d.open&&approveStage()!=="done");
+}
+function approveStage(){const d=$("#parentHere");return (d&&d.dataset&&d.dataset.stage)||"look";}
+function setApproveStage(stage,focus){
+  const d=$("#parentHere");if(!d||!d.dataset)return;
+  d.dataset.stage=stage;
+  const order=["look","agree","confirm","done"],at=order.indexOf(stage),steps=$("#approveSteps");
+  if(steps&&steps.children)[...steps.children].forEach((li,i)=>{li.className=i<at||stage==="done"?"is-done":i===at?"is-now":"";if(i===at)li.setAttribute("aria-current","step");else li.removeAttribute("aria-current");});
+  if(stage==="look")paintApproveSummary();
+  if(stage==="confirm")paintLinkShown();
+  syncParentHere();
+  // A problem shows right under the button that hit it.
+  const err=$("#pubErr"),near=d.open?{look:"#approveLooks",agree:$("#pubReady")&&$("#pubReady").hidden?"#pubCodeBox":"#agreeNext",confirm:"#pubGo"}[stage]:"";
+  const spot=near?$(near):d;if(err&&spot&&spot.after&&err.previousElementSibling!==spot)spot.after(err);
+  const first=cleanLine(S.first)||"your kid";
+  const ready=$("#pubReady"),h=$("#approveAgreeH");if(h)h.textContent=ready&&!ready.hidden?"Agree to run this page with "+first+".":"First, your email.";
+  const done=$("#doneH");if(done)done.textContent=(cleanLine(S.first)?first+"’s page":"The page")+" is live.";
+  if(focus&&d.querySelector){
+    d.scrollIntoView&&d.scrollIntoView({block:"start",behavior:"auto"});
+    const head=[...d.querySelectorAll(".approve-h")].find(x=>x.offsetParent!==null);if(head)head.focus({preventScroll:true});
+  }
+}
+function paintApproveSummary(){
+  const box=$("#approveSummary");if(!box)return;
+  const jobs=(S.services||[]).filter(x=>x&&x.on!==false&&cleanLine(x.n)),days=(S.sched||[]).map((x,i)=>x&&x.on?DFULL[i].slice(0,3):"").filter(Boolean);
+  const rows=[["Name",cleanLine(S.first)||"Not filled in yet"],["Town",cleanLine(S.town)||"Not filled in yet"],["Jobs",jobs.map(x=>cleanLine(x.n)+(priceNum(x.p)?" $"+priceNum(x.p):"")).join(", ")||"None yet"],["Days",days.join(", ")||"None yet"]];
+  box.innerHTML=rows.map(r=>"<div><dt>"+r[0]+"</dt><dd>"+esc(r[1])+"</dd></div>").join("");
+}
+function paintLinkShown(){
+  const b=$("#linkShown"),v=(($("#pubSlug")||{}).value||"").trim().toLowerCase();
+  if(b)b.textContent=v?((publishOrigin()||"https://hustlebuilder.org").replace(/^https?:\/\//,"")+"/"+v):"choose one";
+}
+// A parent who already agreed, for this kid or a sibling, is not asked again.
+function approveAfterLook(){setApproveStage(approveMe&&approveMe.consent?"confirm":"agree",true);}
+function syncApprove(me){
+  if(me)approveMe=me;
+  const d=$("#parentHere");if(!d||!d.dataset)return;
+  const owned=typeof ownSlug==="function"&&ownSlug()&&$("#pubSlug")&&$("#pubSlug").readOnly;
+  if(owned)setApproveStage("done");
+  else if(approveStage()==="done")setApproveStage("look");
+  else setApproveStage(approveStage());
+}
+(function(){
+  const d=$("#parentHere");if(!d||!d.addEventListener)return;
+  const place=()=>{
+    // One email box: with the invitation while the kid has the device, and in
+    // the parent's own steps once the parent takes over.
+    const box=$("#pubEmailHome"),mine=$("#pubEmailParent"),field=document.querySelector('label[for="pubEmail"]');
+    if(field&&box&&mine)(d.open?mine:box).appendChild(field);
+    setApproveStage(approveStage());
+  };
+  d.addEventListener("toggle",place);
+  d.querySelector("summary").addEventListener("click",()=>{setTimeout(()=>{if(d.open)setApproveStage(approveStage(),true);},0);});
+  $("#approveSee").onclick=()=>$("#peek").click();
+  $("#approveLooks").onclick=()=>{
+    pubErr("");
+    if(missing().length){updateLaunch();const box=$("#missing");box.scrollIntoView({block:"center"});pubErr("Add the items still needed first.");return;}
+    approveAfterLook();
+  };
+  $("#approveChange").onclick=()=>{d.open=false;walk(2);};
+  $("#approveExit").onclick=()=>{d.open=false;};
+  $("#agreeNext").onclick=()=>{
+    pubErr("");
+    if(!$("#pubConsent").checked){pubErr("A parent has to read the notice and check the box.");$("#pubConsent").focus();return;}
+    setApproveStage("confirm",true);
+  };
+  $("#pubSlug").addEventListener("input",paintLinkShown);
+  $("#doneFlyers").onclick=()=>setMode("flyers");
+  $("#doneShare").onclick=()=>{
+    const url=normUrl(S.siteUrl||""),text=shareText();
+    if(navigator.share)navigator.share({title:S.bizName||"My page",text,url}).catch(()=>{});
+    else copyText(text,"Message copied. Paste it in a text.");
+  };
+  $("#doneSettings").onclick=async()=>{$("#acctSettings").open=true;$("#openAccount").click();};
+})();
 function settleGoLive(me){
   const published=!!(me&&me.consent&&(me.slug||(me.slugs&&me.slugs.length)));
   if(!published)return;
@@ -6676,10 +6852,9 @@ function settleGoLive(me){
   const details=$("#parentHere");
   if(details){
     details.open=true;
-    const summary=details.querySelector("summary");
-    if(summary)summary.hidden=true;
   }
   const ready=$("#pubReady"); if(ready)ready.hidden=false;
+  syncApprove(me);
 }
 function trialLine(me){
   const days=me&&typeof me.trialDaysLeft==="number"?me.trialDaysLeft:14;
@@ -6704,7 +6879,7 @@ function showHosting(me){
   const help=$("#pubPlanHelp"); if(help&&me&&me.ok)help.textContent=planHelp(me);
   const count=$("#trialCount");
   if(count){
-    if(me&&me.ok&&!me.paid&&!me.grace){count.hidden=false; count.textContent=trialLine(me);}
+    if(me&&me.ok&&me.consent&&!me.paid&&!me.grace){count.hidden=false; count.textContent=trialLine(me);}
     else count.hidden=true;
   }
   const grace=$("#graceBanner");
@@ -6753,7 +6928,13 @@ function applyPlanChrome(me){
   }
   const plans=$("#pubPlans");
   const wrap=plans&&plans.closest(".mf");
-  if(wrap) wrap.hidden=active&&me.renewable===false;
+  // A first trial has nothing to pick here. The list comes back when a plan
+  // is due, or to renew one.
+  const due=!!(me&&me.ok&&(me.trialOver||me.grace||me.paid));
+  if(wrap) wrap.hidden=!due||(active&&me.renewable===false);
+  const pick=$("#planPick");if(pick)pick.hidden=!due;
+  const h=$("#confirmH");
+  if(h)h.textContent=me&&me.consent?"Put this page online.":"Start free for "+((me&&me.trialDays)||14)+" days.";
 }
 function pendingPublish(){try{return JSON.parse(localStorage.getItem("hb-publish-pending")||"null");}catch(e){return null;}}
 function savePending(slug){localStorage.setItem("hb-publish-pending",JSON.stringify({slug,at:Date.now()}));}
@@ -6769,6 +6950,7 @@ function checkLinkAfterConsent(){
 }
 async function slugStatus(name){
   const el=$("#slugStatus"); if(!el)return;
+  if(typeof paintLinkShown==="function")paintLinkShown();
   const v=String(name||"").trim().toLowerCase();
   if(!v){el.textContent="";return;}
   // A link name is usually the kid's name. It stays here until a parent agrees.
@@ -6778,6 +6960,7 @@ async function slugStatus(name){
     const data=await pubApi("/api/slug?name="+encodeURIComponent(v),{method:"GET"});
     if(($("#pubSlug").value||"").trim().toLowerCase()!==v)return;
     el.textContent=data.message||(data.available?"That link is free.":"That link is taken. Try another.");
+    const fold=$("#linkFold");if(fold&&!data.available)fold.open=true;
   }catch(e){el.textContent="";}
 }
 async function suggestSlug(){
@@ -6826,7 +7009,7 @@ function showPublished(url){
   const owned=flyerUrlForDraft(url, currentDraftCode(), siteDraftsLoad(), legacySiteDraft(), (pubSession()&&pubSession().slug)||"");
   if(owned&&wrap&&a){wrap.hidden=false; a.href=owned; a.textContent=owned;}
   else if(wrap)wrap.hidden=true;
-  if(owned){setSiteUrl(owned);$("#afterPublish").open=true;$("#parentHere").open=true;}
+  if(owned){setSiteUrl(owned);$("#parentHere").open=true;}
   const manage=$("#pubManage"); if(manage)manage.hidden=!url;
   const addr=$("#webAddress"); if(addr)addr.hidden=!url;
   const ready=$("#pubReady"); if(ready&&url)ready.hidden=false;
@@ -6910,11 +7093,13 @@ function applyPublishState(me){
   if(choice.readOnly){
     if(note)note.hidden=true;
     showPublished((origin||"")+"/"+choice.value);
+    syncApprove(me);
     return;
   }
   ["#webAddress","#pubManage","#pubUrlWrap"].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
+  syncApprove(me);
   if(!(me&&me.consent)){
-    if(go){go.hidden=false; go.className="btn ghost block"; go.textContent="Start free trial — $0.50 card charge, then refund";}
+    if(go){go.hidden=false; go.className="btn block"; go.textContent="Start free trial — $0.50 card charge, then refund";}
     if(note)note.hidden=true;
     if(choice.suggest)suggestSlug();
     else if(choice.value)slugStatus(choice.value);
@@ -7086,6 +7271,12 @@ async function initPublish(){
   if(document.body.classList.contains("boss-on"))await loadMyJobs();
   if(pendingGearRequest)resumeGearLink();
 }
+// One main button at a time: send a code, then enter it.
+function showCodeEntry(on){
+  const box=$("#pubCodeEntry"),send=$("#pubSend");
+  if(box)box.hidden=!on;
+  if(send){send.className=on?"btn ghost block":"btn block";send.textContent=on?"Send a new code":"Email me a code";}
+}
 $("#pubSend").onclick=async()=>{
   const button=$("#pubSend");if(button.disabled)return;
   pubErr(""); $("#pubCode").value="";
@@ -7097,7 +7288,8 @@ $("#pubSend").onclick=async()=>{
     const sentEmail=$("#pubEmail").value.trim();
     const data=await pubApi("/api/auth/start", {body:{email:sentEmail}});
     if(!data.ok)$("#pubCodeMsg").textContent=data.message||(data.error==="limit"?"Too many code requests today. Use the latest valid code if you have it, or try again tomorrow.":data.error==="mail"?"Email is not set up yet.":"Enter a parent’s email.");
-    else $("#pubCodeMsg").textContent=data.devCode?("Test mode. The code is "+data.devCode+" (for "+sentEmail+"). A real setup emails it to the parent only."):"Code sent to "+sentEmail+". Check the parent’s inbox and spam folder (expires in 20 minutes). Wrong email? Edit it above and send again.";
+    if(data.ok)showCodeEntry(true);
+    if(data.ok)$("#pubCodeMsg").textContent=data.devCode?("Test mode. The code is "+data.devCode+" (for "+sentEmail+"). A real setup emails it to the parent only."):"Code sent to "+sentEmail+". Check the parent’s inbox and spam folder (expires in 20 minutes). Wrong email? Edit it above and send again.";
   }catch(e){ $("#pubCodeMsg").textContent=e.message==="no-host"?"Publish is not set up on this link yet.":"Could not reach the host. Try again."; }
   finally{button.disabled=false;}
 };
@@ -7270,7 +7462,7 @@ async function pubPush(){
   }
   const parentEmail=String(session.email||sessionEmail||"").trim().toLowerCase();
   const ownsResponse=me=>!!(me&&me.ok&&parentEmail&&String(me.email||"").trim().toLowerCase()===parentEmail);
-  if(!slug){pubErr("Pick a link name for this page first."); return;}
+  if(!slug){const fold=$("#linkFold");if(fold)fold.open=true;pubErr("Pick a link name for this page first."); return;}
   const familyNote=$("#familyNote");
   if(familyNote&&!familyNote.hidden&&!($("#pubSlug").value||"").trim()){pubErr("Pick a link name for this page first."); return;}
   try{
@@ -7331,7 +7523,8 @@ async function pubPush(){
     $("#pubSlug").value=data.slug; $("#pubSlug").readOnly=true; $("#pubGo").hidden=true;
     const slugNote=$("#slugStatus"); if(slugNote)slugNote.textContent="";
     showPublished(data.url);
-    $("#pubOk").textContent=data.added?"Published. This page is covered by your family plan.":data.updated?"Updated. The link stayed the same.":"Published. Send this link to neighbors.";
+    if(typeof setApproveStage==="function")setApproveStage("done",true);
+    $("#pubOk").textContent=data.added&&(data.slugs||[]).length>1?"Published. This page is covered by your family plan.":data.updated?"Updated. The link stayed the same.":"Published. Send this link to neighbors.";
     if(typeof familySlugs!=="undefined"&&!familySlugs.includes(data.slug))familySlugs.push(data.slug);
     if(typeof familySiteStatuses!=="undefined"&&familySiteStatuses[data.slug]!=="paused")familySiteStatuses[data.slug]="live";
     if(typeof liveBaseSig!=="undefined"){liveBaseSig=livePayloadSig();liveBaseCode=currentDraftCode();}
@@ -7405,6 +7598,7 @@ function renderSignedOutAccount(hadHint, message){
   if(box)box.innerHTML="";
   if(msg)msg.textContent=typeof message==="string"?message:hadHint?"Sign in again with a new code.":"";
 }
+function requestWaiting(r){return r.status==="new"||r.status==="inquiry"||(!!r.cancelRequested&&r.status!=="done"&&r.status!=="cancelled");}
 async function showAccount(message){
   const loadId=++accountLoadId,epoch=privateViewEpoch;
   $("#parentHere").open=true;
@@ -7436,32 +7630,42 @@ async function showAccount(message){
   renderBuildsBox();
   showAccountSignIn(false);
   const allRow=$("#acctSignOutAllRow");if(allRow)allRow.hidden=false;
-  if(lead)lead.textContent="Your published pages, booking requests, and plan are listed below.";
+  if(lead)lead.textContent=data.email?"Signed in as "+data.email+".":"";
   if(venmoField)venmoField.hidden=false;
   if(builds)builds.hidden=false;
   if(outBtn)outBtn.hidden=false;
   if(box)box.innerHTML="";
   if(box&&data.email){
-    const who=document.createElement("div");who.className="acct-who";who.id="acctSignedInAs";
-    who.style.cssText="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;color:var(--muted)";
-    const whoTxt=document.createElement("span");whoTxt.textContent="Signed in as "+data.email;who.appendChild(whoTxt);
-    const swBtn=document.createElement("button");swBtn.type="button";swBtn.className="link";swBtn.textContent="Switch email";swBtn.style.fontSize="13.5px";
+    const swBtn=document.createElement("button");swBtn.type="button";swBtn.className="link";swBtn.id="acctSignedInAs";swBtn.textContent="Switch email";
     swBtn.onclick=()=>{const out=$("#acctSignOut");if(out&&out.onclick)out.onclick();};
-    who.appendChild(swBtn);box.appendChild(who);
+    if(lead)lead.append(" ",swBtn);
   }
-  let pendingApprovalCount=0;
-  if(Array.isArray(data.sites))data.sites.forEach(s=>{if(Array.isArray(s.requests))s.requests.forEach(r=>{if(r&&(r.status==="requested"||r.cancelRequested||r.reschedulePending||r.pendingProposal))pendingApprovalCount++;});});
-  if(pendingApprovalCount>0&&box){
-    const badge=document.createElement("div");badge.className="acct-pending-badge";badge.id="acctPendingBadge";badge.setAttribute("role","status");
-    badge.style.cssText="margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--accent);background:var(--panel);font-weight:700;font-size:14.5px;color:var(--ink)";
-    badge.textContent=pendingApprovalCount+(pendingApprovalCount===1?" booking request waiting for your review":" booking requests waiting for your review");
-    box.appendChild(badge);
+  /* What a parent came for goes first: requests waiting for an answer. */
+  const waiting=[];
+  if(Array.isArray(data.sites))data.sites.forEach(site=>{if(Array.isArray(site.requests))site.requests.forEach(r=>{if(r&&requestWaiting(r))waiting.push({site,r});});});
+  if(waiting.length&&box){
+    const card=document.createElement("section");card.className="acct-waiting";card.id="acctPendingBadge";
+    const h=document.createElement("h3");h.textContent=waiting.length+(waiting.length===1?" booking request needs your answer":" booking requests need your answer");card.appendChild(h);
+    waiting.slice(0,6).forEach(({site,r})=>{
+      const row=document.createElement("div");row.className="acct-waiting-row";
+      const text=document.createElement("p"),b=document.createElement("b"),small=document.createElement("span");
+      b.textContent=(r.service||"A job")+(site.kid?" for "+site.kid:"");
+      small.textContent=[r.cancelRequested?"Your kid asked to cancel":r.firstName||"Neighbor",r.when||""].filter(Boolean).join(" · ");
+      text.append(b,small);
+      const go=document.createElement("button");go.type="button";go.className="btn";go.textContent="Answer";go.setAttribute("aria-label","Answer "+(r.firstName||"the neighbor")+", "+(r.service||"a job"));go.onclick=()=>showKidJobs(site.slug);
+      row.append(text,go);card.appendChild(row);
+    });
+    if(waiting.length>6){const more=document.createElement("p");more.className="small2";more.textContent="And "+(waiting.length-6)+" more in My jobs.";card.appendChild(more);}
+    box.appendChild(card);
   }
   if(otherOwnerNotice&&box){
     const notice=document.createElement("p"); notice.className="acct-other-owner"; notice.id="acctOtherOwnerNotice";
     notice.textContent="Heads up: This device has a saved draft linked to a different parent email, so it was kept separate from "+(data.email||"this account")+". Tap Sign out at the top if you meant to open that parent’s account instead.";
     box.appendChild(notice);
   }
+  const settings=$("#acctSettings"),planBox=$("#acctPlanBox");
+  if(planBox)planBox.innerHTML="";
+  if(settings)settings.hidden=false;
   if(!data.sites||!data.sites.length){
     if(box){
       const card=document.createElement("div"); card.className="acct"; card.id="acctFindKid";
@@ -7485,7 +7689,9 @@ async function showAccount(message){
   /* One family plan covers every kid's page: show billing once at the top
      above the kid cards so 3+ kid families never lose it after scrolling. */
   const firstSite=data.sites[0];
-  if(firstSite&&!firstSite.comp&&firstSite.renewable!==false&&box){
+  // Paying waits behind Settings until it is due, or an email asked for it.
+  if(settings&&firstSite&&(firstSite.trialOver||firstSite.grace||new URLSearchParams(location.search).get("plan")))settings.open=true;
+  if(firstSite&&!firstSite.comp&&firstSite.renewable!==false&&planBox){
     const planBanner=document.createElement("div"); planBanner.className="acct-plan-banner"; planBanner.id="acctFamilyPlan";
     const ph=document.createElement("h3"); ph.textContent="Family plan"; planBanner.appendChild(ph);
     const pp=document.createElement("p");
@@ -7508,7 +7714,7 @@ async function showAccount(message){
     pBtns.appendChild(makePayBtn("season","season"));
     pBtns.appendChild(makePayBtn("year","year"));
     planBanner.appendChild(pBtns);
-    box.appendChild(planBanner);
+    planBox.appendChild(planBanner);
   }
   /* Sort live businesses first, then paused, offline, down — so active sites
      always sit at the top instead of buried under old offline/draft items. */
@@ -7573,32 +7779,34 @@ async function showAccount(message){
     const kidBtn=(label,fn,primary)=>{const b=document.createElement("button");b.type="button";b.className=primary?"btn":"btn ghost";b.textContent=label;b.onclick=async()=>{b.disabled=true;try{await fn();}finally{b.disabled=false;}};return b;};
     const canEditSite=site.status!=="down";
     if(canEditSite){
-      kidActions.appendChild(kidBtn("Edit website",()=>openSiteBuild(site,"build"),true));
+      const edit=kidBtn("Edit",()=>openSiteBuild(site,"build"),true);edit.setAttribute("aria-label","Edit "+(site.kid?site.kid+"’s":"this")+" website");
+      kidActions.appendChild(edit);
       kidActions.appendChild(kidBtn("Flyers",()=>openSiteBuild(site,"flyers")));
     }
-    kidActions.appendChild(kidBtn("Jobs",()=>showKidJobs(site.slug)));
+    const more=document.createElement("details");more.className="plainfold acct-more";
+    const moreSum=document.createElement("summary");moreSum.textContent="More for "+(site.kid||site.business||site.slug);more.appendChild(moreSum);
     const st=document.createElement("p"); st.className="acct-meta"; st.textContent=statusWord(site.status)+" · "+accountWords(site); card.appendChild(st);
     if(site.url){
       const a=document.createElement("a"); a.className="link acct-url"; a.href=site.url; a.target="_blank"; a.rel="noopener"; a.textContent=site.url; card.appendChild(a);
       if(site.status==="live"){
-        const sRow=document.createElement("div"); sRow.className="acct-share-row";
         const copyB=document.createElement("button"); copyB.type="button"; copyB.className="btn ghost"; copyB.textContent="Copy link";
         copyB.onclick=async()=>{
           try{await navigator.clipboard.writeText(site.url);copyB.textContent="Copied!";if(typeof toast==="function")toast("Live link copied!");setTimeout(()=>{if(copyB.isConnected)copyB.textContent="Copy link";},2000);}
           catch(_){prompt("Copy this link:",site.url);}
         };
-        const shareB=document.createElement("button"); shareB.type="button"; shareB.className="btn outline"; shareB.textContent="Share";
+        const shareB=document.createElement("button"); shareB.type="button"; shareB.className="btn ghost"; shareB.textContent="Share";
         shareB.onclick=async()=>{
           const biz=site.business||((site.kid||"My kid")+"’s business");
           const shareText="Check out "+biz+" — book a day online: "+site.url;
           if(navigator.share){try{await navigator.share({title:biz,text:shareText,url:site.url});return;}catch(e){if(e&&e.name==="AbortError")return;}}
           location.href="sms:?&body="+encodeURIComponent(shareText);
         };
-        sRow.appendChild(copyB); sRow.appendChild(shareB);
-        card.appendChild(sRow);
+        kidActions.appendChild(shareB);
+        const cRow=document.createElement("div");cRow.className="mbtns";cRow.appendChild(copyB);more.appendChild(cRow);
       }
     }
     card.appendChild(kidActions);
+    const jobsRow=document.createElement("div");jobsRow.className="mbtns";jobsRow.appendChild(kidBtn("Jobs",()=>showKidJobs(site.slug)));more.prepend(jobsRow);more.prepend(moreSum);
     if(canEditSite){
       const quickEdit=document.createElement("div"); quickEdit.className="kid-quick-edit"; quickEdit.setAttribute("role","group"); quickEdit.setAttribute("aria-label","Quick edit "+(site.kid||site.business||site.slug));
       const qLbl=document.createElement("span"); qLbl.className="kid-quick-lbl"; qLbl.textContent="Quick edit:";
@@ -7608,7 +7816,7 @@ async function showAccount(message){
         qb.onclick=async()=>{qb.disabled=true;try{await openSiteBuild(site,"build",targetStep);}finally{qb.disabled=false;}};
         quickEdit.appendChild(qb);
       });
-      card.appendChild(quickEdit);
+      more.appendChild(quickEdit);
       const printRow=document.createElement("div"); printRow.className="kid-print-row"; printRow.setAttribute("role","group"); printRow.setAttribute("aria-label","Quick print "+(site.kid||site.business||site.slug));
       const pLbl=document.createElement("span"); pLbl.className="kid-quick-lbl"; pLbl.textContent="Quick print:";
       printRow.appendChild(pLbl);
@@ -7617,7 +7825,7 @@ async function showAccount(message){
         pb.onclick=async()=>{pb.disabled=true;try{await openSiteBuild(site,"flyers",undefined,{fmt,autoPrint:true});}finally{pb.disabled=false;}};
         printRow.appendChild(pb);
       });
-      card.appendChild(printRow);
+      more.appendChild(printRow);
       const linkRow=document.createElement("div"); linkRow.className="kid-link-row";
       const kidLabel=String(site.kid||"").trim()||"your kid";
       const sendBtn=document.createElement("button"); sendBtn.type="button"; sendBtn.className="btn ghost"; sendBtn.textContent=site.kid?"Send edit link to "+site.kid:"Send edit link";
@@ -7652,18 +7860,20 @@ async function showAccount(message){
         };
         linkRow.appendChild(revBtn);
       }
-      card.appendChild(linkRow);
+      more.appendChild(linkRow);
     }
     if(site.receipts&&site.receipts.length){
-      const r=document.createElement("p"); r.className="acct-subhead"; r.textContent="Receipts"; card.appendChild(r);
+      const r=document.createElement("p"); r.className="acct-subhead"; r.textContent="Receipts"; more.appendChild(r);
       site.receipts.forEach(item=>{
         const line=document.createElement("p");
         const link=document.createElement("a"); link.className="link"; link.href=item.url; link.target="_blank"; link.rel="noopener";
         link.textContent=(item.amount||"Receipt")+(item.plan?" · "+item.plan:"")+(item.refunded?" · refunded":(item.end?" · through "+item.end:""));
-        line.appendChild(link); card.appendChild(line);
+        line.appendChild(link); more.appendChild(line);
       });
     }
     const reqs=document.createElement("div"); reqs.className="acct-reqs";
+    const settled=(site.requests||[]).filter(r=>!requestWaiting(r));
+    if(site.requests&&site.requests.length&&!settled.length)reqs.hidden=true;
     if(!site.requests||!site.requests.length){
       const p=document.createElement("p"); p.className="small2"; p.textContent=site.status==="live"?"No booking requests yet — here’s how to get your first job:":"No booking requests yet."; reqs.appendChild(p);
       if(site.status==="live"){
@@ -7672,13 +7882,13 @@ async function showAccount(message){
         reqs.appendChild(ol);
       }
     }
-    else site.requests.forEach(job=>{
+    else settled.forEach(job=>{
       const row=document.createElement("p"); row.className="acct-req-row";
       row.textContent=(job.service||"A job")+" · "+(job.when||"")+" · "+(job.firstName||"Neighbor")+" · "+jobLabel(job.status);
-      if(job.status==="requested"||job.status==="confirmed"){
+      if(job.status==="confirmed"){
         const cp=document.createElement("button");cp.type="button";cp.className="link";cp.textContent="Copy text";cp.style.cssText="margin-left:10px;font-size:13px";
         const who=job.firstName||"there",svc=job.service||"the job",when=job.when?" for "+job.when:"",kid=site.kid||"our kid",amt=job.price?(" Total: $"+job.price+" after the job is done."):"";
-        const sms=job.status==="confirmed"?"Hi "+who+"! Confirmed"+when+" — "+kid+" will be there for "+svc+"."+amt:"Hi "+who+"! Got your request for "+svc+when+" — checking with "+kid+" now and will confirm shortly."+amt;
+        const sms="Hi "+who+"! Confirmed"+when+" — "+kid+" will be there for "+svc+"."+amt;
         cp.onclick=async()=>{
           try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(sms);else throw new Error("no-cb");cp.textContent="Copied!";setTimeout(()=>{cp.textContent="Copy text";},2000);}
           catch(_){if(typeof toast==="function")toast("Copy this text: "+sms);}
@@ -7688,6 +7898,7 @@ async function showAccount(message){
       reqs.appendChild(row);
     });
     card.appendChild(reqs);
+    card.appendChild(more);
     const actions=document.createElement("div"); actions.className="mbtns acct-sec-actions";
     const pause=document.createElement("button"); pause.type="button"; pause.className="btn outline"; pause.textContent=site.status==="paused"?"Turn the page back on":"Pause the page";
     pause.onclick=async()=>{
@@ -7737,7 +7948,7 @@ async function showAccount(message){
       };
       actions.appendChild(del);
     }
-    card.appendChild(actions);
+    more.appendChild(actions);
     const kidKey=String(site.kid||"").trim().toLowerCase();
     const kidExtraDrafts=kidKey?(draftsByKid.get(kidKey)||[]):[];
     if(kidExtraDrafts.length){
@@ -7746,7 +7957,7 @@ async function showAccount(message){
       const kInner=document.createElement("div"); kInner.className="fold-inner";
       kidExtraDrafts.forEach(entry=>{kInner.appendChild(makeDraftRow(entry,currentDraftCode()));});
       kFold.appendChild(kInner);
-      card.appendChild(kFold);
+      more.appendChild(kFold);
     }
     box.appendChild(card);
   });
@@ -9184,7 +9395,7 @@ function renderBuildsBox(){
   const card=document.createElement("div"); card.className="acct acct-new-card";
   const h=document.createElement("h3"); h.textContent="Build another page"; card.appendChild(h);
   const p=document.createElement("p"); p.textContent="One parent can build a page for each kid in this same browser. Starting a new page never changes a page that is already live."; card.appendChild(p);
-  const btn=document.createElement("button"); btn.type="button"; btn.className="btn"; btn.id="startNewPage"; btn.textContent="Start a new page";
+  const btn=document.createElement("button"); btn.type="button"; btn.className="btn ghost"; btn.id="startNewPage"; btn.textContent="Start a new page";
   btn.onclick=confirmStartNew;
   card.appendChild(btn);
   box.appendChild(card);

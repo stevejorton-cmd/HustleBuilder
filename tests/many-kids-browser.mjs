@@ -78,7 +78,7 @@ try {
   await phone.waitForFunction(() => document.querySelectorAll("#accountSites .acct").length >= 6, { timeout: 20000 });
   const cards = await phone.evaluate(() => [...document.querySelectorAll("#accountSites .acct")].map((c) => ({ title: c.querySelector("h3").textContent, buttons: [...c.querySelectorAll(".kid-actions button")].map((b) => b.textContent) })));
   check("the phone lists all six kids by name", cards.length === 6 && KIDS.every(([first, biz]) => cards.some((c) => c.title === first + " · " + biz)), JSON.stringify(cards.map((c) => c.title)));
-  check("every kid's card has Edit website, Flyers, and Jobs", cards.every((c) => c.buttons.join("|") === "Edit website|Flyers|Jobs"), JSON.stringify(cards.map((c) => c.buttons)));
+  check("every kid's card has Edit, Flyers, and Share", cards.every((c) => c.buttons.join("|") === "Edit|Flyers|Share"), JSON.stringify(cards.map((c) => c.buttons)));
   const buildsRows = await phone.$$eval("#buildsBox p", (ps) => ps.map((p) => p.textContent));
   check("all six builds are listed on a device that built none of them", KIDS.every(([, biz]) => buildsRows.some((t) => t.includes(biz))), JSON.stringify(buildsRows));
   const pills = await phone.$$eval("#kidBar button", (bs) => bs.map((b) => b.textContent));
@@ -88,7 +88,7 @@ try {
   const cardAction = async (first, label) => {
     await phone.evaluate(({ first, label }) => {
       const card = [...document.querySelectorAll("#accountSites .acct")].find((c) => c.querySelector("h3").textContent.startsWith(first + " · "));
-      [...card.querySelectorAll(".kid-actions button")].find((b) => b.textContent === label).click();
+      [...card.querySelectorAll("button")].find((b) => b.textContent === label).click();
     }, { first, label });
   };
   // Dev's flyers.
@@ -114,7 +114,7 @@ try {
   await phone.evaluate(() => document.getElementById("mBuild").click());
   await phone.goto(base + "/?account=1", { waitUntil: "networkidle2" });
   await phone.waitForFunction(() => document.querySelectorAll("#accountSites .acct").length >= 6, { timeout: 20000 });
-  await cardAction("Ella", "Edit website");
+  await cardAction("Ella", "Edit");
   await phone.waitForFunction(() => document.querySelector('input[data-k="first"]').value === "Ella" && !document.body.classList.contains("flyers-on"), { timeout: 20000 });
   check("Edit website opens Ella's build in the builder", (await phone.$eval('input[data-k="bizName"]', (e) => e.value).catch(() => "")) === "Ella Reads");
   // Switch kids with the bar, then back: each kid's build is intact.
@@ -138,7 +138,7 @@ try {
   await phone2.type("#acctCode", await phone2.$eval("#acctCodeMsg", (e) => e.textContent.match(/\d{6}/)[0]));
   await phone2.click("#acctVerify");
   await phone2.waitForFunction(() => document.querySelectorAll("#accountSites .acct").length >= 6, { timeout: 20000 });
-  await phone2.evaluate(() => { const card = [...document.querySelectorAll("#accountSites .acct")].find((c) => c.querySelector("h3").textContent.startsWith("Ella · ")); [...card.querySelectorAll(".kid-actions button")].find((b) => b.textContent === "Edit website").click(); });
+  await phone2.evaluate(() => { const card = [...document.querySelectorAll("#accountSites .acct")].find((c) => c.querySelector("h3").textContent.startsWith("Ella · ")); [...card.querySelectorAll(".kid-actions button")].find((b) => b.textContent === "Edit").click(); });
   await phone2.waitForFunction(() => document.querySelector('input[data-k="first"]').value === "Ella", { timeout: 20000 });
   await phone2.evaluate(() => { const el = document.getElementById("bizName"); el.value = "Ella Reads Aloud"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await phone2.waitForFunction(async () => { const code = localStorage.getItem("hb-draft"); const r = await fetch("/api/draft/" + code); const d = await r.json(); return d.ok && d.draft.bizName === "Ella Reads Aloud"; }, { timeout: 20000, polling: 500 });

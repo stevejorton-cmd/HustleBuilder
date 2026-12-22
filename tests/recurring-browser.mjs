@@ -81,7 +81,7 @@ async function login(page,email){
   await click(page,'#mBuild');
   await page.select('#stepJump','7');
   await fill(page,'#pubEmail',email);
-  await page.$eval('#parentHere',el=>el.open=true);
+  await page.$eval('#parentHere',el=>{el.dataset.stage='agree';el.open=true;});
   await page.$eval('#parentOwner',el=>{el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));});
   await click(page,'#pubSend');
   await page.waitForFunction(()=>/code is \d{6}/.test(document.getElementById('pubCodeMsg').textContent));

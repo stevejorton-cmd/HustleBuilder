@@ -81,6 +81,9 @@ try {
   if(process.env.SHOTS) await page.screenshot({ path: path.join(out, "publish_desktop.png") });
   await page.type("#pubEmail", "parent@example.com");
   await clickControl(page, "#parentHere > summary");
+  // The parent looks first; only then does it ask for an email.
+  check("the parent sees the page before any form", await page.evaluate(() => /Shovel|Mow/.test(document.getElementById("approveSummary").textContent) && !document.getElementById("pubSend").checkVisibility()));
+  await clickControl(page, "#approveLooks");
   // Exercise the real parent acknowledgement instead of bypassing its gate.
   await clickControl(page, "#pubSend");
   check("sign-in requires parent acknowledgement", /Check the box/.test(await page.$eval("#pubCodeMsg", el => el.textContent)));
@@ -101,6 +104,12 @@ try {
   await page.type("#pubCode", code);
   await clickControl(page, "#pubVerify");
   await page.waitForSelector("#pubReady:not([hidden])");
+  await clickControl(page, "#agreeNext");
+  check("nobody moves on without the parent notice", /check the box/.test(await page.$eval("#pubErr", (el) => el.textContent)) && !(await page.$eval("#pubGo", (el) => el.checkVisibility())));
+  check("consent is never pre-checked", await page.$eval("#pubConsent", (el) => !el.checked));
+  await clickControl(page, "#pubConsent");
+  await clickControl(page, "#agreeNext");
+  check("the free trial is the main button and paying is second", await page.evaluate(() => { const go = document.getElementById("pubGo"), buy = document.getElementById("buySeason"); return go.checkVisibility() && buy.checkVisibility() && !go.classList.contains("ghost") && buy.classList.contains("ghost") && go.getBoundingClientRect().top < buy.getBoundingClientRect().top; }));
   const cardNote = await page.$eval("#cardCheckNote", (el) => el.textContent);
   check("publish explains the card charge, refund and bank timing", /\$0\.50 card charge/.test(cardNote) && /same card/.test(cardNote) && /bank may take time/.test(cardNote) && /trial stays free/i.test(cardNote), cardNote);
   check("publish button names the charge and refund", /\$0\.50 card charge, then refund/.test(await page.$eval("#pubGo", (el) => el.textContent)));
@@ -108,7 +117,7 @@ try {
   check("parent verification explanation opens",await page.$eval("#parentVerificationWhy",el=>el.open&&/adult is approving and managing/.test(el.textContent)));
   await page.keyboard.press("Enter");
   check("parent verification explanation closes with the keyboard",await page.$eval("#parentVerificationWhy",el=>!el.open));
-  await page.$eval("#pubConsent", (el) => { el.checked = true; });
+  await clickControl(page, "#linkFold > summary");
   await page.click("#pubSlug", { clickCount: 3 });
   await page.type("#pubSlug", "sam-yard");
   const firstPublishRequest=page.waitForRequest(request=>request.url()===base+'/api/publish'&&request.method()==='POST');

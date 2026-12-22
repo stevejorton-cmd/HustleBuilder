@@ -121,9 +121,9 @@ test("an empty starter draft is not listed as a kid, and builds older than 90 da
   assert.deepEqual(out.body.builds.map((b) => b.kid), ["Ava"]);
 });
 
-test("the builder gives every kid Edit website, Flyers and Jobs, and lists every build", async () => {
+test("the builder gives every kid Edit, Flyers, Share and Jobs, and lists every build", async () => {
   const src = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(src, /kidBtn\("Edit website"/);
+  assert.match(src, /kidBtn\("Edit"/);
   assert.match(src, /kidBtn\("Flyers"/);
   assert.match(src, /kidBtn\("Jobs"/);
   assert.match(src, /function allBuilds\(\)/);

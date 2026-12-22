@@ -2,7 +2,7 @@
 // a page that is always in view, one-line jobs, and one next thing in My jobs.
 import assert from 'node:assert/strict';import {spawn} from 'node:child_process';import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import path from 'node:path';import {fileURLToPath} from 'node:url';import puppeteer from 'puppeteer-core';
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),port=8914,base='http://localhost:'+port,dir=await mkdtemp(path.join(tmpdir(),'hb-kid-'));
-const child=spawn(process.execPath,['host/dev-server.mjs'],{cwd:root,env:{...process.env,PORT:String(port),PUBLIC_URL:base,HB_DATA_DIR:dir,PUBLISH_TEST_MODE:'1',COOKIE_INSECURE:'1',DATABASE_URL:'',DATABASE_URL_UNPOOLED:'',RESEND_API_KEY:'',STRIPE_SECRET_KEY:''},stdio:['ignore','pipe','inherit']});
+const child=spawn(process.execPath,['host/dev-server.mjs'],{cwd:root,env:{...process.env,PORT:String(port),PUBLIC_URL:base,HB_STORE_DIR:dir,PUBLISH_TEST_MODE:'1',COOKIE_INSECURE:'1',DATABASE_URL:'',DATABASE_URL_UNPOOLED:'',RESEND_API_KEY:'',STRIPE_SECRET_KEY:''},stdio:['ignore','pipe','inherit']});
 let browser,checks=0;const pass=n=>{checks++;console.log('PASS '+n);};const KEY='hustle-builder-v3';
 const draft=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'{}'),KEY);
 const label=p=>p.$eval('#plabel',e=>e.textContent);

@@ -13,7 +13,7 @@ test('the parent explanation names a card charge and refund, with a native acces
  assert.match(note,/full refund through Stripe right away, back to the same card/);
  assert.match(note,/bank may take time to show the credit/);
  assert.match(note,/original charge may disappear/);
- const disclosure=source.match(/<details class="help" id="parentVerificationWhy">([\s\S]*?)<\/details>/)[1];
+ const disclosure=source.match(/<details class="plainfold" id="parentVerificationWhy">([\s\S]*?)<\/details>/)[1];
  assert.match(disclosure,/^<summary>Why do we ask\?<\/summary>/);
  assert.match(disclosure,/helps us confirm that an adult is approving and managing/);
  assert.doesNotMatch(disclosure,/proves|proof of|guarantees/i);

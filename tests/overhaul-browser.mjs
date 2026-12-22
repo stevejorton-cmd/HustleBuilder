@@ -138,8 +138,8 @@ try {
   await phone.waitForFunction(() => document.querySelectorAll("#accountSites .acct").length === 3, { timeout: 15000 });
   const threeKidAccount = await phone.evaluate(() => ({
     jumpCount: document.querySelectorAll("#accountSites .kid-jump button").length,
-    paySeason: !!document.querySelector('#accountSites [data-pay="season"]'),
-    payYear: !!document.querySelector('#accountSites [data-pay="year"]'),
+    paySeason: !!document.querySelector('#acctPlanBox [data-pay="season"]'),
+    payYear: !!document.querySelector('#acctPlanBox [data-pay="year"]'),
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
   }));
   check(
@@ -151,7 +151,7 @@ try {
   // Test 3: Clicking Edit website on Maryn exits Account View and opens Maryn in builder.
   await phone.evaluate(() => {
     const card = [...document.querySelectorAll("#accountSites .acct")].find((c) => c.querySelector("h3").textContent.startsWith("Maryn"));
-    [...card.querySelectorAll(".kid-actions button")].find((b) => b.textContent === "Edit website").click();
+    [...card.querySelectorAll(".kid-actions button")].find((b) => b.textContent === "Edit").click();
   });
   await phone.waitForFunction(() => document.querySelector('input[data-k="first"]')?.value === "Maryn" && !document.body.classList.contains("account-view"), { timeout: 15000 });
   const marynEdit = await phone.evaluate(() => ({

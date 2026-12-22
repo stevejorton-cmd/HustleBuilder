@@ -37,7 +37,7 @@ async function fill(page,selector,value){
 async function submit(page,selector){await Promise.all([page.waitForNavigation({waitUntil:'networkidle0'}),click(page,selector)]);}
 async function pageFor(context,path){const page=await context.newPage();page.on('pageerror',error=>errors.push(String(error)));await page.setViewport({width:390,height:844});await page.goto(base+path,{waitUntil:'networkidle0'});return page;}
 async function login(page,email){
-  await page.$eval('#parentHere',el=>el.open=true);await fill(page,'#pubEmail',email);
+  await page.$eval('#parentHere',el=>{el.dataset.stage='agree';el.open=true;});await fill(page,'#pubEmail',email);
   await page.$eval('#parentOwner',el=>{el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));});await click(page,'#pubSend');
   await page.waitForFunction(()=>/code is \d{6}/.test(document.getElementById('pubCodeMsg').textContent));
   const code=(await page.$eval('#pubCodeMsg',el=>el.textContent)).match(/\d{6}/)[0];
@@ -105,7 +105,7 @@ try{
   await click(parent,'[data-gear-email-opt-in]');await parent.waitForFunction(()=>document.querySelector('.hbgear-preference-status')?.textContent.includes('on for this business'));
   let gear=await sessionApi(parent,'/api/gear?slug=gear-riley');assert.equal(gear.businesses.find(b=>b.id===riley.id).milestoneEmails,true);assert.equal(gear.businesses.some(b=>b.id===quinn.id),false);
   const quinnPref=await sessionApi(parent,'/api/gear?slug=gear-quinn');assert.equal(quinnPref.businesses.find(b=>b.id===quinn.id).milestoneEmails,false);assert.equal(quinnPref.businesses.some(b=>b.id===riley.id),false);
-  await click(parent,'.hbgear-close');await click(parent,'[data-gear-slug="gear-quinn"]');
+  await click(parent,'.hbgear-close');await parent.$$eval('.acct-more',els=>els.forEach(el=>{el.open=true;}));await click(parent,'[data-gear-slug="gear-quinn"]');
   await parent.waitForSelector('dialog.hbgear[open]');assert.equal(await parent.$eval('.hbgear-business',el=>el.textContent),'Quinn Pet Club');assert.equal(await parent.$eval('[data-gear-email-opt-in]',el=>el.checked),false);await click(parent,'.hbgear-close');
   pass('parent milestone email preference is saved only for the selected child and account gear switches siblings correctly');
 
