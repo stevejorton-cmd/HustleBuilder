@@ -158,8 +158,12 @@ function ogPriceLine() {
   if (cachedOgPriceLine) return cachedOgPriceLine;
   let season = "fall";
   try {
-    const src = readFileSync(new URL("../../config/season.js", import.meta.url), "utf8");
-    season = (src.match(/const SEASON = "([a-z]+)"/) || [])[1] || "fall";
+    if (globalThis.HB_SEASON_FILE && globalThis.HB_SEASON_FILE.SEASON) {
+      season = globalThis.HB_SEASON_FILE.SEASON;
+    } else {
+      const src = readFileSync(new URL("../../config/season.js", import.meta.url), "utf8");
+      season = (src.match(/const SEASON = "([a-z]+)"/) || [])[1] || "fall";
+    }
   } catch { /* fall wording if the season file cannot be read */ }
   cachedOgPriceLine = season === "snow" ? "$9.99 FOR THE WHOLE WINTER" : "$9.99 FOR THE SEASON";
   return cachedOgPriceLine;

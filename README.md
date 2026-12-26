@@ -75,7 +75,7 @@ CI runs `npm test`, `npm run test:stress`, and `npm run test:browser` automatica
 
 ## Deployment & Operations
 
-- **Hosting:** Deployed via Vercel Git integration from `main` (see [`vercel.json`](vercel.json) and [`SETUP.md`](SETUP.md)).
+- **Hosting:** Deployed via Vercel Git integration from `main` (see [`vercel.json`](vercel.json) and [`SETUP.md`](SETUP.md)). A Cloudflare Workers build is also available; see [`DEPLOY-CLOUDFLARE.md`](DEPLOY-CLOUDFLARE.md). Vercel stays in place until DNS is cut over.
 - **Database migrations:** `npm run db:migrate`
 - **Encrypted backups:** `npm run backup`, `npm run backup:verify`, `npm run backup:restore` (uses `HB_BACKUP_KEY`).
 - **Security note:** This repository is public. Never commit `.env` files, API keys, webhook secrets, or real family/customer data.

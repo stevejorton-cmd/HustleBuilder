@@ -1103,6 +1103,15 @@ function heroFitPx(name, boxPx){
   return size;
 }
 
+function siteMainBrowserSource(){
+  const src=siteMain.toString();
+  // Wrangler/esbuild keepNames rewrites nested functions to call __name().
+  // Published pages serialize siteMain into the browser, where that helper
+  // does not exist unless we emit it with the function.
+  const helper=src.includes("__name(")?'var __name=function(target,value){try{Object.defineProperty(target,"name",{value:value,configurable:true})}catch(e){}return target;};':"";
+  return helper+"("+src+")();";
+}
+
 function genSite(c){
   c=normalizeBrandStyle(Object.assign({},c));
   const day=c.look==="day";
@@ -1560,7 +1569,7 @@ ${promiseHTML}
 
 <div class="dock" id="dock"><a class="btn" href="#book">Request a job</a></div>
 <script>window.__C=${cfgJson};<\/script>
-<script>(${siteMain.toString()})();<\/script>
+<script>${siteMainBrowserSource()}<\/script>
 </body></html>`;
 }
 
