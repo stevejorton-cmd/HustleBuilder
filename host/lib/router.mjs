@@ -11,7 +11,7 @@ import { store, transaction } from "./store.mjs";
 import {queueMail,flushMail,withMailBatch} from "./mail.mjs";
 import {mailRetriesOpen} from "./mail-schedule.mjs";
 import {bookingExpiry} from "./retention.mjs";
-import QRCode from "qrcode";
+import QRCode from "qrcode/lib/server.js";
 import {taylorDemoHtml} from "./demo.mjs";
 import {recurrenceHint,recurrencePlan} from "./recurrence.mjs";
 import {agreedPrice,quoteAccepted,quoteStatus,parseQuote,parseMessage,operationId,quoteMarkup,threadMarkup,money} from "./neighbor.mjs";
@@ -3220,7 +3220,7 @@ async function routeRequest(req) {
     if (bare === "/robots.txt") return maybeHead(textFile(robotsTxt(origin), "text/plain; charset=utf-8"));
     if (bare === "/sitemap.xml") return maybeHead(textFile(await sitemapXml(origin), "application/xml; charset=utf-8"));
     if (bare === "/favicon.svg") {
-      if (!cachedFaviconSvg) cachedFaviconSvg = await readFile(new URL("../../favicon.svg", import.meta.url), "utf8");
+      if (!cachedFaviconSvg) cachedFaviconSvg = globalThis.HB_FAVICON_SVG || await readFile(new URL("../../favicon.svg", import.meta.url), "utf8");
       return maybeHead({ status: 200, headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" }, body: cachedFaviconSvg });
     }
     if (bare === "/favicon.ico") return maybeHead({ status: 200, headers: { "content-type": "image/x-icon", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" }, body: icoFromPng(iconPng(32, false)) });

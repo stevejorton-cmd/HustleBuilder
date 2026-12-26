@@ -3,3 +3,8 @@ node_modules/
 .vercel
 .env
 .env.local
+.wrangler/
+.dev.vars
+.dev.vars.*
+cloudflare/public/
+worker-configuration.d.ts

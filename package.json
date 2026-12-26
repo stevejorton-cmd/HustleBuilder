@@ -17,7 +17,10 @@
     "backup": "node scripts/backup.mjs backup",
     "backup:verify": "node scripts/backup.mjs verify",
     "backup:restore": "node scripts/backup.mjs restore",
-    "test:all": "npm test && npm run test:stress && npm run test:browser"
+    "test:all": "npm test && npm run test:stress && npm run test:browser",
+    "build:cloudflare": "node scripts/build-cloudflare.mjs",
+    "preview:cloudflare": "npm run build:cloudflare && wrangler dev",
+    "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.0",
@@ -27,6 +30,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.14",
     "ical.js": "^2.2.1",
-    "puppeteer-core": "^23.11.1"
+    "puppeteer-core": "^23.11.1",
+    "wrangler": "^4.177.0"
   }
 }

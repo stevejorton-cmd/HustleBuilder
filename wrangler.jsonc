@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hustlebuilder",
+  "main": "./cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-26",
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "rules": [
+    { "type": "Text", "globs": ["**/*.svg"], "fallthrough": true }
+  ],
+  "triggers": {
+    "crons": ["0 14 * * *", "0 * * * *"]
+  },
+  "assets": {
+    "directory": "./cloudflare/public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "vars": {
+    "PUBLIC_ORIGIN": "https://hustlebuilder.org",
+    "PUBLISH_TEST_MODE": "0",
+    "PAYWALL_MODE": "stripe"
+  }
+}

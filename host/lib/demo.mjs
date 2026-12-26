@@ -13,6 +13,9 @@ export async function taylorDemoHtml() {
   const file=globalThis.HB_SEASON_FILE;
   const active=file&&typeof file.activeSeason==='function'?file.activeSeason():(file?.SEASON==='snow'?'winter':'fall');
   const template=active==='winter'?'snow':'fall';
-  if(!loaded.has(template))loaded.set(template,readFile(templates[template],'utf8'));
+  if(!loaded.has(template)){
+    const bundled=globalThis.HB_DEMO_HTML&&globalThis.HB_DEMO_HTML[template];
+    loaded.set(template,bundled?Promise.resolve(bundled):readFile(templates[template],'utf8'));
+  }
   return loaded.get(template);
 }
