@@ -24,7 +24,8 @@ const ENV_KEYS = [
   "ALLOWED_ORIGINS",
   "TRIAL_DAYS",
   "HB_MAINTENANCE_MODE",
-  "BLOB_READ_WRITE_TOKEN"
+  "BLOB_READ_WRITE_TOKEN",
+  "CRONS_ENABLED"
 ];
 
 const PRIVATE_PREFIX = /^\/(host|tests|stress|scripts|docs|node_modules|cloudflare)(\/|$)/;
@@ -150,6 +151,13 @@ export default {
 
   async scheduled(controller, env) {
     applyEnv(env);
+    // Preview Workers share production data while Vercel is still live.
+    // Cron triggers can stay configured; set CRONS_ENABLED=0 on the preview
+    // so it cannot double-send mail or renewal notices.
+    if (String(env.CRONS_ENABLED || "1") === "0") {
+      console.log(JSON.stringify({ cron: controller.cron || "", skipped: "disabled" }));
+      return;
+    }
     const secret = env.CRON_SECRET || env.ADMIN_SECRET || "";
     const path = controller.cron === "0 14 * * *" ? "/api/cron/renewals" : "/api/cron/mail";
     const origin = env.PUBLIC_ORIGIN || "https://hustlebuilder.org";
